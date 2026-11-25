@@ -319,9 +319,9 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = '' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_history_prevent_update` BEFORE UPDATE ON `history` FOR EACH ROW BEGIN
-    SIGNAL SQLSTATE '45000'
-    SET MESSAGE_TEXT = 'History records cannot be updated';
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_history_prevent_update` BEFORE UPDATE ON `history` FOR EACH ROW BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'History records cannot be updated';
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -337,9 +337,9 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = '' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_history_prevent_delete` BEFORE DELETE ON `history` FOR EACH ROW BEGIN
-    SIGNAL SQLSTATE '45000'
-    SET MESSAGE_TEXT = 'History records cannot be deleted';
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_history_prevent_delete` BEFORE DELETE ON `history` FOR EACH ROW BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'History records cannot be deleted';
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -394,15 +394,15 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = '' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_product_after_insert` AFTER INSERT ON `products` FOR EACH ROW BEGIN
-    INSERT INTO history (product_id, user_id, activity, details)
-    VALUES (
-        NEW.product_id,
-        NEW.created_by,
-        'PRODUCT ADDED',
-        CONCAT('New product added: ', NEW.product_name,
-               ', Quantity: ', NEW.quantity)
-    );
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_product_after_insert` AFTER INSERT ON `products` FOR EACH ROW BEGIN
+    INSERT INTO history (product_id, user_id, activity, details)
+    VALUES (
+        NEW.product_id,
+        NEW.created_by,
+        'PRODUCT ADDED',
+        CONCAT('New product added: ', NEW.product_name,
+               ', Quantity: ', NEW.quantity)
+    );
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -517,26 +517,26 @@ UNLOCK TABLES;
 /*!50003 SET sql_mode              = '' */ ;
 DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `verify_product`(IN p_product_id INT)
-BEGIN
-    SELECT
-        p.product_id,
-        p.product_name,
-        p.expiry_date,
-        p.storage_temperature,
-        c.min_storage_temp,
-        c.max_storage_temp,
-        CASE
-            WHEN p.expiry_date < CURRENT_DATE THEN 'UNSAFE'
-            WHEN p.storage_temperature < c.min_storage_temp
-              OR p.storage_temperature > c.max_storage_temp
-                THEN 'WARNING'
-            WHEN DATEDIFF(p.expiry_date, CURRENT_DATE)
-                 <= c.near_expiry_days THEN 'WARNING'
-            ELSE 'SAFE'
-        END AS verification_status
-    FROM products p
-    JOIN categories c ON p.category_id = c.category_id
-    WHERE p.product_id = p_product_id;
+BEGIN
+    SELECT
+        p.product_id,
+        p.product_name,
+        p.expiry_date,
+        p.storage_temperature,
+        c.min_storage_temp,
+        c.max_storage_temp,
+        CASE
+            WHEN p.expiry_date < CURRENT_DATE THEN 'UNSAFE'
+            WHEN p.storage_temperature < c.min_storage_temp
+              OR p.storage_temperature > c.max_storage_temp
+                THEN 'WARNING'
+            WHEN DATEDIFF(p.expiry_date, CURRENT_DATE)
+                 <= c.near_expiry_days THEN 'WARNING'
+            ELSE 'SAFE'
+        END AS verification_status
+    FROM products p
+    JOIN categories c ON p.category_id = c.category_id
+    WHERE p.product_id = p_product_id;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

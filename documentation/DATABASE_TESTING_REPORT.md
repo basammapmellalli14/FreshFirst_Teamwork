@@ -368,3 +368,108 @@ A read-only query was executed to verify the existing user accounts and assigned
 **Result:** All three user records and their assigned roles were returned successfully.
 
 **Limitation:** This test verifies existing account and role records only. User creation, login authentication and role modification were not tested here.
+
+## Backup Restoration Verification — 19 November 2026
+
+The database backup was successfully restored into a separate test database named `freshfirst_team_restore_test`.
+
+| Restored table | Record count |
+|---|---:|
+| users | 3 |
+| products | 5 |
+| categories | 4 |
+| actions | 0 |
+| action_history | 0 |
+| history | 5 |
+| verifications | 1 |
+
+**Result:** All seven tables were restored and their records were accessible. The original `freshfirst_team` database was kept separate and was not selected as the restoration target.
+
+**Status: PASS**
+
+**Additional restoration verification:**
+- 10 triggers restored successfully.
+- 2 stored procedures restored successfully.
+- No restoration errors were reported.
+
+**Final restoration result: PASS**
+
+## Gate 1 – B2: Negative Database Integrity Testing
+**Date:** 19 November 2026
+
+| Test | Invalid operation | Expected result | Actual result |
+|---|---|---|---|
+| B2-T01 | Update product quantity to -1 | Database rejects negative stock quantity | PASS - Rejected |
+| B2-T02 | Update product category to invalid ID 999999 | Foreign key rejects invalid category reference | PASS - Rejected |
+
+**Execution:** Both tests were executed inside a transaction and rolled back.
+
+**Result:** Both invalid operations were rejected. Original product records were protected. No invalid data was committed.
+
+**Overall status: PASS**
+
+## Gate 1 – B3: Audit Trail Acceptance Testing
+**Date:** 19 November 2026
+
+| Test | Expected result | Actual result |
+|---|---|---|
+| B3-T01 – Product quantity update | Update creates an audit history record | PASS |
+| B3-T02 – Actor attribution | Audit record stores the actor user ID | PASS |
+| B3-T03 – Activity details | Audit record stores activity type and product details | PASS |
+| B3-T04 – Timestamp | Audit record stores the event timestamp | PASS |
+
+**Observed evidence:**
+- History ID: 10
+- Actor user ID: 1
+- Event type: PRODUCT UPDATED
+- Event details: Product updated: Fresh Milk, Quantity: 21
+- Event timestamp: 2026-11-19 18:11:45
+
+**Result:** The product update trigger generated an audit history record with actor, activity details and timestamp. The test transaction was rolled back.
+
+**Overall status: PASS for the tested product-update audit event.**
+
+## Gate 1 – B3: Audit History Protection Testing
+**Date:** 19 November 2026
+
+| Test | Expected result | Actual result |
+|---|---|---|
+| B3-T05 – Update audit history | Database blocks audit history updates | PASS - Update blocked |
+| B3-T06 – Delete audit history | Database blocks audit history deletion | PASS - Delete blocked |
+
+**Result:** Audit history protection triggers successfully prevented both update and delete operations.
+
+**Overall status:** PASS for the tested audit history protections.
+
+## Gate 1 – DB-FR-10: Action Reporting Test
+**Date:** 19 November 2026
+
+| Test data | Expected result | Actual result |
+|---|---|---|
+| Temporary inspection action | Action report displays action type, priority, status and description | PASS |
+
+**Observed result:**
+- Action type: INSPECTION
+- Priority: HIGH
+- Status: PENDING
+- Description: Temporary Gate 1 action reporting test
+
+**Execution:** Temporary action inserted inside a transaction and rolled back.
+
+**Result:** Action reporting successfully returned the expected record. No test record was retained.
+
+
+## Gate 1 – DB-NFR-07: Final Query Index Verification
+
+The following four query execution plans were checked using MySQL EXPLAIN.
+
+| Table | Filter condition | Index used | Access type | Result |
+|---|---|---|---|---|
+| products | category_id = 1 | idx_products_category | ref | PASS |
+| verifications | product_id = 1 | idx_verifications_product | ref | PASS |
+| history | product_id = 1 | product_id | ref | PASS |
+| actions | action_status = 'PENDING' | idx_actions_status | ref | PASS |
+
+**Evidence result:** All four tested queries used indexes.
+
+**Limitation:** DB-NFR-07 remains PARTIAL because a formal faculty-approved query response-time target has not yet been established. Index usage alone does not establish that a response-time target has been met.

@@ -162,7 +162,7 @@ MySQL 9.1.0 supports relational tables, constraints, transactions, triggers, sto
 | DB-FR-07 | Store verification records linked to products and users. |
 | DB-FR-08 | Store follow-up actions, priorities and statuses. |
 | DB-FR-09 | Maintain product activity history. |
-| DB-FR-10 | Support database reports and integrity checks. |
+| DB-FR-10 | Support database reports and integrity checks | Database queries, indexes and integrity checks | Product stock, category summary and temporary action reporting tests returned expected results | PASS |
 | DB-FR-11 | Protect history against normal update and deletion. |
 | DB-FR-12 | Maintain consistency using constraints and transactions. |
 
@@ -204,7 +204,7 @@ MySQL 9.1.0 supports relational tables, constraints, transactions, triggers, sto
 
 | Requirement ID | Requirement | Database Component | Testing Evidence | Status |
 |---|---|---|---|---|
-| DB-FR-01 | Store user accounts and roles | users | DATABASE_TESTING_REPORT – User Account and Role Verification; Actor Identification Testing | PARTIAL |
+| DB-FR-01 | Store user accounts and roles | users | Three unique usernames and ADMIN, MANAGER, STAFF roles verified; password hashes are temporary placeholders and application authentication remains pending | PARTIAL |
 | DB-FR-02 | Maintain product records | products | Sections 3, 5 and Final Database Integrity Verification | PASS |
 | DB-FR-03 | Maintain product-category relationships | products, categories, foreign keys | Section 4 – Constraint Testing | PASS |
 | DB-FR-04 | Support product insertion and permitted updates | products, product triggers | Section 3 – Trigger Testing | PASS |
@@ -213,7 +213,7 @@ MySQL 9.1.0 supports relational tables, constraints, transactions, triggers, sto
 | DB-FR-07 | Store verification records linked to products and users | verifications, foreign keys | Verification Procedure Input Validation | PASS |
 | DB-FR-08 | Store follow-up actions, priorities and statuses | actions, action_history | Sections 9–10 and Actor Identification Testing | PASS |
 | DB-FR-09 | Maintain product activity history | history, product triggers | Section 3 – Trigger Testing | PASS |
-| DB-FR-10 | Support database reports and integrity checks | Database queries, indexes and integrity checks | Product stock and category summary reports tested; action report had no records available for output verification | PARTIAL |
+| DB-FR-10 | Support database reports and integrity checks | Database queries, indexes and integrity checks | Product stock, category summary and temporary action reporting tests returned expected results | PASS |
 | DB-FR-11 | Protect history against normal update and deletion | History protection triggers | Sections 3 and 9 | PASS |
 | DB-FR-12 | Maintain consistency using constraints and transactions | InnoDB, constraints and transactions | Sections 4–5 and Transaction Testing | PASS |
 
@@ -226,7 +226,7 @@ MySQL 9.1.0 supports relational tables, constraints, transactions, triggers, sto
 | DB-NFR-03 | Product quantity must be greater than zero | CHECK constraint | CHECK Constraint Negative Testing | PASS |
 | DB-NFR-04 | Usernames and category names must be unique | UNIQUE constraints | Duplicate category and duplicate username rejection tested | PASS |
 | DB-NFR-05 | Auditable activities must record the actor and timestamp | history, action_history and triggers | Action Audit Actor Identification Testing | PASS WITH LIMITATION |
-| DB-NFR-06 | Backups and a restoration check must be maintained | MySQL backup | Backup export documented; restoration test pending | PARTIAL |
+| DB-NFR-06 | Backups and a restoration check must be maintained | MySQL backup | Backup restored successfully into separate test schema; seven tables, ten triggers and two stored procedures verified | PASS |
 | DB-NFR-07 | Product-list and summary queries should meet the agreed performance target | Indexes and database queries | NFR-07 query execution and index verification; formal target not established | PARTIAL |
 
 **Note:** PARTIAL indicates that implementation or some supporting evidence exists, but the complete requirement has not yet been demonstrated. Actor attribution also depends on the application-controlled database session variable.
@@ -418,3 +418,113 @@ Three database queries were executed using EXPLAIN ANALYZE in MySQL Workbench.
 All three queries executed successfully.
 
 **Limitation:** The formal performance acceptance target has not yet been established. These results demonstrate successful query execution and index usage, not compliance with an agreed response-time target.
+
+## Gate 1 – B1: Stock Transaction Baseline
+
+The following transaction types define the expected effect on stock quantity.
+
+| Transaction type | Expected stock quantity effect | Database evidence / rule |
+|---|---|---|
+| Product received or added | Increase by received quantity | Product record insertion |
+| Stock quantity correction | Increase or decrease by the difference | Product update and audit history |
+| Product verification | No quantity change | Verification record |
+| Action assignment or status change | No quantity change | Action and action-history records |
+| Product disposal or removal | Decrease by approved quantity, if implemented | Requires an authorised stock adjustment operation |
+
+**Integrity requirements:**
+1. Stock quantity must remain greater than zero for active product records.
+2. Product references must point to valid categories.
+3. Verification and action records must reference valid parent records.
+4. Auditable changes must identify the actor, activity and timestamp.
+5. Verification and action status changes must not silently modify stock quantity.
+
+**Implementation note:** This baseline documents the expected transaction behaviour. Each operation must be tested before it is declared fully implemented.
+
+## Gate 1 – A3: Database Acceptance Criteria
+
+| Requirement | Acceptance criterion | Evidence |
+|---|---|---|
+| User records | Username must be unique and role must be valid. | Unique constraint and role verification |
+| Product records | Product must reference a valid category and have valid quantity. | Foreign keys and CHECK constraints |
+| Expiry verification | Expiry status must be calculated correctly from the expiry date. | Expiry calculation tests |
+| Temperature verification | Storage temperature must be checked against category limits. | Verification procedure tests |
+| Action records | Action status and completion timestamp must remain consistent. | CHECK constraint and trigger tests |
+| History records | Audit history must not be updated or deleted through normal database operations. | History protection trigger tests |
+| Backup | Database backup must restore tables, records, triggers and procedures. | Restoration test |
+
+**Result:** Database acceptance criteria are defined. Application-level authentication and complete end-to-end workflows require separate application testing.
+
+## Gate 1 – A5: Database Requirement Traceability
+
+| Stakeholder need | Requirement | Database evidence |
+|---|---|---|
+| Secure user management | FR-01 | users table, unique username constraint and role records |
+| Product management | FR-02 to FR-04 | products table, category foreign key and integrity constraints |
+| Stock verification | FR-05 to FR-07 | verifications table and verification procedures |
+| Priority and action management | FR-08 | actions table, priority and status constraints, action triggers |
+| Product activity history | FR-09 | history table and product activity triggers |
+| Reporting | FR-10 | Product stock, category summary and action reporting queries |
+| Audit history protection | FR-11 | History protection triggers preventing normal update and deletion |
+| Database consistency | FR-12 | InnoDB, foreign keys, CHECK constraints and transaction testing |
+
+**Limitation:** Database evidence establishes the data structures and integrity mechanisms. Complete user-interface and application-level acceptance must be verified during integration.
+
+## Gate 1 – Final Database Evidence Status
+**Review date:** 19 November 2026
+
+| Requirement | Current status | Evidence / remaining limitation |
+|---|---|---|
+| DB-FR-01 – User management | PARTIAL | Three unique usernames and all three valid roles verified. Password values are temporary placeholders; secure password hashing and application authentication testing remain pending. |
+| DB-FR-02 to DB-FR-09 | PASS | Database structures, integrity rules, verification and action mechanisms documented and tested. |
+| DB-FR-10 – Reporting | PASS | Product, category and action reporting tested. Temporary action reporting test returned the expected record and was rolled back. |
+| DB-FR-11 to DB-FR-12 | PASS | Existing database requirement evidence retained. |
+| DB-NFR-01 to DB-NFR-04 | PASS | Existing integrity, structure and database evidence retained. |
+| DB-NFR-05 – Audit attribution | PASS WITH LIMITATION | Actor attribution depends on the application setting the database session variable. |
+| DB-NFR-06 – Backup and recovery | PASS | Backup restored successfully into the separate test schema; original database preserved. |
+| DB-NFR-07 – Query performance | PARTIAL | Query timings and index usage tested; no formal response-time target was established. |
+
+### Additional Gate 1 evidence completed
+
+- B1: Stock transaction baseline documented.
+- A3: Database acceptance criteria documented.
+- A5: Database requirement traceability documented.
+- B2: Negative quantity and invalid category tests both rejected.
+- B3: Product update generated an audit record; audit update and delete operations were blocked.
+- Backup restoration: Seven tables, their records, stored procedures and ten triggers restored in the separate test schema.
+
+**Review note:** PARTIAL requirements remain open until their stated limitations are addressed. Faculty review and approval are reserved for the faculty.
+
+## Gate 1 – Authoritative Final Status Update
+**Review date:** 19 November 2026
+
+This final status supersedes earlier historical checkpoints in this document.
+
+| Requirement | Final status | Reason |
+|---|---|---|
+| DB-FR-01 – User management and authentication | PARTIAL | Three unique usernames, three valid roles and password_hash VARCHAR(255) verified. All three password values are temporary placeholders; secure password hashing and application authentication testing remain pending. |
+| DB-FR-10 – Reporting | PASS | Product, category and action reporting queries tested successfully. |
+| DB-NFR-05 – Audit attribution | PASS WITH LIMITATION | Actor attribution depends on the application setting the database session variable. |
+| DB-NFR-06 – Backup and recovery | PASS | Backup restored successfully into a separate test schema. |
+| DB-NFR-07 – Query performance | PARTIAL | Query timings and index usage tested; formal response-time target awaits faculty confirmation. |
+
+All other database requirements retain their previously documented verified statuses.
+
+**Gate 1 database evidence review:** Completed for the tests recorded in this documentation.
+
+**Faculty decision and approval:** Pending faculty review.
+
+
+## Gate 1 – DB-NFR-07: Final Query Index Verification
+
+The following four query execution plans were checked using MySQL EXPLAIN.
+
+| Table | Filter condition | Index used | Access type | Result |
+|---|---|---|---|---|
+| products | category_id = 1 | idx_products_category | ref | PASS |
+| verifications | product_id = 1 | idx_verifications_product | ref | PASS |
+| history | product_id = 1 | product_id | ref | PASS |
+| actions | action_status = 'PENDING' | idx_actions_status | ref | PASS |
+
+**Evidence result:** All four tested queries used indexes.
+
+**Limitation:** DB-NFR-07 remains PARTIAL because a formal faculty-approved query response-time target has not yet been established. Index usage alone does not establish that a response-time target has been met.

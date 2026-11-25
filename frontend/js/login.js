@@ -1,43 +1,56 @@
 
-// =====================================
-// FRESH FIRST - LOGIN PAGE
-// =====================================
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
+    const errorMessage = document.getElementById("errorMessage");
+    const successMessage = document.getElementById("successMessage");
 
-    if (!loginForm) return;
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+        successMessage.style.display = "none";
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.style.display = "block";
+        errorMessage.style.display = "none";
+    }
+
+    function hideMessages() {
+        errorMessage.style.display = "none";
+        successMessage.style.display = "none";
+    }
 
     loginForm.addEventListener("submit", async function (event) {
 
+        // Prevent normal HTML form submission
         event.preventDefault();
 
-        const username =
-            document.getElementById("username").value.trim();
+        hideMessages();
 
-        const password =
-            document.getElementById("password").value;
-
-        const message =
-            document.getElementById("loginMessage");
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
 
         if (!username || !password) {
-            message.textContent = "Please enter username and password.";
-            message.style.color = "red";
+            showError("Please enter username and password.");
             return;
         }
 
-        try {
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
 
-            message.textContent = "Logging in...";
-            message.style.color = "#0d6efd";
+        try {
 
             const response = await fetch("/api/login", {
                 method: "POST",
                 credentials: "include",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
                 },
                 body: JSON.stringify({
                     username: username,
@@ -45,41 +58,60 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok || data.status !== "success") {
+
+                if (response.status === 401) {
+                    throw new Error("Invalid username or password.");
+                }
+
+                if (response.status === 404) {
+                    throw new Error("Login API not found. Check Flask server.");
+                }
+
+                if (response.status === 405) {
+                    throw new Error(
+                        "Login request method not allowed. Check Flask route."
+                    );
+                }
+
                 throw new Error(
-                    data.message || "Invalid username or password."
+                    data.message || data.error || "Login failed."
                 );
             }
 
-            // Store login information if returned by backend
-            const user = data.user || {};
+            const user = data.user || data;
 
+            // Save returned login details
             localStorage.setItem("user", JSON.stringify(user));
-
-            if (user.username || username) {
-                localStorage.setItem("username", user.username || username);
-            }
+            localStorage.setItem(
+                "username",
+                user.username || username
+            );
 
             if (user.role) {
                 localStorage.setItem("role", user.role);
             }
 
-            message.textContent = "Login successful!";
-            message.style.color = "green";
+            showSuccess("Login successful! Opening dashboard...");
 
-            window.location.href = "dashboard.html";
+            window.location.href = "/dashboard.html";
 
         } catch (error) {
 
-            console.error("Login error:", error);
+            console.error("Login Error:", error);
+            showError(error.message || "Unable to connect to server.");
 
-            message.textContent = error.message;
-            message.style.color = "red";
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
 
         }
-
     });
+
+    usernameInput.addEventListener("input", hideMessages);
+    passwordInput.addEventListener("input", hideMessages);
 
 });
