@@ -1,73 +1,54 @@
 
-/* =====================================
-   FRESH FIRST - DASHBOARD JAVASCRIPT
-   DATABASE API INTEGRATION
-   ===================================== */
-
 let products = [];
-let attentionItems = [];
+let currentFilter = "ALL";
+let currentSlide = 0;
+let slideTimer = null;
 
-/* CALCULATE DAYS LEFT */
+/* COMMON FUNCTIONS */
+
+function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (character) {
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+        return map[character];
+    });
+}
 
 function getDaysLeft(expiryDate) {
-    if (!expiryDate) {
-        return null;
-    }
+    if (!expiryDate) return null;
+
+    const expiry = new Date(String(expiryDate).slice(0, 10) + "T00:00:00");
+
+    if (Number.isNaN(expiry.getTime())) return null;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const expiry = new Date(expiryDate + "T00:00:00");
-
-    if (Number.isNaN(expiry.getTime())) {
-        return null;
-    }
-
-    expiry.setHours(0, 0, 0, 0);
-
-    return Math.ceil(
-        (expiry - today) / (1000 * 60 * 60 * 24)
-    );
+    return Math.ceil((expiry - today) / 86400000);
 }
 
-/* DETERMINE PRODUCT STATUS */
+function formatDate(value) {
+    if (!value) return "Not available";
 
-function prepareProduct(product) {
-    const daysLeft = getDaysLeft(product.expiry_date);
-    product.days_left = daysLeft;
+    const date = new Date(String(value).slice(0, 10) + "T00:00:00");
 
-    const priority = String(product.priority || "").toUpperCase();
+    if (Number.isNaN(date.getTime())) return String(value);
 
-    if (daysLeft !== null && daysLeft < 0) {
-        product.status = "UNSAFE";
-    } else if (priority === "CRITICAL") {
-        product.status = "UNSAFE";
-    } else if (
-        ["HIGH", "MEDIUM", "INSPECTION"].includes(priority)
-    ) {
-        product.status = "WARNING";
-    } else if (daysLeft !== null && daysLeft <= 3) {
-        product.status = "WARNING";
-    } else if (priority === "LOW") {
-        product.status = "SAFE";
-    } else if (daysLeft === null) {
-        product.status = "WARNING";
-    } else {
-        product.status = "SAFE";
-    }
-
-    return product;
-}
-
-/* SAFE HTML */
-
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
 }
 
 /* USER INFORMATION */
@@ -92,84 +73,67 @@ function loadUser() {
         localStorage.getItem("role") ||
         "ADMIN";
 
-    const profileName = document.getElementById("profileName");
-    const profileRole = document.getElementById("profileRole");
-    const avatar = document.getElementById("avatar");
-
-    if (profileName) profileName.textContent = name;
-    if (profileRole) profileRole.textContent = role;
-
-    if (avatar) {
-        avatar.textContent = name.charAt(0).toUpperCase();
-    }
-
-    const dropdownName = document.getElementById("dropdownName");
-    const dropdownRole = document.getElementById("dropdownRole");
-
-    if (dropdownName) dropdownName.textContent = name;
-    if (dropdownRole) dropdownRole.textContent = role;
+    setText("profileName", name);
+    setText("profileRole", role);
+    setText("dropdownName", name);
+    setText("dropdownRole", role);
+    setText("avatar", name.charAt(0).toUpperCase());
 }
 
 /* PROFILE DROPDOWN */
 
 function toggleProfileMenu(event) {
-    if (event) {
-        event.stopPropagation();
-    }
+    if (event) event.stopPropagation();
 
     const dropdown = document.getElementById("profileDropdown");
     const trigger = document.getElementById("profileTrigger");
 
-    if (!dropdown) return;
+    if (!dropdown || !trigger) return;
 
     const isOpen = dropdown.classList.toggle("show");
-
-    if (trigger) {
-        trigger.setAttribute("aria-expanded", String(isOpen));
-    }
+    trigger.setAttribute("aria-expanded", String(isOpen));
 }
 
-document.addEventListener("click", function(event) {
+document.addEventListener("click", function (event) {
     const container = document.getElementById("profileContainer");
     const dropdown = document.getElementById("profileDropdown");
     const trigger = document.getElementById("profileTrigger");
 
-    if (
-        container &&
-        dropdown &&
-        !container.contains(event.target)
-    ) {
+    if (container && !container.contains(event.target)) {
         dropdown.classList.remove("show");
-
-        if (trigger) {
-            trigger.setAttribute("aria-expanded", "false");
-        }
+        trigger.setAttribute("aria-expanded", "false");
     }
 });
 
 /* LOGOUT */
 
 async function logout() {
+    const button = document.querySelector(".dropdown-logout");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Logging out...";
+    }
+
     try {
         await fetch("/api/logout", {
             method: "POST",
-            credentials: "same-origin"
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            }
         });
     } catch (error) {
-        console.error("Logout error:", error);
+        console.error("Logout request failed:", error);
+    } finally {
+        localStorage.removeItem("user");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+        window.location.href = "login.html";
     }
-
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-
-    window.location.href = "login.html";
 }
 
 /* SLIDER */
-
-let currentSlide = 0;
-let slideTimer = null;
 
 function showSlide(index) {
     const slides = document.querySelectorAll(".slide");
@@ -179,205 +143,313 @@ function showSlide(index) {
 
     currentSlide = (index + slides.length) % slides.length;
 
-    slides.forEach((slide, i) => {
+    slides.forEach(function (slide, i) {
         slide.classList.toggle("active", i === currentSlide);
     });
 
-    dots.forEach((dot, i) => {
+    dots.forEach(function (dot, i) {
         dot.classList.toggle("active", i === currentSlide);
     });
 }
 
 function startSlider() {
-    clearInterval(slideTimer);
+    if (slideTimer) clearInterval(slideTimer);
 
-    slideTimer = setInterval(() => {
+    slideTimer = setInterval(function () {
         showSlide(currentSlide + 1);
     }, 4000);
 }
 
-/* LOAD PRODUCTS FROM DATABASE API */
+/* CLASSIFY EACH PRODUCT */
+
+function prepareProduct(product) {
+    const priority = String(
+        product.priority || product.priority_level || ""
+    ).toUpperCase();
+
+    const daysLeft = getDaysLeft(product.expiry_date);
+
+    let status = "HEALTHY";
+    let reason = "";
+    let action = "";
+
+    if (daysLeft !== null && daysLeft < 0) {
+        status = "CRITICAL";
+        reason = "Product has expired.";
+        action = "Check the product and remove it from usable stock if required.";
+    } else if (priority === "CRITICAL") {
+        status = "CRITICAL";
+        reason = "Product has CRITICAL priority.";
+        action = "Take immediate action on this product.";
+    } else if (priority === "INSPECTION") {
+        status = "INSPECTION";
+        reason = "Product requires inspection.";
+        action = "Verify product condition and storage temperature.";
+    } else if (priority === "HIGH" || priority === "MEDIUM") {
+        status = "ALERT";
+        reason = "Product has " + priority + " priority.";
+        action = "Check this product and take action soon.";
+    } else if (daysLeft !== null && daysLeft <= 3) {
+        status = "ALERT";
+        reason = daysLeft === 0
+            ? "Product expires today."
+            : "Product is near its expiry date.";
+        action = "Check the product and plan to use or manage it soon.";
+    } else if (!product.expiry_date) {
+        status = "INSPECTION";
+        reason = "Expiry date is not available.";
+        action = "Verify the product expiry details.";
+    }
+
+    return {
+        ...product,
+        daysLeft: daysLeft,
+        dashboardStatus: status,
+        attentionReason: reason,
+        recommendedAction: action
+    };
+}
+
+/* LOAD REAL DATABASE PRODUCTS */
 
 async function loadProducts() {
-    const container = document.getElementById("productList");
-    const critical = document.getElementById("criticalList");
+    const productList = document.getElementById("productList");
+    const attentionList = document.getElementById("criticalList");
 
-    if (container) {
-        container.innerHTML = "<p>Loading products...</p>";
-    }
+    productList.innerHTML =
+        '<p class="loading-message">Loading products from database...</p>';
 
-    if (critical) {
-        critical.innerHTML = "<p>Checking products...</p>";
-    }
+    attentionList.innerHTML =
+        '<p class="loading-message">Checking products that need attention...</p>';
 
     try {
         const response = await fetch("/api/products", {
             method: "GET",
-            credentials: "same-origin",
+            credentials: "include",
             headers: {
                 "Accept": "application/json"
             }
         });
 
-        const data = await response.json();
-
-        if (!response.ok || data.status !== "success") {
-            throw new Error(
-                data.message || "Unable to load products."
-            );
+        if (!response.ok) {
+            throw new Error("Products API returned HTTP " + response.status);
         }
 
-        products = (data.products || []).map(prepareProduct);
+        const data = await response.json();
+
+        let apiProducts = [];
+
+        if (Array.isArray(data)) {
+            apiProducts = data;
+        } else if (Array.isArray(data.products)) {
+            apiProducts = data.products;
+        } else if (data.data && Array.isArray(data.data.products)) {
+            apiProducts = data.data.products;
+        }
+
+        products = apiProducts.map(prepareProduct);
 
         updateHealth();
         displayProducts();
         displayCritical();
 
     } catch (error) {
-        console.error("Dashboard API Error:", error);
+        console.error("Dashboard loading error:", error);
 
         products = [];
-        attentionItems = [];
 
         updateHealth();
 
-        if (container) {
-            container.innerHTML =
-                `<p>Unable to load products: ${escapeHTML(error.message)}</p>`;
-        }
+        productList.innerHTML =
+            '<p class="error-message">Unable to load products. Check the Flask backend and /api/products API.</p>';
 
-        if (critical) {
-            critical.innerHTML =
-                "<p>Unable to load attention items. Please check the connection.</p>";
-        }
+        attentionList.innerHTML =
+            '<p class="error-message">Unable to load pending attention items.</p>';
 
-        const count = document.getElementById("productCount");
-
-        if (count) {
-            count.textContent = "0 products";
-        }
+        setText("productCount", "Unable to load");
+        setText("attentionCount", "Unable to load");
     }
 }
 
-/* STOCK HEALTH */
+/* UPDATE STOCK HEALTH */
 
 function updateHealth() {
     const total = products.length;
 
-    const safe = products.filter(
-        p => p.status === "SAFE"
+    const healthy = products.filter(
+        p => p.dashboardStatus === "HEALTHY"
     ).length;
 
-    const warning = products.filter(
-        p => p.status === "WARNING"
+    const alert = products.filter(
+        p => p.dashboardStatus === "ALERT"
     ).length;
 
-    const unsafe = products.filter(
-        p => p.status === "UNSAFE"
+    const critical = products.filter(
+        p => p.dashboardStatus === "CRITICAL"
     ).length;
 
-    const health = total > 0
-        ? Math.round((safe / total) * 100)
+    const inspection = products.filter(
+        p => p.dashboardStatus === "INSPECTION"
+    ).length;
+
+    const percentage = total > 0
+        ? Math.round((healthy / total) * 100)
         : 0;
 
-    const setText = (id, value) => {
-        const element = document.getElementById(id);
-
-        if (element) {
-            element.textContent = value;
-        }
-    };
+    /* SUMMARY CARDS */
 
     setText("totalProducts", total);
-    setText("validProducts", safe);
-    setText("nearExpiry", warning);
-    setText("expiredProducts", unsafe);
+    setText("validProducts", healthy);
+    setText("nearExpiry", alert);
+    setText("expiredProducts", critical);
 
-    setText("healthNumber", health + "%");
-    setText("healthValid", safe);
-    setText("healthNear", warning);
-    setText("healthExpired", unsafe);
+    /* FOUR POINTS ON THE RIGHT */
+
+    setText("healthHealthy", healthy);
+    setText("healthAlert", alert);
+    setText("healthCritical", critical);
+    setText("healthInspection", inspection);
+
+    /* COUNTS BELOW */
+
+    setText("healthValid", healthy);
+    setText("healthNear", alert);
+    setText("healthExpired", critical);
+    setText("healthInspectionCount", inspection);
+
+    /* PERCENTAGE */
+
+    setText("healthNumber", percentage + "%");
+
+    let color = "#22c55e";
+    let title = "Healthy Stock 🎉";
+    let description = "Your stock is in good condition.";
+    let statusText = "🟢 Stock is healthy";
+
+    if (total === 0) {
+        color = "#9ca3af";
+        title = "No Stock Available";
+        description = "Add products to view stock health.";
+        statusText = "⚪ No stock data";
+    } else if (critical > 0) {
+        color = "#ef4444";
+        title = "Critical Stock Condition 🚨";
+        description = critical + " product(s) need immediate attention.";
+        statusText = "🔴 Critical products found";
+    } else if (alert > 0) {
+        color = "#f59e0b";
+        title = "Attention Required ⚠️";
+        description = alert + " product(s) need attention.";
+        statusText = "🟡 Alerts found";
+    } else if (inspection > 0) {
+        color = "#8b5cf6";
+        title = "Inspection Required";
+        description = inspection + " product(s) need inspection.";
+        statusText = "🟣 Inspection needed";
+    }
 
     const circle = document.getElementById("healthCircle");
 
     if (circle) {
-        const degree = health * 3.6;
+        const degree = percentage * 3.6;
 
         circle.style.background =
-            `conic-gradient(
-                #22c55e 0deg ${degree}deg,
-                #e5e7eb ${degree}deg 360deg
-            )`;
-    }
-
-    let title = "Attention Required ⚠️";
-    let description = "Some products need checking.";
-    let status = "🔴 Check stock now";
-
-    if (health >= 80) {
-        title = "Excellent Stock Health 🎉";
-        description = "Most products are safe.";
-        status = "🟢 Stock is healthy";
-    } else if (health >= 60) {
-        title = "Good Stock Health 👍";
-        description = "Some products need attention.";
-        status = "🟡 Keep monitoring";
+            `conic-gradient(${color} 0deg ${degree}deg, #e5e7eb ${degree}deg 360deg)`;
     }
 
     setText("healthTitle", title);
     setText("healthDescription", description);
-    setText("healthStatus", status);
+    setText("healthStatus", statusText);
 }
 
-/* DISPLAY PRODUCTS */
+/* CLICK A HEALTH POINT TO FILTER PRODUCTS */
+
+function showHealthProducts(status) {
+    currentFilter = currentFilter === status ? "ALL" : status;
+
+    document.querySelectorAll(".health-point").forEach(function (button) {
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === currentFilter
+        );
+    });
+
+    displayProducts();
+
+    const panel = document.getElementById("productPanel");
+
+    if (panel) {
+        panel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+/* DISPLAY PRODUCT LIST */
 
 function displayProducts() {
     const container = document.getElementById("productList");
-    const count = document.getElementById("productCount");
 
-    if (!container) return;
+    let visibleProducts = products;
 
-    if (count) {
-        count.textContent = products.length + " products";
+    if (currentFilter !== "ALL") {
+        visibleProducts = products.filter(
+            p => p.dashboardStatus === currentFilter
+        );
     }
+
+    setText(
+        "productCount",
+        visibleProducts.length + " products" +
+        (currentFilter !== "ALL" ? " - " + currentFilter : "")
+    );
 
     container.innerHTML = "";
 
-    if (products.length === 0) {
-        container.innerHTML = "<p>No products available.</p>";
+    if (visibleProducts.length === 0) {
+        container.innerHTML =
+            '<p class="loading-message">' +
+            (currentFilter === "ALL"
+                ? "No products available."
+                : "No products found for this status.") +
+            "</p>";
         return;
     }
 
-    products.forEach(product => {
-        const daysLeft = product.days_left;
-
-        let daysText = "Expiry date unavailable";
-        let daysClass = "days-warning";
-
-        if (daysLeft !== null) {
-            daysText = daysLeft + " day(s) left";
-            daysClass = "days-good";
-
-            if (daysLeft === 0) {
-                daysText = "Expires today";
-                daysClass = "days-danger";
-            } else if (daysLeft < 0) {
-                daysText = Math.abs(daysLeft) + " day(s) overdue";
-                daysClass = "days-danger";
-            } else if (product.status === "WARNING") {
-                daysClass = "days-warning";
-            }
-        }
+    visibleProducts.forEach(function (product) {
+        const status = product.dashboardStatus;
 
         let statusClass = "status-valid";
-        let statusIcon = "🟢";
+        let icon = "🟢";
+        let daysClass = "days-good";
 
-        if (product.status === "WARNING") {
+        if (status === "ALERT") {
             statusClass = "status-near";
-            statusIcon = "🟠";
-        } else if (product.status === "UNSAFE") {
+            icon = "🟠";
+            daysClass = "days-warning";
+        } else if (status === "CRITICAL") {
             statusClass = "status-expired";
-            statusIcon = "🔴";
+            icon = "🔴";
+            daysClass = "days-danger";
+        } else if (status === "INSPECTION") {
+            statusClass = "status-inspection";
+            icon = "🟣";
+            daysClass = "days-warning";
+        }
+
+        let daysText = "Not available";
+
+        if (product.daysLeft !== null) {
+            if (product.daysLeft < 0) {
+                daysText = Math.abs(product.daysLeft) + " day(s) overdue";
+                daysClass = "days-danger";
+            } else if (product.daysLeft === 0) {
+                daysText = "Expires today";
+                daysClass = "days-danger";
+            } else {
+                daysText = product.daysLeft + " day(s) left";
+            }
         }
 
         const row = document.createElement("div");
@@ -385,89 +457,89 @@ function displayProducts() {
 
         row.innerHTML = `
             <div class="product-name">
-                <strong>${statusIcon} ${escapeHTML(product.product_name)}</strong>
-                <span>🏷️ ${escapeHTML(product.category_name)}</span>
+                <strong>${icon} ${escapeHTML(product.product_name || "Unnamed product")}</strong>
+                <span>🏷️ ${escapeHTML(product.category_name || "Uncategorized")}</span>
             </div>
 
-            <div>📦 ${escapeHTML(product.quantity)} ${escapeHTML(product.unit)}</div>
+            <div>📦 ${escapeHTML(product.quantity ?? "N/A")} ${escapeHTML(product.unit || "")}</div>
 
-            <div>📅 ${escapeHTML(product.expiry_date || "Not available")}</div>
+            <div>📅 ${escapeHTML(formatDate(product.expiry_date))}</div>
 
             <div class="${daysClass}">${escapeHTML(daysText)}</div>
 
-            <div class="${statusClass}">${escapeHTML(product.status)}</div>
+            <div>
+                <span class="${statusClass}">
+                    ${escapeHTML(status)}
+                </span>
+            </div>
         `;
 
         container.appendChild(row);
     });
 }
 
-/* NEEDS ATTENTION */
+/* PENDING ATTENTION */
 
 function displayCritical() {
     const container = document.getElementById("criticalList");
 
-    if (!container) return;
+    const attentionProducts = products.filter(
+        p => p.dashboardStatus !== "HEALTHY"
+    );
 
-    attentionItems = products
-        .filter(product => product.status !== "SAFE")
-        .map(product => {
-            const isUnsafe = product.status === "UNSAFE";
-
-            let actionType = "Product needs inspection";
-            let description = "Check this product and take the required action.";
-            let priority = "HIGH";
-
-            if (isUnsafe) {
-                actionType = "Expired or critical product";
-                description = "Remove this product from available stock.";
-                priority = "CRITICAL";
-            } else if (product.days_left === null) {
-                actionType = "Expiry date needs checking";
-                description = "Check and update this product's expiry information.";
-            } else if (product.days_left <= 3) {
-                actionType = "Product is near expiry";
-                description = "Check this product and use it before its expiry date.";
-            } else if (String(product.priority || "").toUpperCase() === "INSPECTION") {
-                actionType = "Temperature inspection required";
-                description = "Check the storage temperature of this product.";
-            }
-
-            return {
-                product_name: product.product_name,
-                action_type: actionType,
-                description: description,
-                priority: priority
-            };
-        });
-
-    if (attentionItems.length === 0) {
-        container.innerHTML = "<p>🎉 No pending attention items!</p>";
-        return;
-    }
+    setText("attentionCount", attentionProducts.length + " items");
 
     container.innerHTML = "";
 
-    attentionItems.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "critical-item";
+    if (attentionProducts.length === 0) {
+        container.innerHTML =
+            '<div class="empty-attention">🎉 No pending attention items! All products are healthy.</div>';
+        return;
+    }
 
-        const priorityClass =
-            item.priority === "CRITICAL"
-                ? "priority-critical"
-                : "priority-high";
+    const order = {
+        CRITICAL: 1,
+        ALERT: 2,
+        INSPECTION: 3
+    };
+
+    attentionProducts.sort(function (a, b) {
+        return order[a.dashboardStatus] - order[b.dashboardStatus];
+    });
+
+    attentionProducts.forEach(function (product) {
+        const status = product.dashboardStatus;
+
+        let icon = "⚠️";
+        let itemClass = "";
+        let priorityClass = "priority-medium";
+
+        if (status === "CRITICAL") {
+            icon = "🚨";
+            itemClass = "critical";
+            priorityClass += " priority-critical";
+        } else if (status === "INSPECTION") {
+            icon = "🔍";
+            itemClass = "inspection";
+            priorityClass += " priority-inspection";
+        }
+
+        const div = document.createElement("div");
+        div.className = "critical-item " + itemClass;
 
         div.innerHTML = `
-            <div class="critical-icon">⚠️</div>
+            <div class="critical-icon">${icon}</div>
 
-            <div>
-                <strong>${escapeHTML(item.product_name)}</strong>
-                <p>${escapeHTML(item.action_type)}</p>
-                <p>${escapeHTML(item.description)}</p>
+            <div class="critical-info">
+                <strong>${escapeHTML(product.product_name || "Unnamed product")}</strong>
+                <p>Category: ${escapeHTML(product.category_name || "Uncategorized")}</p>
+                <p>Expiry: ${escapeHTML(formatDate(product.expiry_date))}</p>
+                <p><strong>Issue:</strong> ${escapeHTML(product.attentionReason)}</p>
+                <p><strong>Action:</strong> ${escapeHTML(product.recommendedAction)}</p>
             </div>
 
             <span class="${priorityClass}">
-                ${escapeHTML(item.priority)}
+                ${escapeHTML(status)}
             </span>
         `;
 
@@ -475,28 +547,11 @@ function displayCritical() {
     });
 }
 
-/* CURRENT DATE */
-
-function displayCurrentDate() {
-    const date = document.getElementById("currentDate");
-
-    if (date) {
-        date.textContent = new Date().toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        });
-    }
-}
-
 /* START DASHBOARD */
 
-document.addEventListener("DOMContentLoaded", async function() {
+document.addEventListener("DOMContentLoaded", function () {
     loadUser();
-    displayCurrentDate();
-
     showSlide(0);
     startSlider();
-
-    await loadProducts();
+    loadProducts();
 });

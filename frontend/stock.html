@@ -8,145 +8,462 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f5f7ff;color:#1e293b}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f5f7ff;
+    color:#1e293b;
+}
 
 /* SIDEBAR */
 .sidebar{
-    width:250px;height:100vh;position:fixed;left:0;top:0;
-    padding:25px 18px;background:linear-gradient(180deg,#5427a8,#352071);
-    color:white;display:flex;flex-direction:column;z-index:10
-}
-.logo{display:flex;align-items:center;gap:12px;margin-bottom:35px}
-.logo-icon{font-size:35px}
-.logo h2{font-size:21px}
-.logo p{font-size:11px;opacity:.8;margin-top:4px}
-.sidebar-menu{display:flex;flex-direction:column;gap:9px}
-.sidebar-menu a{
-    text-decoration:none;color:#eee8ff;padding:13px 14px;
-    border-radius:9px;font-size:14px;display:flex;gap:12px;
-    align-items:center;transition:.3s
-}
-.sidebar-menu a:hover,.sidebar-menu a.active{background:rgba(255,255,255,.2);color:white}
-.sidebar-menu a span{font-size:18px}
-.logout{
-    margin-top:auto;border:none;background:rgba(255,255,255,.15);
-    color:white;padding:13px;border-radius:9px;cursor:pointer;text-align:left
+    width:250px;
+    height:100vh;
+    position:fixed;
+    left:0;
+    top:0;
+    padding:25px 18px 18px;
+    background:linear-gradient(180deg,#5427a8,#352071);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    z-index:100;
+    overflow:hidden;
 }
 
-/* MAIN */
-.main{margin-left:250px;padding:28px 32px}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.header small{color:#8b80a8;font-size:11px;font-weight:bold;letter-spacing:1px}
-.header h1{font-size:27px;margin-top:7px;color:#25203b}
-.header p{font-size:13px;color:#8990a3;margin-top:6px}
-.profile{display:flex;align-items:center;gap:12px}
-.avatar{
-    width:43px;height:43px;border-radius:50%;background:#6d43c1;
-    color:white;display:flex;align-items:center;justify-content:center;font-weight:bold
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:30px;
+    flex-shrink:0;
 }
-.profile-info h4{font-size:13px}
+
+.logo-icon{font-size:35px}
+
+.logo h2{
+    font-size:21px;
+    font-weight:700;
+}
+
+.logo p{
+    font-size:11px;
+    opacity:.8;
+    margin-top:4px;
+}
+
+.sidebar-menu{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding-right:3px;
+}
+
+.sidebar-menu::-webkit-scrollbar{width:4px}
+.sidebar-menu::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.3);
+    border-radius:10px;
+}
+
+.sidebar-menu a{
+    text-decoration:none;
+    color:#eee8ff;
+    padding:13px 14px;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:600;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    transition:.3s;
+    flex-shrink:0;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active{
+    background:rgba(255,255,255,.2);
+    color:white;
+}
+
+.sidebar-menu a span:first-child{font-size:19px}
+
+.sidebar-logout{
+    margin-top:15px;
+    padding-top:15px;
+    border-top:1px solid rgba(255,255,255,.18);
+    flex-shrink:0;
+}
+
+.logout{
+    width:100%;
+    border:none;
+    background:rgba(255,255,255,.15);
+    color:white;
+    padding:13px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    text-align:left;
+    font-size:15px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition:.3s;
+}
+
+.logout:hover{background:rgba(255,255,255,.27)}
+.logout span{font-size:19px}
+
+/* MAIN */
+.main{
+    margin-left:250px;
+    padding:28px 32px;
+    min-height:100vh;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+    gap:15px;
+}
+
+.header small{
+    color:#8b80a8;
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.header h1{
+    font-size:27px;
+    margin-top:7px;
+    color:#25203b;
+    font-weight:700;
+}
+
+.header p{
+    font-size:13px;
+    color:#8990a3;
+    margin-top:6px;
+}
+
+/* PROFILE */
+.profile-wrapper{position:relative}
+
+.profile-button{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:white;
+    border:1px solid #eeeaf5;
+    border-radius:12px;
+    padding:9px 13px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.avatar{
+    width:43px;
+    height:43px;
+    border-radius:50%;
+    background:#6d43c1;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    font-size:17px;
+}
+
+.profile-info h4{font-size:13px;color:#25203b}
 .profile-info p{font-size:11px;color:#8990a3;margin-top:4px}
+
+.profile-arrow{color:#7045c2;font-size:13px}
+
+.profile-dropdown{
+    display:none;
+    position:absolute;
+    top:60px;
+    right:0;
+    width:190px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 8px 25px rgba(35,25,70,.15);
+    padding:8px;
+    z-index:200;
+}
+
+.profile-dropdown.show{display:block}
+
+.dropdown-user{
+    padding:10px;
+    border-bottom:1px solid #eeeaf5;
+    margin-bottom:5px;
+}
+
+.dropdown-user strong{
+    display:block;
+    font-size:13px;
+    color:#352071;
+}
+
+.dropdown-user small{
+    display:block;
+    color:#8990a3;
+    margin-top:4px;
+}
+
+.dropdown-logout{
+    width:100%;
+    border:0;
+    background:white;
+    padding:11px;
+    text-align:left;
+    border-radius:7px;
+    cursor:pointer;
+    color:#dc2626;
+    font-size:13px;
+}
+
+.dropdown-logout:hover{background:#fff1f1}
 
 /* SUMMARY */
 .summary{
-    display:grid;grid-template-columns:repeat(3,1fr);
-    gap:18px;margin-bottom:25px
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-bottom:25px;
 }
+
 .summary-card{
-    background:white;padding:20px;border-radius:12px;
+    background:white;
+    padding:21px;
+    border-radius:13px;
     box-shadow:0 3px 15px rgba(35,25,70,.04);
-    border-left:4px solid #7045c2
+    border-left:4px solid #7045c2;
 }
-.summary-card h2{font-size:27px;margin-top:12px}
-.summary-card p{font-size:12px;color:#8990a3;font-weight:bold}
+
+.summary-card h2{
+    font-size:28px;
+    margin-top:12px;
+    color:#25203b;
+}
+
+.summary-card p{
+    font-size:12px;
+    color:#8990a3;
+    font-weight:bold;
+}
+
 .summary-card.green{border-left-color:#22c55e}
 .summary-card.orange{border-left-color:#f59e0b}
 
 /* PANEL */
 .panel{
-    background:white;padding:23px;border-radius:13px;
-    box-shadow:0 3px 15px rgba(35,25,70,.04);margin-bottom:23px
+    background:white;
+    padding:24px;
+    border-radius:13px;
+    box-shadow:0 3px 15px rgba(35,25,70,.04);
+    margin-bottom:23px;
 }
+
 .panel-heading{
-    display:flex;justify-content:space-between;align-items:center;
-    margin-bottom:20px;gap:12px
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    gap:12px;
+    flex-wrap:wrap;
 }
-.panel-heading h2{font-size:18px;color:#352071}
+
+.panel-heading h2{
+    font-size:22px;
+    color:#352071;
+    font-weight:700;
+}
 
 /* FORM */
 .form-grid{
-    display:grid;grid-template-columns:repeat(3,1fr);
-    gap:16px
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:17px;
 }
-.form-group{display:flex;flex-direction:column;gap:7px}
-.form-group label{font-size:12px;font-weight:bold;color:#555}
-.form-group input,.form-group select{
-    width:100%;padding:12px;border:1px solid #ddd7eb;
-    border-radius:7px;outline:none;font-size:13px;background:white
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
 }
-.form-group input:focus,.form-group select:focus{border-color:#7045c2}
-.form-buttons{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+.form-group label{
+    font-size:13px;
+    font-weight:600;
+    color:#555;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd7eb;
+    border-radius:7px;
+    outline:none;
+    font-size:13px;
+    background:white;
+    color:#1e293b;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#7045c2;
+    box-shadow:0 0 0 2px rgba(112,69,194,.08);
+}
+
+.form-buttons{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
 .btn{
-    border:none;padding:11px 19px;border-radius:7px;
-    cursor:pointer;font-weight:bold;font-size:12px
+    border:none;
+    padding:12px 20px;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:13px;
+    transition:.2s;
 }
+
 .btn-primary{background:#7045c2;color:white}
 .btn-secondary{background:#eee9f7;color:#5427a8}
 .btn:hover{opacity:.85}
 
 /* SEARCH */
 .search-box{
-    width:100%;max-width:320px;padding:11px 13px;
-    border:1px solid #ddd7eb;border-radius:7px;outline:none
+    width:100%;
+    max-width:320px;
+    padding:12px 13px;
+    border:1px solid #ddd7eb;
+    border-radius:7px;
+    outline:none;
+    font-size:13px;
 }
+
+.search-box:focus{border-color:#7045c2}
+
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:750px}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:750px;
+}
+
 th{
-    background:#f7f4fc;color:#65558a;text-align:left;
-    padding:14px 12px;font-size:11px
+    background:#f7f4fc;
+    color:#65558a;
+    text-align:left;
+    padding:15px 12px;
+    font-size:12px;
+    font-weight:700;
 }
-td{padding:14px 12px;border-bottom:1px solid #f0edf5;font-size:12px}
+
+td{
+    padding:15px 12px;
+    border-bottom:1px solid #f0edf5;
+    font-size:13px;
+}
+
 td strong{color:#352071}
+
 .action-btn{
-    padding:7px 10px;border:0;border-radius:5px;
-    cursor:pointer;font-size:11px;margin:2px
+    padding:8px 11px;
+    border:0;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:600;
+    margin:2px;
 }
+
 .edit-btn{background:#ede9fe;color:#6d28d9}
 .delete-btn{background:#fee2e2;color:#dc2626}
+
 .status{
-    padding:6px 8px;border-radius:5px;font-size:10px;font-weight:bold
+    padding:6px 9px;
+    border-radius:5px;
+    font-size:10px;
+    font-weight:bold;
 }
+
 .safe{background:#dcfce7;color:#15803d}
 .warning{background:#fef3c7;color:#b45309}
 .unsafe{background:#fee2e2;color:#dc2626}
-.empty{text-align:center;padding:30px;color:#999}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#999;
+}
 
 /* RESPONSIVE */
-@media(max-width:1000px){
+@media(max-width:1100px){
     .form-grid{grid-template-columns:repeat(2,1fr)}
     .summary{grid-template-columns:repeat(2,1fr)}
 }
+
 @media(max-width:800px){
-    .sidebar{width:75px;padding:20px 10px}
+    .sidebar{
+        width:75px;
+        padding:20px 9px;
+    }
+
     .logo{justify-content:center}
     .logo-text,.menu-text{display:none}
-    .sidebar-menu a{justify-content:center}
-    .logout{text-align:center;font-size:0}
-    .logout::first-letter{font-size:18px}
-    .main{margin-left:75px;padding:20px}
+
+    .sidebar-menu a{
+        justify-content:center;
+        padding:13px 5px;
+    }
+
+    .logout{
+        justify-content:center;
+        padding:13px 5px;
+    }
+
+    .logout .logout-text{display:none}
+
+    .main{
+        margin-left:75px;
+        padding:20px;
+    }
 }
+
 @media(max-width:550px){
     .main{padding:14px}
     .form-grid,.summary{grid-template-columns:1fr}
-    .profile-info{display:none}
+    .profile-info,.profile-arrow{display:none}
     .header h1{font-size:22px}
+    .header p{max-width:230px;line-height:1.5}
+    .panel{padding:17px}
+    .panel-heading h2{font-size:19px}
+    .profile-button{padding:6px}
 }
 </style>
 </head>
 
 <body>
 
+<!-- SIDEBAR -->
 <aside class="sidebar">
+
     <div class="logo">
         <div class="logo-icon">🥬</div>
         <div class="logo-text">
@@ -156,66 +473,130 @@ td strong{color:#352071}
     </div>
 
     <nav class="sidebar-menu">
-        <a href="dashboard.html"><span>📊</span><span class="menu-text">Dashboard</span></a>
-        <a href="stock.html" class="active"><span>📦</span><span class="menu-text">Stock Management</span></a>
-        <a href="categories.html"><span>🏷️</span><span class="menu-text">Categories</span></a>
-        <a href="verification.html"><span>🔍</span><span class="menu-text">Verification</span></a>
-        <a href="priority.html"><span>⚠️</span><span class="menu-text">Priority</span></a>
-        <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
-        <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
-        <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
-        <a href="users.html"><span>👥</span><span class="menu-text">Users</span></a>
-        <a href="settings.html"><span>⚙️</span><span class="menu-text">Settings</span></a>
+        <a href="dashboard.html">
+            <span>📊</span><span class="menu-text">Dashboard</span>
+        </a>
+
+        <a href="stock.html" class="active">
+            <span>📦</span><span class="menu-text">Stock Management</span>
+        </a>
+
+        <a href="categories.html">
+            <span>🏷️</span><span class="menu-text">Categories</span>
+        </a>
+
+        <a href="verification.html">
+            <span>🔍</span><span class="menu-text">Verification</span>
+        </a>
+
+        <a href="priority.html">
+            <span>⚠️</span><span class="menu-text">Priority</span>
+        </a>
+
+        <a href="actions.html">
+            <span>✅</span><span class="menu-text">Actions</span>
+        </a>
+
+        <a href="reports.html">
+            <span>📈</span><span class="menu-text">Reports</span>
+        </a>
+
+        <a href="history.html">
+            <span>📋</span><span class="menu-text">History</span>
+        </a>
+
+        <a href="users.html">
+            <span>👥</span><span class="menu-text">Users</span>
+        </a>
+
+        <a href="settings.html">
+            <span>⚙️</span><span class="menu-text">Settings</span>
+        </a>
     </nav>
 
-    <button class="logout" onclick="logout()">🚪 Logout</button>
+    <div class="sidebar-logout">
+        <button type="button" class="logout" onclick="logout()">
+            <span>🚪</span>
+            <span class="logout-text">Logout</span>
+        </button>
+    </div>
+
 </aside>
 
+<!-- MAIN CONTENT -->
 <main class="main">
 
     <header class="header">
+
         <div>
             <small>PERISHABLE STOCK MANAGEMENT</small>
             <h1>Stock Management</h1>
             <p>Add, update, search and manage your inventory products.</p>
         </div>
-        <div class="profile">
-            <div class="avatar" id="avatar">A</div>
-            <div class="profile-info">
-                <h4 id="profileName">Administrator</h4>
-                <p id="profileRole">ADMIN</p>
+
+        <div class="profile-wrapper">
+
+            <button type="button" class="profile-button" onclick="toggleProfileMenu(event)">
+                <div class="avatar" id="avatar">A</div>
+
+                <div class="profile-info">
+                    <h4 id="profileName">Administrator</h4>
+                    <p id="profileRole">ADMIN</p>
+                </div>
+
+                <span class="profile-arrow">▼</span>
+            </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="dropdown-user">
+                    <strong id="dropdownName">Administrator</strong>
+                    <small id="dropdownRole">ADMIN</small>
+                </div>
+
+                <button type="button" class="dropdown-logout" onclick="logout()">
+                    🚪 Logout
+                </button>
             </div>
+
         </div>
+
     </header>
 
     <!-- SUMMARY -->
     <section class="summary">
+
         <div class="summary-card">
             <p>TOTAL PRODUCTS</p>
             <h2 id="totalCount">0</h2>
         </div>
+
         <div class="summary-card green">
             <p>SAFE PRODUCTS</p>
             <h2 id="safeCount">0</h2>
         </div>
+
         <div class="summary-card orange">
             <p>PRODUCTS NEEDING ATTENTION</p>
             <h2 id="attentionCount">0</h2>
         </div>
+
     </section>
 
     <!-- ADD PRODUCT FORM -->
     <section class="panel">
+
         <div class="panel-heading">
             <h2 id="formTitle">➕ Add New Product</h2>
         </div>
 
         <form id="productForm">
+
             <div class="form-grid">
 
                 <div class="form-group">
                     <label>Product Name</label>
-                    <input type="text" id="productName" placeholder="Enter product name" required>
+                    <input type="text" id="productName"
+                           placeholder="Enter product name" required>
                 </div>
 
                 <div class="form-group">
@@ -231,7 +612,8 @@ td strong{color:#352071}
 
                 <div class="form-group">
                     <label>Quantity</label>
-                    <input type="number" id="quantity" min="0.01" step="any" placeholder="Enter quantity" required>
+                    <input type="number" id="quantity" min="0.01"
+                           step="any" placeholder="Enter quantity" required>
                 </div>
 
                 <div class="form-group">
@@ -258,26 +640,39 @@ td strong{color:#352071}
 
                 <div class="form-group">
                     <label>Storage Temperature (°C)</label>
-                    <input type="number" id="temperature" step="any" placeholder="Example: 5" required>
+                    <input type="number" id="temperature" step="any"
+                           placeholder="Example: 5" required>
                 </div>
 
             </div>
 
             <div class="form-buttons">
-                <button type="submit" class="btn btn-primary" id="saveButton">Add Product</button>
-                <button type="button" class="btn btn-secondary" onclick="resetForm()">Clear Form</button>
+                <button type="submit" class="btn btn-primary" id="saveButton">
+                    Add Product
+                </button>
+
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                    Clear Form
+                </button>
             </div>
+
         </form>
+
     </section>
 
     <!-- PRODUCT TABLE -->
     <section class="panel">
+
         <div class="panel-heading">
             <h2>📦 Product Inventory</h2>
-            <input type="search" id="searchInput" class="search-box" placeholder="Search products...">
+
+            <input type="search" id="searchInput"
+                   class="search-box"
+                   placeholder="Search products...">
         </div>
 
         <div class="table-wrap">
+
             <table>
                 <thead>
                     <tr>
@@ -290,9 +685,12 @@ td strong{color:#352071}
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
+
                 <tbody id="productTable"></tbody>
             </table>
+
         </div>
+
     </section>
 
 </main>
@@ -302,100 +700,178 @@ td strong{color:#352071}
 /* INITIAL SAMPLE PRODUCTS */
 const initialProducts = [
     {
-        id:1, name:"Fresh Milk", category:"Dairy",
-        quantity:20, unit:"litres",
-        purchaseDate:"2026-11-15", expiryDate:"2026-11-20",
+        id:1,
+        name:"Fresh Milk",
+        category:"Dairy",
+        quantity:20,
+        unit:"litres",
+        purchaseDate:"2026-11-15",
+        expiryDate:"2026-11-20",
         temperature:5
     },
     {
-        id:2, name:"Apple", category:"Fruits",
-        quantity:30, unit:"kg",
-        purchaseDate:"2026-11-15", expiryDate:"2026-11-22",
+        id:2,
+        name:"Apple",
+        category:"Fruits",
+        quantity:30,
+        unit:"kg",
+        purchaseDate:"2026-11-15",
+        expiryDate:"2026-11-22",
         temperature:6
     },
     {
-        id:3, name:"Banana", category:"Fruits",
-        quantity:25, unit:"kg",
-        purchaseDate:"2026-11-15", expiryDate:"2026-11-17",
+        id:3,
+        name:"Banana",
+        category:"Fruits",
+        quantity:25,
+        unit:"kg",
+        purchaseDate:"2026-11-15",
+        expiryDate:"2026-11-17",
         temperature:8
     },
     {
-        id:4, name:"Carrot", category:"Vegetables",
-        quantity:15, unit:"kg",
-        purchaseDate:"2026-11-15", expiryDate:"2026-11-25",
+        id:4,
+        name:"Carrot",
+        category:"Vegetables",
+        quantity:15,
+        unit:"kg",
+        purchaseDate:"2026-11-15",
+        expiryDate:"2026-11-25",
         temperature:5
     },
     {
-        id:5, name:"Bread", category:"Bakery",
-        quantity:20, unit:"packets",
-        purchaseDate:"2026-11-15", expiryDate:"2026-11-18",
+        id:5,
+        name:"Bread",
+        category:"Bakery",
+        quantity:20,
+        unit:"packets",
+        purchaseDate:"2026-11-15",
+        expiryDate:"2026-11-18",
         temperature:22
     }
 ];
 
 const STORAGE_KEY = "freshFirstProducts";
+
 let products = [];
 let editingId = null;
 
 /* LOAD SAVED PRODUCTS */
-function loadProducts() {
-    try {
+function loadProducts(){
+
+    try{
         const saved = localStorage.getItem(STORAGE_KEY);
 
-        if (saved === null) {
+        if(saved === null){
             products = initialProducts;
             saveProducts();
-        } else {
+        }else{
             products = JSON.parse(saved);
-            if (!Array.isArray(products)) products = [];
+
+            if(!Array.isArray(products)){
+                products = [];
+            }
         }
-    } catch(error) {
+
+    }catch(error){
         products = initialProducts;
         saveProducts();
     }
 }
 
 /* SAVE PRODUCTS */
-function saveProducts() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+function saveProducts(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(products));
 }
 
 /* USER INFORMATION */
-function loadUser() {
+function loadUser(){
+
     let user = {};
 
-    try {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
-    } catch(error) {}
+    try{
+        user = JSON.parse(
+            localStorage.getItem("freshFirstUser") ||
+            localStorage.getItem("user") ||
+            "{}"
+        );
+    }catch(error){}
 
-    const name = user.full_name || user.username ||
-        localStorage.getItem("username") || "Administrator";
+    const name =
+        user.full_name ||
+        user.name ||
+        user.username ||
+        localStorage.getItem("username") ||
+        "Administrator";
 
-    const role = user.role || localStorage.getItem("role") || "ADMIN";
+    const role =
+        user.role ||
+        localStorage.getItem("role") ||
+        "ADMIN";
 
     document.getElementById("profileName").textContent = name;
     document.getElementById("profileRole").textContent = role;
     document.getElementById("avatar").textContent =
         name.charAt(0).toUpperCase();
+
+    document.getElementById("dropdownName").textContent = name;
+    document.getElementById("dropdownRole").textContent = role;
 }
 
+/* PROFILE DROPDOWN */
+function toggleProfileMenu(event){
+
+    event.stopPropagation();
+
+    document.getElementById("profileDropdown")
+        .classList.toggle("show");
+}
+
+document.addEventListener("click",function(event){
+
+    const wrapper = document.querySelector(".profile-wrapper");
+
+    if(wrapper && !wrapper.contains(event.target)){
+        document.getElementById("profileDropdown")
+            .classList.remove("show");
+    }
+});
+
 /* LOGOUT */
-function logout() {
+async function logout(){
+
+    if(!confirm("Are you sure you want to logout?")){
+        return;
+    }
+
+    try{
+        await fetch("/api/logout",{
+            method:"POST",
+            credentials:"include"
+        });
+    }catch(error){
+        console.log("Logout request could not be completed.");
+    }
+
     localStorage.removeItem("user");
+    localStorage.removeItem("freshFirstUser");
     localStorage.removeItem("username");
     localStorage.removeItem("role");
-    window.location.href = "login.html";
+
+    window.location.href="login.html";
 }
 
 /* PRODUCT STATUS */
-function getStatus(product) {
+function getStatus(product){
+
     const today = new Date();
     today.setHours(0,0,0,0);
 
     const expiry = new Date(product.expiryDate + "T00:00:00");
+
     const days = Math.round((expiry - today) / 86400000);
 
-    if (days < 0) return "UNSAFE";
+    if(days < 0) return "UNSAFE";
 
     const limits = {
         "Bakery":2,
@@ -404,7 +880,9 @@ function getStatus(product) {
         "Vegetables":3
     };
 
-    if (days <= (limits[product.category] ?? 3)) return "WARNING";
+    if(days <= (limits[product.category] ?? 3)){
+        return "WARNING";
+    }
 
     const ranges = {
         "Bakery":[15,25],
@@ -415,8 +893,13 @@ function getStatus(product) {
 
     const range = ranges[product.category];
 
-    if (range && (product.temperature < range[0] ||
-                  product.temperature > range[1])) {
+    if(
+        range &&
+        (
+            product.temperature < range[0] ||
+            product.temperature > range[1]
+        )
+    ){
         return "WARNING";
     }
 
@@ -424,8 +907,12 @@ function getStatus(product) {
 }
 
 /* UPDATE SUMMARY */
-function updateSummary() {
-    const safe = products.filter(p => getStatus(p) === "SAFE").length;
+function updateSummary(){
+
+    const safe = products.filter(
+        p => getStatus(p) === "SAFE"
+    ).length;
+
     const attention = products.length - safe;
 
     document.getElementById("totalCount").textContent = products.length;
@@ -434,23 +921,32 @@ function updateSummary() {
 }
 
 /* DISPLAY PRODUCTS */
-function displayProducts(list = products) {
+function displayProducts(list = products){
+
     const tbody = document.getElementById("productTable");
+
     tbody.innerHTML = "";
 
-    if (list.length === 0) {
+    if(list.length === 0){
+
         tbody.innerHTML = `
-            <tr><td colspan="7" class="empty">No products found.</td></tr>
+            <tr>
+                <td colspan="7" class="empty">No products found.</td>
+            </tr>
         `;
+
         updateSummary();
         return;
     }
 
     list.forEach(product => {
+
         const status = getStatus(product);
 
-        const statusClass = status === "SAFE" ? "safe" :
-            status === "WARNING" ? "warning" : "unsafe";
+        const statusClass =
+            status === "SAFE" ? "safe" :
+            status === "WARNING" ? "warning" :
+            "unsafe";
 
         const row = document.createElement("tr");
 
@@ -460,10 +956,19 @@ function displayProducts(list = products) {
             <td>${escapeHTML(product.quantity)} ${escapeHTML(product.unit)}</td>
             <td>${escapeHTML(product.expiryDate)}</td>
             <td>${escapeHTML(product.temperature)} °C</td>
-            <td><span class="status ${statusClass}">${status}</span></td>
             <td>
-                <button class="action-btn edit-btn" onclick="editProduct(${product.id})">Edit</button>
-                <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})">Delete</button>
+                <span class="status ${statusClass}">${status}</span>
+            </td>
+            <td>
+                <button class="action-btn edit-btn"
+                    onclick="editProduct(${Number(product.id)})">
+                    Edit
+                </button>
+
+                <button class="action-btn delete-btn"
+                    onclick="deleteProduct(${Number(product.id)})">
+                    Delete
+                </button>
             </td>
         `;
 
@@ -474,7 +979,8 @@ function displayProducts(list = products) {
 }
 
 /* ESCAPE TEXT */
-function escapeHTML(value) {
+function escapeHTML(value){
+
     return String(value ?? "")
         .replace(/&/g,"&amp;")
         .replace(/</g,"&lt;")
@@ -484,40 +990,58 @@ function escapeHTML(value) {
 }
 
 /* ADD OR UPDATE PRODUCT */
-document.getElementById("productForm").addEventListener("submit", function(event) {
+document.getElementById("productForm")
+.addEventListener("submit",function(event){
+
     event.preventDefault();
 
-    const purchaseDate = document.getElementById("purchaseDate").value;
-    const expiryDate = document.getElementById("expiryDate").value;
+    const purchaseDate =
+        document.getElementById("purchaseDate").value;
 
-    if (expiryDate < purchaseDate) {
+    const expiryDate =
+        document.getElementById("expiryDate").value;
+
+    if(expiryDate < purchaseDate){
         alert("Expiry date cannot be earlier than purchase date.");
         return;
     }
 
     const product = {
-        id: editingId || Date.now(),
-        name: document.getElementById("productName").value.trim(),
-        category: document.getElementById("category").value,
-        quantity: Number(document.getElementById("quantity").value),
-        unit: document.getElementById("unit").value,
-        purchaseDate: purchaseDate,
-        expiryDate: expiryDate,
-        temperature: Number(document.getElementById("temperature").value)
+
+        id:editingId || Date.now(),
+
+        name:document.getElementById("productName").value.trim(),
+
+        category:document.getElementById("category").value,
+
+        quantity:Number(document.getElementById("quantity").value),
+
+        unit:document.getElementById("unit").value,
+
+        purchaseDate:purchaseDate,
+
+        expiryDate:expiryDate,
+
+        temperature:Number(document.getElementById("temperature").value)
     };
 
-    if (!product.name || product.quantity <= 0) {
+    if(!product.name || product.quantity <= 0){
         alert("Please enter valid product details.");
         return;
     }
 
-    if (editingId !== null) {
+    if(editingId !== null){
+
         products = products.map(p =>
             p.id === editingId ? product : p
         );
+
         alert("Product updated successfully!");
-    } else {
+
+    }else{
+
         products.push(product);
+
         alert("Product added successfully!");
     }
 
@@ -527,10 +1051,11 @@ document.getElementById("productForm").addEventListener("submit", function(event
 });
 
 /* EDIT PRODUCT */
-function editProduct(id) {
+function editProduct(id){
+
     const product = products.find(p => p.id === id);
 
-    if (!product) return;
+    if(!product) return;
 
     editingId = id;
 
@@ -543,44 +1068,61 @@ function editProduct(id) {
     document.getElementById("temperature").value = product.temperature;
 
     document.getElementById("formTitle").textContent = "✏️ Edit Product";
+
     document.getElementById("saveButton").textContent = "Update Product";
 
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
 }
 
 /* DELETE PRODUCT */
-function deleteProduct(id) {
+function deleteProduct(id){
+
     const product = products.find(p => p.id === id);
 
-    if (!product) return;
+    if(!product) return;
 
-    if (confirm("Are you sure you want to delete " + product.name + "?")) {
+    if(confirm("Are you sure you want to delete " + product.name + "?")){
+
         products = products.filter(p => p.id !== id);
+
         saveProducts();
         displayProducts();
 
-        if (editingId === id) resetForm();
+        if(editingId === id){
+            resetForm();
+        }
 
         alert("Product deleted successfully!");
     }
 }
 
 /* RESET FORM */
-function resetForm() {
+function resetForm(){
+
     document.getElementById("productForm").reset();
 
     editingId = null;
 
-    document.getElementById("formTitle").textContent = "➕ Add New Product";
-    document.getElementById("saveButton").textContent = "Add Product";
+    document.getElementById("formTitle").textContent =
+        "➕ Add New Product";
+
+    document.getElementById("saveButton").textContent =
+        "Add Product";
 }
 
 /* SEARCH */
-document.getElementById("searchInput").addEventListener("input", function() {
+document.getElementById("searchInput")
+.addEventListener("input",function(){
+
     const value = this.value.toLowerCase();
 
     const filtered = products.filter(product =>
+
         product.name.toLowerCase().includes(value) ||
+
         product.category.toLowerCase().includes(value)
     );
 
@@ -588,10 +1130,12 @@ document.getElementById("searchInput").addEventListener("input", function() {
 });
 
 /* START */
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded",function(){
+
     loadUser();
     loadProducts();
     displayProducts();
+
 });
 
 </script>

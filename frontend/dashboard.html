@@ -41,19 +41,9 @@ body {
     margin-bottom: 35px;
 }
 
-.logo-icon {
-    font-size: 35px;
-}
-
-.logo h2 {
-    font-size: 21px;
-}
-
-.logo p {
-    font-size: 11px;
-    opacity: .8;
-    margin-top: 4px;
-}
+.logo-icon { font-size: 35px; }
+.logo h2 { font-size: 21px; }
+.logo p { font-size: 11px; opacity: .8; margin-top: 4px; }
 
 .sidebar-menu {
     display: flex;
@@ -79,9 +69,7 @@ body {
     color: white;
 }
 
-.sidebar-menu a span {
-    font-size: 18px;
-}
+.sidebar-menu a span { font-size: 18px; }
 
 /* PROFILE DROPDOWN */
 .profile-container {
@@ -125,13 +113,11 @@ body {
     background: #fff;
     border: 1px solid #eee8f7;
     border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(35, 25, 70, .16);
+    box-shadow: 0 12px 30px rgba(35,25,70,.16);
     z-index: 1000;
 }
 
-.profile-dropdown.show {
-    display: block;
-}
+.profile-dropdown.show { display: block; }
 
 .dropdown-account {
     padding: 10px;
@@ -169,9 +155,7 @@ body {
     cursor: pointer;
 }
 
-.dropdown-logout:hover {
-    background: #fff1f1;
-}
+.dropdown-logout:hover { background: #fff1f1; }
 
 /* MAIN */
 .main {
@@ -226,14 +210,8 @@ body {
     font-size: 17px;
 }
 
-.profile-info h4 {
-    font-size: 13px;
-}
-
-.profile-info p {
-    font-size: 11px;
-    margin-top: 4px;
-}
+.profile-info h4 { font-size: 13px; }
+.profile-info p { font-size: 11px; margin-top: 4px; }
 
 /* SLIDER */
 .slider {
@@ -254,9 +232,7 @@ body {
     justify-content: space-between;
 }
 
-.slide.active {
-    display: flex;
-}
+.slide.active { display: flex; }
 
 .slide h2 {
     font-size: 24px;
@@ -321,9 +297,7 @@ body {
     color: #8990a3;
 }
 
-.welcome-icon {
-    font-size: 40px;
-}
+.welcome-icon { font-size: 40px; }
 
 /* SUMMARY */
 .summary-grid {
@@ -341,17 +315,9 @@ body {
     border-left: 4px solid #7045c2;
 }
 
-.summary-card.green {
-    border-left-color: #22c55e;
-}
-
-.summary-card.orange {
-    border-left-color: #f59e0b;
-}
-
-.summary-card.red {
-    border-left-color: #ef4444;
-}
+.summary-card.green { border-left-color: #22c55e; }
+.summary-card.orange { border-left-color: #f59e0b; }
+.summary-card.red { border-left-color: #ef4444; }
 
 .summary-top {
     display: flex;
@@ -377,17 +343,9 @@ body {
     background: #f0eaff;
 }
 
-.green .summary-icon {
-    background: #dcfce7;
-}
-
-.orange .summary-icon {
-    background: #fef3c7;
-}
-
-.red .summary-icon {
-    background: #fee2e2;
-}
+.green .summary-icon { background: #dcfce7; }
+.orange .summary-icon { background: #fef3c7; }
+.red .summary-icon { background: #fee2e2; }
 
 .summary-card h2 {
     font-size: 28px;
@@ -423,9 +381,7 @@ body {
     box-shadow: 0 3px 15px rgba(35,25,70,.04);
 }
 
-.product-panel {
-    margin-bottom: 23px;
-}
+.product-panel { margin-bottom: 23px; }
 
 .panel-heading {
     display: flex;
@@ -444,12 +400,12 @@ body {
     font-size: 11px;
 }
 
-/* STOCK HEALTH */
+/* STOCK HEALTH - UPDATED LAYOUT */
 .health-content {
-    display: flex;
+    display: grid;
+    grid-template-columns: 150px 1fr;
     align-items: center;
-    gap: 30px;
-    flex-wrap: wrap;
+    gap: 22px;
 }
 
 .health-circle {
@@ -485,10 +441,7 @@ body {
     margin-top: 3px;
 }
 
-.health-details {
-    flex: 1;
-    min-width: 130px;
-}
+.health-details { min-width: 0; }
 
 .health-details h3 {
     font-size: 16px;
@@ -512,17 +465,65 @@ body {
     font-size: 11px;
 }
 
-.health-counts {
+/* FOUR POINTS ON THE RIGHT */
+.health-points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.health-point {
     display: flex;
-    gap: 15px;
-    margin-top: 23px;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 7px;
+    border: 1px solid #eeeaf4;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.health-point:hover,
+.health-point.active {
+    background: #f5f0ff;
+    border-color: #9b7ad7;
+}
+
+.health-point span:nth-child(2) {
+    font-size: 10px;
+    color: #666;
+    flex: 1;
+}
+
+.health-point strong {
+    font-size: 13px;
+    color: #30234c;
+}
+
+.point-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.point-healthy { background: #22c55e; }
+.point-alert { background: #f59e0b; }
+.point-critical { background: #ef4444; }
+.point-inspection { background: #8b5cf6; }
+
+.health-counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
     padding-top: 17px;
     border-top: 1px solid #f0edf5;
 }
 
-.health-count {
-    flex: 1;
-}
+.health-count { flex: 1; }
 
 .health-count strong {
     display: block;
@@ -542,15 +543,28 @@ body {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    max-height: 350px;
+    overflow-y: auto;
 }
 
 .critical-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
     padding: 12px;
     border-radius: 9px;
     background: #fffaf0;
+    border-left: 3px solid #f59e0b;
+}
+
+.critical-item.critical {
+    background: #fff5f5;
+    border-left-color: #ef4444;
+}
+
+.critical-item.inspection {
+    background: #f7f3ff;
+    border-left-color: #8b5cf6;
 }
 
 .critical-icon {
@@ -561,17 +575,27 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
-.critical-item strong {
+.critical-item.critical .critical-icon { background: #fee2e2; }
+.critical-item.inspection .critical-icon { background: #ede9fe; }
+
+.critical-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.critical-info strong {
     font-size: 12px;
     color: #30234c;
 }
 
-.critical-item p {
+.critical-info p {
     font-size: 11px;
     color: #999;
     margin-top: 4px;
+    line-height: 1.5;
 }
 
 .priority-medium {
@@ -581,6 +605,26 @@ body {
     border-radius: 6px;
     background: #fef3c7;
     color: #b45309;
+    flex-shrink: 0;
+}
+
+.priority-critical {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.priority-inspection {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.empty-attention {
+    padding: 18px;
+    text-align: center;
+    color: #15803d;
+    background: #ecfdf5;
+    border-radius: 9px;
+    font-size: 12px;
 }
 
 /* PRODUCTS */
@@ -601,9 +645,7 @@ body {
     color: #777;
 }
 
-.product-row:last-child {
-    border-bottom: none;
-}
+.product-row:last-child { border-bottom: none; }
 
 .product-name {
     display: flex;
@@ -623,7 +665,8 @@ body {
 
 .status-valid,
 .status-near,
-.status-expired {
+.status-expired,
+.status-inspection {
     display: inline-block;
     width: fit-content;
     padding: 6px 9px;
@@ -632,31 +675,27 @@ body {
     font-weight: bold;
 }
 
-.status-valid {
-    color: #15803d;
-    background: #dcfce7;
+.status-valid { color: #15803d; background: #dcfce7; }
+.status-near { color: #b45309; background: #fef3c7; }
+.status-expired { color: #dc2626; background: #fee2e2; }
+.status-inspection { color: #6d28d9; background: #ede9fe; }
+
+.days-good { color: #15803d; }
+.days-warning { color: #d97706; }
+.days-danger { color: #dc2626; }
+
+.loading-message {
+    color: #999;
+    font-size: 12px;
+    padding: 12px;
 }
 
-.status-near {
-    color: #b45309;
-    background: #fef3c7;
-}
-
-.status-expired {
+.error-message {
     color: #dc2626;
-    background: #fee2e2;
-}
-
-.days-good {
-    color: #15803d;
-}
-
-.days-warning {
-    color: #d97706;
-}
-
-.days-danger {
-    color: #dc2626;
+    background: #fff1f1;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
 }
 
 /* QUICK ACTIONS */
@@ -685,32 +724,15 @@ body {
     box-shadow: 0 8px 20px rgba(35,25,70,.1);
 }
 
-.quick-card span {
-    font-size: 25px;
-}
-
-.quick-card strong {
-    font-size: 13px;
-}
-
-.quick-card p {
-    font-size: 11px;
-    color: #999;
-}
+.quick-card span { font-size: 25px; }
+.quick-card strong { font-size: 13px; }
+.quick-card p { font-size: 11px; color: #999; }
 
 /* RESPONSIVE */
 @media(max-width:1100px) {
-    .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .quick-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .product-row {
-        grid-template-columns: 1.4fr 1fr 1fr;
-    }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    .product-row { grid-template-columns: 1.4fr 1fr 1fr; }
 }
 
 @media(max-width:800px) {
@@ -719,84 +741,43 @@ body {
         padding: 20px 10px;
     }
 
-    .logo {
-        justify-content: center;
-    }
+    .logo { justify-content: center; }
 
     .logo-text,
-    .sidebar-menu a .menu-text {
-        display: none;
-    }
+    .sidebar-menu a .menu-text { display: none; }
 
-    .sidebar-menu a {
-        justify-content: center;
-    }
+    .sidebar-menu a { justify-content: center; }
 
     .main {
         margin-left: 75px;
         padding: 20px;
     }
 
-    .content-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .quick-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .content-grid { grid-template-columns: 1fr; }
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media(max-width:550px) {
-    .main {
-        padding: 14px;
-    }
-
-    .header h1 {
-        font-size: 22px;
-    }
-
-    .profile-info {
-        display: none;
-    }
-
-    .summary-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .summary-card {
-        padding: 14px;
-    }
-
-    .summary-card h2 {
-        font-size: 23px;
-    }
-
-    .slide {
-        padding: 20px;
-    }
-
-    .slide h2 {
-        font-size: 19px;
-    }
-
-    .slide-icon {
-        font-size: 48px;
-        margin-right: 5px;
-    }
+    .main { padding: 14px; }
+    .header h1 { font-size: 22px; }
+    .profile-info { display: none; }
+    .summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .summary-card { padding: 14px; }
+    .summary-card h2 { font-size: 23px; }
+    .slide { padding: 20px; }
+    .slide h2 { font-size: 19px; }
+    .slide-icon { font-size: 48px; margin-right: 5px; }
 
     .health-content {
-        justify-content: center;
+        grid-template-columns: 1fr;
+        justify-items: center;
     }
 
-    .product-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .welcome-card {
-        padding: 17px;
-    }
+    .health-details { width: 100%; }
+    .health-counts { gap: 5px; }
+    .health-count span { font-size: 9px; }
+    .product-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .welcome-card { padding: 17px; }
 }
 </style>
 </head>
@@ -805,7 +786,6 @@ body {
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
-
     <div class="logo">
         <div class="logo-icon">🥬</div>
         <div class="logo-text">
@@ -815,47 +795,17 @@ body {
     </div>
 
     <nav class="sidebar-menu">
-        <a href="dashboard.html" class="active">
-            <span>📊</span><span class="menu-text">Dashboard</span>
-        </a>
-
-        <a href="stock.html">
-            <span>📦</span><span class="menu-text">Stock Management</span>
-        </a>
-
-        <a href="categories.html">
-            <span>🏷️</span><span class="menu-text">Categories</span>
-        </a>
-
-        <a href="verification.html">
-            <span>🔍</span><span class="menu-text">Verification</span>
-        </a>
-
-        <a href="priority.html">
-            <span>⚠️</span><span class="menu-text">Priority</span>
-        </a>
-
-        <a href="actions.html">
-            <span>✅</span><span class="menu-text">Actions</span>
-        </a>
-
-        <a href="reports.html">
-            <span>📈</span><span class="menu-text">Reports</span>
-        </a>
-
-        <a href="history.html">
-            <span>📋</span><span class="menu-text">History</span>
-        </a>
-
-        <a href="users.html">
-            <span>👥</span><span class="menu-text">Users</span>
-        </a>
-
-        <a href="settings.html">
-            <span>⚙️</span><span class="menu-text">Settings</span>
-        </a>
+        <a href="dashboard.html" class="active"><span>📊</span><span class="menu-text">Dashboard</span></a>
+        <a href="stock.html"><span>📦</span><span class="menu-text">Stock Management</span></a>
+        <a href="categories.html"><span>🏷️</span><span class="menu-text">Categories</span></a>
+        <a href="verification.html"><span>🔍</span><span class="menu-text">Verification</span></a>
+        <a href="priority.html"><span>⚠️</span><span class="menu-text">Priority</span></a>
+        <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
+        <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
+        <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
+        <a href="users.html"><span>👥</span><span class="menu-text">Users</span></a>
+        <a href="settings.html"><span>⚙️</span><span class="menu-text">Settings</span></a>
     </nav>
-
 </aside>
 
 <!-- MAIN -->
@@ -869,7 +819,6 @@ body {
             <p>Monitor, verify and manage your perishable inventory.</p>
         </div>
 
-        <!-- ADMIN PROFILE -->
         <div class="profile-container" id="profileContainer">
             <button type="button"
                     class="profile-trigger"
@@ -909,7 +858,6 @@ body {
 
     <!-- SLIDER -->
     <section class="slider">
-
         <div class="slide active">
             <div>
                 <h2>Welcome to Fresh First 🥬</h2>
@@ -934,17 +882,14 @@ body {
         </div>
 
         <div class="slider-controls">
-            <button class="slider-dot active"
-                    type="button"
+            <button class="slider-dot active" type="button"
                     onclick="showSlide(0)"
                     aria-label="Show first slide"></button>
 
-            <button class="slider-dot"
-                    type="button"
+            <button class="slider-dot" type="button"
                     onclick="showSlide(1)"
                     aria-label="Show second slide"></button>
         </div>
-
     </section>
 
     <!-- WELCOME CARD -->
@@ -1007,6 +952,8 @@ body {
             </div>
 
             <div class="health-content">
+
+                <!-- LEFT: HEALTH PERCENTAGE -->
                 <div class="health-circle" id="healthCircle">
                     <div class="health-inner">
                         <h2 id="healthNumber">0%</h2>
@@ -1014,53 +961,100 @@ body {
                     </div>
                 </div>
 
+                <!-- RIGHT: HEALTH INFORMATION AND POINTS -->
                 <div class="health-details">
                     <h3 id="healthTitle">Stock Health</h3>
                     <p id="healthDescription">Checking your inventory condition.</p>
                     <span class="health-status" id="healthStatus">Stock status</span>
+
+                    <div class="health-points">
+
+                        <button type="button"
+                                class="health-point"
+                                data-filter="HEALTHY"
+                                onclick="showHealthProducts('HEALTHY')">
+                            <span class="point-dot point-healthy"></span>
+                            <span>Healthy</span>
+                            <strong id="healthHealthy">0</strong>
+                        </button>
+
+                        <button type="button"
+                                class="health-point"
+                                data-filter="ALERT"
+                                onclick="showHealthProducts('ALERT')">
+                            <span class="point-dot point-alert"></span>
+                            <span>Alert</span>
+                            <strong id="healthAlert">0</strong>
+                        </button>
+
+                        <button type="button"
+                                class="health-point"
+                                data-filter="CRITICAL"
+                                onclick="showHealthProducts('CRITICAL')">
+                            <span class="point-dot point-critical"></span>
+                            <span>Critical</span>
+                            <strong id="healthCritical">0</strong>
+                        </button>
+
+                        <button type="button"
+                                class="health-point"
+                                data-filter="INSPECTION"
+                                onclick="showHealthProducts('INSPECTION')">
+                            <span class="point-dot point-inspection"></span>
+                            <span>Inspection</span>
+                            <strong id="healthInspection">0</strong>
+                        </button>
+
+                    </div>
                 </div>
             </div>
 
             <div class="health-counts">
                 <div class="health-count">
                     <strong id="healthValid">0</strong>
-                    <span>Safe</span>
+                    <span>Healthy</span>
                 </div>
 
                 <div class="health-count">
                     <strong id="healthNear">0</strong>
-                    <span>Near expiry</span>
+                    <span>Alert</span>
                 </div>
 
                 <div class="health-count">
                     <strong id="healthExpired">0</strong>
-                    <span>Unsafe</span>
+                    <span>Critical</span>
+                </div>
+
+                <div class="health-count">
+                    <strong id="healthInspectionCount">0</strong>
+                    <span>Inspection</span>
                 </div>
             </div>
         </div>
 
+        <!-- PENDING ATTENTION -->
         <div class="panel">
             <div class="panel-heading">
                 <h3>⚠️ Pending Attention</h3>
-                <span>Needs action</span>
+                <span id="attentionCount">Needs action</span>
             </div>
 
             <div class="critical-list" id="criticalList">
-                <p>Loading attention items...</p>
+                <p class="loading-message">Loading attention items...</p>
             </div>
         </div>
 
     </section>
 
     <!-- PRODUCT LIST -->
-    <section class="product-panel">
+    <section class="product-panel" id="productPanel">
         <div class="panel-heading">
             <h3>📦 Recent Stock Products</h3>
             <span id="productCount">0 products</span>
         </div>
 
         <div class="product-list" id="productList">
-            <p>Loading products...</p>
+            <p class="loading-message">Loading products...</p>
         </div>
     </section>
 
@@ -1096,347 +1090,6 @@ body {
     </section>
 
 </main>
-
-<script>
-/*
-    DASHBOARD DATA
-
-    This section currently uses sample data.
-    Replace this data with your API response when
-    the dashboard API integration is ready.
-*/
-
-const products = [
-    {
-        product_name: "Fresh Apples",
-        category_name: "Fruits",
-        quantity: 50,
-        unit: "kg",
-        expiry_date: "2026-12-01",
-        days_left: 6,
-        status: "SAFE"
-    },
-    {
-        product_name: "Fresh Milk",
-        category_name: "Dairy",
-        quantity: 20,
-        unit: "litres",
-        expiry_date: "2026-11-27",
-        days_left: 2,
-        status: "WARNING"
-    },
-    {
-        product_name: "Tomatoes",
-        category_name: "Vegetables",
-        quantity: 30,
-        unit: "kg",
-        expiry_date: "2026-11-24",
-        days_left: -1,
-        status: "UNSAFE"
-    }
-];
-
-const attentionItems = [];
-
-/* LOGOUT */
-async function logout() {
-    const logoutButton = document.querySelector(".dropdown-logout");
-
-    if (logoutButton) {
-        logoutButton.disabled = true;
-        logoutButton.textContent = "Logging out...";
-    }
-
-    try {
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            }
-        });
-    } catch (error) {
-        console.error("Logout request failed:", error);
-    } finally {
-        localStorage.removeItem("user");
-        localStorage.removeItem("username");
-        localStorage.removeItem("role");
-        window.location.href = "login.html";
-    }
-}
-
-/* USER INFORMATION */
-function loadUser() {
-    let user = {};
-
-    try {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
-    } catch (error) {
-        user = {};
-    }
-
-    const name =
-        user.full_name ||
-        user.username ||
-        localStorage.getItem("username") ||
-        "Administrator";
-
-    const role =
-        user.role ||
-        localStorage.getItem("role") ||
-        "ADMIN";
-
-    document.getElementById("profileName").textContent = name;
-    document.getElementById("profileRole").textContent = role;
-    document.getElementById("dropdownName").textContent = name;
-    document.getElementById("dropdownRole").textContent = role;
-
-    document.getElementById("avatar").textContent =
-        name.charAt(0).toUpperCase();
-}
-
-/* PROFILE DROPDOWN */
-function toggleProfileMenu(event) {
-    if (event) {
-        event.stopPropagation();
-    }
-
-    const dropdown = document.getElementById("profileDropdown");
-    const trigger = document.getElementById("profileTrigger");
-
-    const isOpen = dropdown.classList.toggle("show");
-
-    trigger.setAttribute("aria-expanded", String(isOpen));
-}
-
-/* CLOSE DROPDOWN WHEN CLICKING OUTSIDE */
-document.addEventListener("click", function(event) {
-    const container = document.getElementById("profileContainer");
-    const dropdown = document.getElementById("profileDropdown");
-    const trigger = document.getElementById("profileTrigger");
-
-    if (container && !container.contains(event.target)) {
-        dropdown.classList.remove("show");
-        trigger.setAttribute("aria-expanded", "false");
-    }
-});
-
-/* SLIDER */
-let currentSlide = 0;
-let slideTimer;
-
-function showSlide(index) {
-    const slides = document.querySelectorAll(".slide");
-    const dots = document.querySelectorAll(".slider-dot");
-
-    if (slides.length === 0) {
-        return;
-    }
-
-    currentSlide = (index + slides.length) % slides.length;
-
-    slides.forEach((slide, i) => {
-        slide.classList.toggle("active", i === currentSlide);
-    });
-
-    dots.forEach((dot, i) => {
-        dot.classList.toggle("active", i === currentSlide);
-    });
-}
-
-function startSlider() {
-    clearInterval(slideTimer);
-
-    slideTimer = setInterval(function() {
-        showSlide(currentSlide + 1);
-    }, 4000);
-}
-
-/* STOCK HEALTH */
-function updateHealth() {
-    const total = products.length;
-
-    const safe = products.filter(
-        p => p.status === "SAFE"
-    ).length;
-
-    const warning = products.filter(
-        p => p.status === "WARNING"
-    ).length;
-
-    const unsafe = products.filter(
-        p => p.status === "UNSAFE"
-    ).length;
-
-    const health = total > 0
-        ? Math.round((safe / total) * 100)
-        : 0;
-
-    const setText = (id, value) => {
-        const element = document.getElementById(id);
-
-        if (element) {
-            element.textContent = value;
-        }
-    };
-
-    setText("totalProducts", total);
-    setText("validProducts", safe);
-    setText("nearExpiry", warning);
-    setText("expiredProducts", unsafe);
-
-    setText("healthNumber", health + "%");
-    setText("healthValid", safe);
-    setText("healthNear", warning);
-    setText("healthExpired", unsafe);
-
-    let circleColor = "#22c55e";
-    let title = "Excellent Stock Health 🎉";
-    let description = "All products are safe.";
-    let status = "🟢 Stock is healthy";
-
-    if (unsafe > 0) {
-        circleColor = "#ef4444";
-        title = "Critical Stock Condition 🚨";
-        description = "Unsafe products need immediate attention.";
-        status = "🔴 Check unsafe stock immediately";
-    } else if (warning > 0) {
-        circleColor = "#f59e0b";
-        title = "Attention Required ⚠️";
-        description = "Some products need checking.";
-        status = "🟡 Check stock now";
-    } else if (total === 0) {
-        circleColor = "#9ca3af";
-        title = "No Stock Available";
-        description = "Add products to check stock health.";
-        status = "⚪ No stock data";
-    }
-
-    const circle = document.getElementById("healthCircle");
-
-    if (circle) {
-        const degree = health * 3.6;
-
-        circle.style.background =
-            `conic-gradient(${circleColor} 0deg ${degree}deg, #e5e7eb ${degree}deg 360deg)`;
-    }
-
-    setText("healthTitle", title);
-    setText("healthDescription", description);
-    setText("healthStatus", status);
-}
-
-/* PRODUCT STATUS */
-function displayProducts() {
-    const container = document.getElementById("productList");
-    const count = document.getElementById("productCount");
-
-    if (!container || !count) {
-        return;
-    }
-
-    count.textContent = products.length + " products";
-    container.innerHTML = "";
-
-    if (products.length === 0) {
-        container.innerHTML = "<p>No products available.</p>";
-        return;
-    }
-
-    products.forEach(product => {
-        const daysLeft = Number(product.days_left);
-
-        let daysText = daysLeft + " day(s) left";
-        let daysClass = "days-good";
-
-        if (daysLeft === 0) {
-            daysText = "Expires today";
-            daysClass = "days-danger";
-        } else if (daysLeft < 0) {
-            daysText = Math.abs(daysLeft) + " day(s) overdue";
-            daysClass = "days-danger";
-        } else if (product.status === "WARNING") {
-            daysClass = "days-warning";
-        }
-
-        let statusClass = "status-valid";
-        let statusIcon = "🟢";
-
-        if (product.status === "WARNING") {
-            statusClass = "status-near";
-            statusIcon = "🟠";
-        } else if (product.status === "UNSAFE") {
-            statusClass = "status-expired";
-            statusIcon = "🔴";
-        }
-
-        const row = document.createElement("div");
-        row.className = "product-row";
-
-        row.innerHTML = `
-            <div class="product-name">
-                <strong>${statusIcon} ${product.product_name}</strong>
-                <span>🏷️ ${product.category_name}</span>
-            </div>
-
-            <div>📦 ${product.quantity} ${product.unit}</div>
-
-            <div>📅 ${product.expiry_date}</div>
-
-            <div class="${daysClass}">${daysText}</div>
-
-            <div class="${statusClass}">${product.status}</div>
-        `;
-
-        container.appendChild(row);
-    });
-}
-
-/* NEEDS ATTENTION */
-function displayCritical() {
-    const container = document.getElementById("criticalList");
-
-    if (!container) {
-        return;
-    }
-
-    if (attentionItems.length === 0) {
-        container.innerHTML =
-            "<p>🎉 No pending attention items!</p>";
-        return;
-    }
-
-    container.innerHTML = "";
-
-    attentionItems.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "critical-item";
-
-        div.innerHTML = `
-            <div class="critical-icon">⚠️</div>
-            <div>
-                <strong>${item.product_name}</strong>
-                <p>${item.action_type}</p>
-                <p>${item.description}</p>
-            </div>
-            <span class="priority-medium">${item.priority}</span>
-        `;
-
-        container.appendChild(div);
-    });
-}
-
-/* START DASHBOARD */
-document.addEventListener("DOMContentLoaded", function() {
-    loadUser();
-    updateHealth();
-    displayProducts();
-    displayCritical();
-
-    showSlide(0);
-    startSlider();
-});
-</script>
 
 <script src="js/dashboard.js"></script>
 

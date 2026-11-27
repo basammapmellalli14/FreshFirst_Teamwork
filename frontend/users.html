@@ -7,112 +7,707 @@
 <title>Fresh First - Users</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f5f6fc;color:#252b45}
-.sidebar{position:fixed;width:235px;height:100vh;background:#211b45;color:white;padding:25px 16px}
-.logo{font-size:25px;font-weight:bold;margin-bottom:35px;padding-left:12px}
-.menu a{display:block;color:#d9d5ef;text-decoration:none;padding:13px 15px;border-radius:8px;margin:5px 0}
-.menu a:hover,.menu a.active{background:#5144a5;color:white}
-.main{margin-left:235px;padding:30px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-h1{font-size:27px}
-.subtitle{color:#777;margin-top:7px}
-button{border:0;padding:10px 16px;border-radius:7px;cursor:pointer;font-weight:bold}
-.primary{background:#5144a5;color:white}
-.primary:hover{background:#40358c}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
-.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 10px #00000008}
-.card p{color:#777;font-size:14px}
-.card h2{font-size:27px;margin-top:12px}
-.toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-input,select{padding:11px;border:1px solid #ddd;border-radius:7px;font-size:14px}
-#search{flex:1;min-width:180px}
-.tablebox{background:white;border-radius:12px;padding:20px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #eee;font-size:14px}
-th{color:#777;background:#fafaff}
-.role{padding:5px 10px;border-radius:20px;font-size:12px;background:#eee9ff;color:#5144a5}
-.actions button{padding:7px 10px;margin:2px}
-.edit{background:#e9e7ff;color:#5144a5}
-.delete{background:#ffe8e8;color:#d33}
-.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:15px}
-.modalbox{background:white;padding:25px;border-radius:12px;width:100%;max-width:430px}
-.modalbox h2{margin-bottom:20px}
-.modalbox label{display:block;margin:12px 0 6px;font-size:14px}
-.modalbox input,.modalbox select{width:100%}
-.modalbuttons{display:flex;gap:10px;margin-top:20px}
-.modalbuttons button{flex:1}
-.cancel{background:#eee;color:#333}
-.empty{text-align:center;color:#888;padding:30px}
-@media(max-width:750px){
-.sidebar{width:65px;padding:20px 7px}
-.logo{font-size:0;padding:0}
-.logo:after{content:"FF";font-size:17px}
-.menu a{font-size:0;text-align:center;padding:13px 4px}
-.menu a:first-letter{font-size:15px}
-.main{margin-left:65px;padding:18px}
-.stats{grid-template-columns:1fr}
-.top{align-items:flex-start;gap:12px;flex-wrap:wrap}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7ff;
+    color: #1e293b;
+}
+
+/* SIDEBAR - SAME AS DASHBOARD */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 25px 18px;
+    background: linear-gradient(180deg, #5427a8, #352071);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.logo-icon {
+    font-size: 35px;
+}
+
+.logo h2 {
+    font-size: 21px;
+}
+
+.logo p {
+    font-size: 11px;
+    opacity: .8;
+    margin-top: 4px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar-menu a,
+.sidebar-logout a {
+    text-decoration: none;
+    color: #eee8ff;
+    padding: 13px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: .3s;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active,
+.sidebar-logout a:hover {
+    background: rgba(255,255,255,.2);
+    color: white;
+}
+
+.sidebar-menu a span,
+.sidebar-logout a span:first-child {
+    font-size: 18px;
+}
+
+.sidebar-logout {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    flex-shrink: 0;
+}
+
+/* PROFILE DROPDOWN - SAME AS DASHBOARD */
+.profile-container {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid #eee8f7;
+    border-radius: 12px;
+    background: #fff;
+    color: #30234c;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+}
+
+.profile-trigger:hover,
+.profile-trigger:focus-visible {
+    background: #f8f5ff;
+    outline: 2px solid #c8b5ed;
+}
+
+.profile-chevron {
+    color: #76629c;
+    font-size: 12px;
+    margin-left: 4px;
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 230px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #eee8f7;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(35,25,70,.16);
+    z-index: 1000;
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.dropdown-account {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dropdown-account strong {
+    color: #30234c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.dropdown-account span {
+    color: #8990a3;
+    font-size: 11px;
+}
+
+.dropdown-divider {
+    border: 0;
+    border-top: 1px solid #eeeaf4;
+    margin: 6px 0;
+}
+
+.dropdown-logout {
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 10px;
+    background: #fff;
+    color: #dc2626;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.dropdown-logout:hover {
+    background: #fff1f1;
+}
+
+/* MAIN */
+.main {
+    margin-left: 250px;
+    padding: 25px 30px;
+    min-height: 100vh;
+}
+
+/* HEADER - SAME AS DASHBOARD */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.header small {
+    color: #8b80a8;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.header h1 {
+    font-size: 27px;
+    margin-top: 6px;
+    color: #25203b;
+}
+
+.header p {
+    color: #8990a3;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #6d43c1;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.profile-info h4 {
+    font-size: 13px;
+}
+
+.profile-info p {
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* BUTTONS */
+button {
+    border: 0;
+    padding: 10px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #5144a5;
+    color: white;
+}
+
+.primary:hover {
+    background: #40358c;
+}
+
+/* ADD USER BUTTON */
+.page-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+/* SUMMARY CARDS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 3px 15px rgba(35,25,70,.04);
+}
+
+.card p {
+    color: #8990a3;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.card h2 {
+    font-size: 28px;
+    margin-top: 12px;
+    color: #25203b;
+}
+
+/* SEARCH AND FILTER */
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+input,
+select {
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #7045c2;
+}
+
+#search {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* TABLE */
+.tablebox {
+    background: white;
+    border-radius: 13px;
+    padding: 22px;
+    overflow-x: auto;
+    box-shadow: 0 3px 15px rgba(35,25,70,.04);
+}
+
+.tablebox h3 {
+    font-size: 15px;
+    color: #30234c;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 700px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 14px 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+th {
+    color: #777;
+    background: #fafaff;
+}
+
+.role {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #eee9ff;
+    color: #5144a5;
+}
+
+.actions button {
+    padding: 7px 10px;
+    margin: 2px;
+}
+
+.edit {
+    background: #e9e7ff;
+    color: #5144a5;
+}
+
+.delete {
+    background: #ffe8e8;
+    color: #d33;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 30px;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 300;
+}
+
+.modalbox {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modalbox h2 {
+    margin-bottom: 20px;
+    color: #30234c;
+}
+
+.modalbox label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 14px;
+}
+
+.modalbox input,
+.modalbox select {
+    width: 100%;
+}
+
+.modalbuttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modalbuttons button {
+    flex: 1;
+}
+
+.cancel {
+    background: #eee;
+    color: #333;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 30px;
+}
+
+/* RESPONSIVE - SAME AS DASHBOARD */
+@media(max-width:1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:800px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 10px;
+    }
+
+    .logo {
+        justify-content: center;
+    }
+
+    .logo-text,
+    .sidebar-menu a .menu-text,
+    .sidebar-logout .menu-text {
+        display: none;
+    }
+
+    .sidebar-menu a,
+    .sidebar-logout a {
+        justify-content: center;
+    }
+
+    .main {
+        margin-left: 75px;
+        padding: 20px;
+    }
+}
+
+@media(max-width:550px) {
+    .main {
+        padding: 14px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .profile-info {
+        display: none;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .card h2 {
+        font-size: 23px;
+    }
+
+    .header {
+        align-items: flex-start;
+    }
+
+    .toolbar input,
+    .toolbar select {
+        width: 100%;
+    }
+
+    .tablebox {
+        padding: 15px;
+    }
 }
 </style>
 </head>
 
 <body>
 
+<!-- SIDEBAR -->
 <aside class="sidebar">
-    <div class="logo">Fresh First</div>
-    <nav class="menu">
-        <a href="dashboard.html">▣ Dashboard</a>
-        <a href="stock.html">▤ Stock</a>
-        <a href="categories.html">▦ Categories</a>
-        <a href="verification.html">✓ Verification</a>
-        <a href="priority.html">⚑ Priority</a>
-        <a href="actions.html">☷ Actions</a>
-        <a href="history.html">◷ History</a>
-        <a href="reports.html">▥ Reports</a>
-        <a href="users.html" class="active">♙ Users</a>
-        <a href="settings.html">⚙ Settings</a>
-        <a href="#" onclick="logout()">↪ Logout</a>
+
+    <div class="logo">
+        <div class="logo-icon">🥬</div>
+
+        <div class="logo-text">
+            <h2>Fresh First</h2>
+            <p>Perishable Stock System</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+
+        <a href="dashboard.html">
+            <span>📊</span>
+            <span class="menu-text">Dashboard</span>
+        </a>
+
+        <a href="stock.html">
+            <span>📦</span>
+            <span class="menu-text">Stock Management</span>
+        </a>
+
+        <a href="categories.html">
+            <span>🏷️</span>
+            <span class="menu-text">Categories</span>
+        </a>
+
+        <a href="verification.html">
+            <span>🔍</span>
+            <span class="menu-text">Verification</span>
+        </a>
+
+        <a href="priority.html">
+            <span>⚠️</span>
+            <span class="menu-text">Priority</span>
+        </a>
+
+        <a href="actions.html">
+            <span>✅</span>
+            <span class="menu-text">Actions</span>
+        </a>
+
+        <a href="reports.html">
+            <span>📈</span>
+            <span class="menu-text">Reports</span>
+        </a>
+
+        <a href="history.html">
+            <span>📋</span>
+            <span class="menu-text">History</span>
+        </a>
+
+        <a href="users.html" class="active">
+            <span>👥</span>
+            <span class="menu-text">Users</span>
+        </a>
+
+        <a href="settings.html">
+            <span>⚙️</span>
+            <span class="menu-text">Settings</span>
+        </a>
+
     </nav>
+
+    <div class="sidebar-logout">
+        <a href="#" onclick="logoutUsersPage(); return false;">
+            <span>🚪</span>
+            <span class="menu-text">Logout</span>
+        </a>
+    </div>
+
 </aside>
 
+<!-- MAIN -->
 <main class="main">
 
-    <div class="top">
+    <!-- HEADER -->
+    <header class="header">
+
         <div>
+            <small>PERISHABLE STOCK MANAGEMENT</small>
             <h1>User Management</h1>
-            <p class="subtitle">Manage system users and their roles</p>
+            <p>Manage system users and their roles.</p>
         </div>
+
+        <!-- PROFILE DROPDOWN -->
+        <div class="profile-container" id="profileContainer">
+
+            <button type="button"
+                    class="profile-trigger"
+                    id="profileTrigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="profileDropdown"
+                    onclick="toggleUsersProfileMenu(event)">
+
+                <div class="avatar" id="avatar">A</div>
+
+                <div class="profile-info">
+                    <h4 id="profileName">Project Administrator</h4>
+                    <p id="profileRole">ADMIN</p>
+                </div>
+
+                <span class="profile-chevron">▼</span>
+
+            </button>
+
+            <div class="profile-dropdown" id="profileDropdown" role="menu">
+
+                <div class="dropdown-account">
+                    <strong id="dropdownName">Project Administrator</strong>
+                    <span id="dropdownRole">ADMIN</span>
+                </div>
+
+                <hr class="dropdown-divider">
+
+                <button type="button"
+                        class="dropdown-logout"
+                        role="menuitem"
+                        onclick="logoutUsersPage()">
+                    🚪 Logout
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- ADD USER BUTTON -->
+    <div class="page-actions">
         <button class="primary" onclick="openAdd()">+ Add User</button>
     </div>
 
+    <!-- SUMMARY CARDS -->
     <section class="stats">
+
         <div class="card">
-            <p>Total Users</p>
+            <p>TOTAL USERS</p>
             <h2 id="totalUsers">0</h2>
         </div>
+
         <div class="card">
-            <p>Administrators</p>
+            <p>ADMINISTRATORS</p>
             <h2 id="adminCount">0</h2>
         </div>
+
         <div class="card">
-            <p>Staff Members</p>
+            <p>STAFF MEMBERS</p>
             <h2 id="staffCount">0</h2>
         </div>
+
     </section>
 
+    <!-- SEARCH AND FILTER -->
     <div class="toolbar">
-        <input id="search" placeholder="Search by name or username...">
+
+        <input
+            id="search"
+            placeholder="Search by name or username..."
+        >
+
         <select id="roleFilter">
             <option value="">All Roles</option>
             <option value="Admin">Admin</option>
             <option value="Store Manager">Manager</option>
             <option value="Staff">Staff</option>
         </select>
+
     </div>
 
+    <!-- USERS TABLE -->
     <section class="tablebox">
+
         <h3>System Users</h3>
+
         <table>
             <thead>
                 <tr>
@@ -124,18 +719,23 @@ th{color:#777;background:#fafaff}
                     <th>Actions</th>
                 </tr>
             </thead>
+
             <tbody id="userTable">
                 <tr>
                     <td colspan="6" class="empty">Loading users...</td>
                 </tr>
             </tbody>
         </table>
+
     </section>
 
 </main>
 
+<!-- ADD / EDIT USER MODAL -->
 <div class="modal" id="userModal">
+
     <div class="modalbox">
+
         <h2 id="modalTitle">Add User</h2>
 
         <input type="hidden" id="editId">
@@ -147,7 +747,11 @@ th{color:#777;background:#fafaff}
         <input id="usernameInput" placeholder="Enter username">
 
         <label>Password</label>
-        <input id="passwordInput" type="password" placeholder="Enter password">
+        <input
+            id="passwordInput"
+            type="password"
+            placeholder="Enter password"
+        >
 
         <label>Role</label>
         <select id="userRole">
@@ -160,10 +764,92 @@ th{color:#777;background:#fafaff}
             <button class="cancel" onclick="closeModal()">Cancel</button>
             <button class="primary" onclick="saveUser()">Save User</button>
         </div>
+
     </div>
+
 </div>
 
+<!-- USERS JAVASCRIPT -->
 <script src="js/users.js"></script>
+
+<!-- PROFILE AND LOGOUT -->
+<script>
+function loadUsersProfile() {
+
+    let user = null;
+
+    try {
+        user = JSON.parse(localStorage.getItem("freshFirstUser")) ||
+               JSON.parse(localStorage.getItem("user"));
+    } catch (error) {
+        user = null;
+    }
+
+    const name = user
+        ? (user.full_name || user.name || user.username || "Project Administrator")
+        : "Project Administrator";
+
+    const role = user
+        ? (user.role || "ADMIN").toUpperCase()
+        : "ADMIN";
+
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileRole").textContent = role;
+    document.getElementById("dropdownName").textContent = name;
+    document.getElementById("dropdownRole").textContent = role;
+    document.getElementById("avatar").textContent =
+        name.charAt(0).toUpperCase();
+}
+
+function toggleUsersProfileMenu(event) {
+
+    event.stopPropagation();
+
+    const dropdown = document.getElementById("profileDropdown");
+    const trigger = document.getElementById("profileTrigger");
+
+    dropdown.classList.toggle("show");
+
+    trigger.setAttribute(
+        "aria-expanded",
+        dropdown.classList.contains("show") ? "true" : "false"
+    );
+}
+
+document.addEventListener("click", function(event) {
+
+    const container = document.getElementById("profileContainer");
+    const dropdown = document.getElementById("profileDropdown");
+    const trigger = document.getElementById("profileTrigger");
+
+    if (container && !container.contains(event.target)) {
+        dropdown.classList.remove("show");
+        trigger.setAttribute("aria-expanded", "false");
+    }
+});
+
+function logoutUsersPage() {
+
+    fetch("/api/logout", {
+        method: "POST",
+        credentials: "include"
+    })
+    .catch(function(error) {
+        console.log("Logout request:", error);
+    })
+    .finally(function() {
+
+        localStorage.removeItem("freshFirstUser");
+        localStorage.removeItem("user");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+
+        window.location.href = "login.html";
+    });
+}
+
+loadUsersProfile();
+</script>
 
 </body>
 </html>

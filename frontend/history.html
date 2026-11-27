@@ -7,97 +7,636 @@
 <title>Fresh First - History</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f5f6fc;color:#263044}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#211b45;color:white;padding:25px 16px;flex-shrink:0}
-.logo{font-size:25px;font-weight:bold;margin:5px 12px 35px}
-.logo span{color:#a99aff}
-.menu a{display:block;color:#d9d5ee;text-decoration:none;padding:13px 15px;margin:5px 0;border-radius:9px;font-size:14px}
-.menu a:hover,.menu a.active{background:#51458d;color:white}
-.main{flex:1;padding:30px;min-width:0}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
-.topbar h1{font-size:25px}
-.subtitle{color:#7d8495;margin-top:7px;font-size:14px}
-.profile{background:white;padding:11px 17px;border-radius:10px;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:25px 0}
-.card{background:white;padding:21px;border-radius:13px;box-shadow:0 3px 12px #2020400b}
-.card p{font-size:13px;color:#81879a}
-.card h2{font-size:28px;margin-top:10px;color:#51458d}
-.panel{background:white;padding:24px;border-radius:13px;box-shadow:0 3px 12px #2020400b;margin-bottom:22px}
-.panel h2{font-size:18px;margin-bottom:18px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.filters input,.filters select{padding:10px 12px;border:1px solid #dfe2eb;border-radius:7px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:750px}
-th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf0f5;font-size:13px}
-th{color:#777f91;background:#fafaff}
-.tag{padding:5px 10px;border-radius:15px;font-size:11px;font-weight:bold}
-.verification{background:#eeeafd;color:#594b9c}
-.action{background:#fff2d9;color:#a66a00}
-.stock{background:#e2f7eb;color:#21864b}
-.safe{background:#e2f7eb;color:#21864b}
-.warning{background:#fff2d9;color:#a66a00}
-.unsafe{background:#ffe3e3;color:#c03939}
-.empty{text-align:center;color:#858b99;padding:25px}
-button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
-.secondary{background:#eceaf6;color:#51458d}
-.danger{background:#ffe8e8;color:#c43c3c}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:15px}.menu{display:flex;overflow-x:auto}.menu a{white-space:nowrap}.main{padding:18px}.cards{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f7ff;
+    color: #1e293b;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #5427a8, #352071);
+    color: white;
+    padding: 25px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    flex-shrink: 0;
+}
+
+.logo-subtitle {
+    font-size: 12px;
+    color: #ddd2f7;
+    margin-bottom: 28px;
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.3) transparent;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: #ddd2f7;
+    margin: 15px 10px 5px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.sidebar-nav a,
+.sidebar-logout a {
+    display: block;
+    color: #eee7ff;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a.active,
+.sidebar-logout a:hover {
+    background: rgba(255,255,255,.18);
+    color: white;
+}
+
+/* LOGOUT */
+.sidebar-logout {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    flex-shrink: 0;
+}
+
+.sidebar-logout a {
+    width: 100%;
+    text-align: left;
+}
+
+/* MAIN */
+.main {
+    margin-left: 250px;
+    padding: 28px 32px;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.eyebrow {
+    color: #7045c2;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.header h1 {
+    font-size: 28px;
+    color: #252044;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: #77738c;
+    font-size: 14px;
+}
+
+/* PROFILE */
+.profile-container {
+    position: relative;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 270px;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid #eee7f7;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    cursor: pointer;
+    color: #352071;
+}
+
+.profile-avatar {
+    width: 49px;
+    height: 49px;
+    min-width: 49px;
+    border-radius: 50%;
+    background: #7045c2;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 3px;
+}
+
+.profile-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #252044;
+}
+
+.profile-role {
+    font-size: 12px;
+    color: #85809a;
+    font-weight: 500;
+}
+
+.profile-arrow {
+    color: #7045c2;
+    font-size: 15px;
+}
+
+.profile-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 65px;
+    width: 190px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.13);
+    overflow: hidden;
+    z-index: 200;
+}
+
+.profile-menu.show {
+    display: block;
+}
+
+.profile-menu a {
+    display: block;
+    padding: 12px 15px;
+    color: #352071;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-menu a:hover {
+    background: #f5f1fc;
+}
+
+/* SUMMARY CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 21px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    border: 1px solid #edf0f7;
+}
+
+.card p {
+    font-size: 14px;
+    color: #77738c;
+    font-weight: 600;
+}
+
+.card h2 {
+    font-size: 29px;
+    margin-top: 10px;
+    color: #7045c2;
+    font-weight: 800;
+}
+
+/* PANEL */
+.panel {
+    background: white;
+    padding: 23px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    margin-bottom: 23px;
+}
+
+.panel > h2 {
+    font-size: 21px;
+    margin-bottom: 20px;
+    color: #252044;
+    font-weight: 700;
+}
+
+/* FILTERS */
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.filters input,
+.filters select {
+    padding: 11px 12px;
+    border: 1px solid #ddd8e9;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #1e293b;
+    background: white;
+    outline: none;
+}
+
+.filters input:focus,
+.filters select:focus {
+    border-color: #7045c2;
+    box-shadow: 0 0 0 3px rgba(112,69,194,.1);
+}
+
+.filters input[type="search"] {
+    min-width: 230px;
+}
+
+.filters input[type="date"] {
+    min-width: 155px;
+}
+
+/* TABLE */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f7;
+    font-size: 14px;
+}
+
+th {
+    color: #51466e;
+    background: #f7f4fc;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #faf9fd;
+}
+
+/* ACTIVITY TAGS */
+.tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.verification {
+    background: #eeeafd;
+    color: #594b9c;
+}
+
+.action {
+    background: #fff1d6;
+    color: #a16207;
+}
+
+.stock {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.empty {
+    text-align: center;
+    color: #858b99;
+    padding: 30px;
+}
+
+/* BUTTONS */
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.secondary {
+    background: #f1edfa;
+    color: #5935a2;
+}
+
+.secondary:hover {
+    background: #e7def7;
+}
+
+.danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.danger:hover {
+    background: #fecaca;
+}
+
+/* INFORMATION */
+.info-text {
+    font-size: 14px;
+    color: #77738c;
+    line-height: 1.8;
+}
+
+.info-note {
+    background: #f5f1fc;
+    border-left: 4px solid #7045c2;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 800px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 9px;
+    }
+
+    .logo {
+        font-size: 0;
+        text-align: center;
+    }
+
+    .logo::before {
+        content: "🥬";
+        font-size: 27px;
+    }
+
+    .logo-subtitle,
+    .nav-title {
+        display: none;
+    }
+
+    .sidebar-nav a,
+    .sidebar-logout a {
+        font-size: 0;
+        text-align: center;
+        padding: 14px 5px;
+    }
+
+    .sidebar-nav a::first-letter,
+    .sidebar-logout a::first-letter {
+        font-size: 18px;
+    }
+
+    .main {
+        margin-left: 75px;
+        padding: 20px 15px;
+    }
+}
+
+@media(max-width: 550px) {
+    .main {
+        padding: 15px;
+    }
+
+    .header {
+        align-items: flex-start;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .profile {
+        min-width: 220px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .filters input,
+    .filters select,
+    .filters button {
+        width: 100%;
+    }
+}
+
+/* PRINT */
+@media print {
+    .sidebar,
+    .profile-container,
+    .filters,
+    .history-actions {
+        display: none !important;
+    }
+
+    .main {
+        margin: 0;
+        padding: 10px;
+    }
+
+    body {
+        background: white;
+    }
+
+    .panel,
+    .card {
+        box-shadow: none;
+        border: 1px solid #eee;
+    }
+}
 </style>
 </head>
 
 <body>
-<div class="layout">
 
+<!-- SIDEBAR -->
 <aside class="sidebar">
-    <div class="logo">Fresh<span>First</span></div>
-    <nav class="menu">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="stock.html">Stock Management</a>
-        <a href="categories.html">Categories</a>
-        <a href="verification.html">Verification</a>
-        <a href="priority.html">Priority Items</a>
-        <a href="actions.html">Actions</a>
-        <a class="active" href="history.html">History</a>
-        <a href="reports.html">Reports</a>
-        <a href="users.html">Users</a>
-        <a href="settings.html">Settings</a>
-        <a href="login.html" onclick="logout()">Logout</a>
+
+    <div class="logo">🥬 Fresh First</div>
+    <div class="logo-subtitle">Perishable Stock System</div>
+
+    <nav class="sidebar-nav">
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="stock.html">📦 Stock Management</a>
+        <a href="categories.html">📂 Categories</a>
+        <a href="verification.html">🔍 Verification</a>
+        <a href="priority.html">⚠️ Priority Management</a>
+        <a href="actions.html">📝 Actions</a>
+
+        <div class="nav-title">REPORTS</div>
+
+        <a href="reports.html">📊 Reports</a>
+        <a href="history.html" class="active">📜 History</a>
+
+        <div class="nav-title">ADMINISTRATION</div>
+
+        <a href="users.html">👥 Users</a>
+        <a href="settings.html">⚙️ Settings</a>
+
     </nav>
-</aside>
 
-<main class="main">
-
-    <div class="topbar">
-        <div>
-            <h1>Activity History</h1>
-            <p class="subtitle">View previous stock and verification activities</p>
-        </div>
-        <div class="profile" id="profileName">Welcome, Admin</div>
+    <div class="sidebar-logout">
+        <a href="#" onclick="logout(event)">🚪 Logout</a>
     </div>
 
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div>
+            <div class="eyebrow">PERISHABLE STOCK MANAGEMENT</div>
+            <h1>Activity History</h1>
+            <p class="subtitle">
+                View previous stock and verification activities.
+            </p>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="profile-container">
+
+            <div class="profile"
+                 id="profileTrigger"
+                 tabindex="0"
+                 role="button"
+                 aria-expanded="false">
+
+                <div class="profile-avatar" id="profileAvatar">P</div>
+
+                <div class="profile-details">
+                    <span class="profile-name" id="profileName">
+                        Project Administrator
+                    </span>
+
+                    <span class="profile-role" id="profileRole">
+                        ADMIN
+                    </span>
+                </div>
+
+                <span class="profile-arrow">▼</span>
+
+            </div>
+
+            <div class="profile-menu" id="profileMenu">
+                <a href="settings.html">⚙️ Settings</a>
+                <a href="#" onclick="logout(event)">🚪 Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
     <section class="cards">
+
         <div class="card">
             <p>Total Activities</p>
             <h2 id="totalCount">0</h2>
         </div>
+
         <div class="card">
             <p>Verifications</p>
             <h2 id="verificationCount">0</h2>
         </div>
+
         <div class="card">
             <p>Action Activities</p>
             <h2 id="actionCount">0</h2>
         </div>
+
     </section>
 
+    <!-- ACTIVITY RECORDS -->
     <section class="panel">
+
         <h2>Activity Records</h2>
 
         <div class="filters">
-            <input type="search" id="searchInput" placeholder="Search activity...">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="🔍 Search activity..."
+            >
 
             <select id="typeFilter">
                 <option value="ALL">All Activities</option>
@@ -108,11 +647,16 @@ button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:b
 
             <input type="date" id="dateFilter">
 
-            <button class="secondary" onclick="clearFilters()">Clear Filters</button>
+            <button class="secondary" onclick="clearFilters()">
+                Clear Filters
+            </button>
+
         </div>
 
         <div class="table-wrap">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Date & Time</th>
@@ -122,157 +666,396 @@ button{border:0;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:b
                         <th>Status</th>
                     </tr>
                 </thead>
+
                 <tbody id="historyTable"></tbody>
+
             </table>
+
         </div>
+
     </section>
 
+    <!-- HISTORY INFORMATION -->
     <section class="panel">
+
         <h2>History Information</h2>
-        <p style="font-size:13px;color:#777f91;line-height:1.8">
-            This page displays verification records and action records saved through the Fresh First frontend.
-            Records are collected from browser storage and are not connected to the MySQL history table.
-        </p>
-        <br>
-        <button class="danger" onclick="clearHistory()">Clear Displayed History</button>
+
+        <div class="info-note">
+
+            <p class="info-text">
+                This page displays verification records and action records
+                saved through the Fresh First frontend. Records are collected
+                from browser storage and are not connected to the MySQL
+                history table.
+            </p>
+
+        </div>
+
+        <div class="history-actions">
+            <button class="danger" onclick="clearHistory()">
+                🗑️ Clear Displayed History
+            </button>
+        </div>
+
     </section>
 
 </main>
-</div>
 
 <script>
+
+/* STORAGE KEYS */
 const VERIFICATION_KEY = "freshFirstVerifications";
 const ACTION_KEY = "freshFirstActions";
 const HISTORY_KEY = "freshFirstHistory";
 
-function readData(key){
-    try{
+/* READ BROWSER STORAGE */
+function readData(key) {
+
+    try {
+
         const data = JSON.parse(localStorage.getItem(key) || "[]");
+
         return Array.isArray(data) ? data : [];
-    }catch(error){
+
+    } catch(error) {
+
         return [];
+
     }
 }
 
-function escapeHTML(value){
-    return String(value ?? "").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+/* ESCAPE HTML */
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
     })[char]);
+
 }
 
-function getHistory(){
-    const verifications = readData(VERIFICATION_KEY).map(v=>({
-        type:"VERIFICATION",
-        product:v.productName,
-        details:v.remarks || v.reason || "Product verification completed",
-        status:v.status || "RECORDED",
-        date:v.verifiedAt || ""
+/* LOAD PROFILE */
+function loadProfile() {
+
+    try {
+
+        const user =
+            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
+            JSON.parse(localStorage.getItem("user") || "null");
+
+        const name = user
+            ? (user.full_name || user.name || user.username || "Project Administrator")
+            : "Project Administrator";
+
+        const role = user
+            ? (user.role || "ADMIN").toUpperCase()
+            : "ADMIN";
+
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileRole").textContent = role;
+
+        document.getElementById("profileAvatar").textContent =
+            name.trim().charAt(0).toUpperCase() || "P";
+
+    } catch(error) {
+
+        document.getElementById("profileName").textContent = "Project Administrator";
+        document.getElementById("profileRole").textContent = "ADMIN";
+        document.getElementById("profileAvatar").textContent = "P";
+
+    }
+}
+
+/* PROFILE DROPDOWN */
+function setupProfileMenu() {
+
+    const trigger = document.getElementById("profileTrigger");
+    const menu = document.getElementById("profileMenu");
+
+    if (!trigger || !menu) return;
+
+    function toggleMenu() {
+
+        menu.classList.toggle("show");
+
+        trigger.setAttribute(
+            "aria-expanded",
+            menu.classList.contains("show") ? "true" : "false"
+        );
+
+    }
+
+    trigger.addEventListener("click", toggleMenu);
+
+    trigger.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleMenu();
+        }
+
+    });
+
+    document.addEventListener("click", function(event) {
+
+        if (!trigger.contains(event.target) && !menu.contains(event.target)) {
+
+            menu.classList.remove("show");
+            trigger.setAttribute("aria-expanded", "false");
+
+        }
+
+    });
+
+}
+
+/* COLLECT HISTORY */
+function getHistory() {
+
+    const verifications = readData(VERIFICATION_KEY).map(v => ({
+
+        type: "VERIFICATION",
+        product: v.productName || v.product || "Product",
+        details: v.remarks || v.reason || "Product verification completed",
+        status: v.status || "RECORDED",
+        date: v.verifiedAt || ""
+
     }));
 
-    const actions = readData(ACTION_KEY).map(a=>({
-        type:"ACTION",
-        product:a.productName,
-        details:a.actionType + " - " + (a.description || ""),
-        status:a.status || "PENDING",
-        date:a.createdAt || ""
+    const actions = readData(ACTION_KEY).map(a => ({
+
+        type: "ACTION",
+        product: a.product || a.productName || "Product",
+        details: (a.type || a.actionType || "Action") +
+            " - " + (a.description || ""),
+        status: a.status || "PENDING",
+        date: a.createdAt || ""
+
     }));
 
-    const stockHistory = readData(HISTORY_KEY).map(h=>({
-        type:"STOCK",
-        product:h.productName || h.product || "Product",
-        details:h.details || h.action || "Stock activity",
-        status:h.status || "RECORDED",
-        date:h.date || h.createdAt || ""
+    const stockHistory = readData(HISTORY_KEY).map(h => ({
+
+        type: "STOCK",
+        product: h.productName || h.product || "Product",
+        details: h.details || h.action || "Stock activity",
+        status: h.status || "RECORDED",
+        date: h.date || h.createdAt || ""
+
     }));
 
-    return [...verifications,...actions,...stockHistory].sort((a,b)=>{
+    return [...verifications, ...actions, ...stockHistory].sort((a, b) => {
+
         const da = new Date(a.date).getTime() || 0;
         const db = new Date(b.date).getTime() || 0;
-        return db-da;
+
+        return db - da;
+
     });
+
 }
 
-function renderHistory(){
+/* FORMAT DATE */
+function formatDate(value) {
+
+    if (!value) return "Date unavailable";
+
+    const parsed = new Date(value);
+
+    if (isNaN(parsed.getTime())) {
+        return value;
+    }
+
+    return parsed.toLocaleString();
+
+}
+
+/* DISPLAY HISTORY */
+function renderHistory() {
+
     const history = getHistory();
-    const search = document.getElementById("searchInput").value.toLowerCase();
+
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
     const type = document.getElementById("typeFilter").value;
     const date = document.getElementById("dateFilter").value;
 
-    const filtered = history.filter(item=>{
-        const text = (item.product+" "+item.details+" "+item.status).toLowerCase();
+    const filtered = history.filter(item => {
+
+        const text = (
+            item.product + " " +
+            item.details + " " +
+            item.status
+        ).toLowerCase();
+
         const matchesSearch = text.includes(search);
-        const matchesType = type==="ALL" || item.type===type;
+
+        const matchesType =
+            type === "ALL" || item.type === type;
 
         let matchesDate = true;
-        if(date){
+
+        if (date) {
+
             const parsed = new Date(item.date);
-            if(!isNaN(parsed)){
+
+            if (!isNaN(parsed.getTime())) {
+
                 const yyyy = parsed.getFullYear();
-                const mm = String(parsed.getMonth()+1).padStart(2,"0");
-                const dd = String(parsed.getDate()).padStart(2,"0");
-                matchesDate = `${yyyy}-${mm}-${dd}`===date;
-            }else{
+                const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+                const dd = String(parsed.getDate()).padStart(2, "0");
+
+                matchesDate = `${yyyy}-${mm}-${dd}` === date;
+
+            } else {
+
                 matchesDate = false;
+
             }
+
         }
 
         return matchesSearch && matchesType && matchesDate;
+
     });
 
-    document.getElementById("historyTable").innerHTML = filtered.length
-        ? filtered.map(item=>`
+    const historyTable = document.getElementById("historyTable");
+
+    if (filtered.length) {
+
+        historyTable.innerHTML = filtered.map(item => {
+
+            const tagClass = item.type.toLowerCase();
+
+            return `
+                <tr>
+                    <td>${escapeHTML(formatDate(item.date))}</td>
+
+                    <td>
+                        <span class="tag ${tagClass}">
+                            ${escapeHTML(item.type)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>${escapeHTML(item.product)}</strong>
+                    </td>
+
+                    <td>${escapeHTML(item.details)}</td>
+
+                    <td>${escapeHTML(String(item.status).replaceAll("_", " "))}</td>
+                </tr>
+            `;
+
+        }).join("");
+
+    } else {
+
+        historyTable.innerHTML = `
             <tr>
-                <td>${escapeHTML(item.date || "Date unavailable")}</td>
-                <td><span class="tag ${item.type.toLowerCase()}">${item.type}</span></td>
-                <td><strong>${escapeHTML(item.product)}</strong></td>
-                <td>${escapeHTML(item.details)}</td>
-                <td>${escapeHTML(item.status.replace("_"," "))}</td>
+                <td colspan="5" class="empty">
+                    No activity records found.
+                </td>
             </tr>
-        `).join("")
-        : '<tr><td colspan="5" class="empty">No activity records found.</td></tr>';
+        `;
 
+    }
+
+    /* SUMMARY COUNTS */
     document.getElementById("totalCount").textContent = history.length;
+
     document.getElementById("verificationCount").textContent =
-        history.filter(h=>h.type==="VERIFICATION").length;
+        history.filter(h => h.type === "VERIFICATION").length;
+
     document.getElementById("actionCount").textContent =
-        history.filter(h=>h.type==="ACTION").length;
+        history.filter(h => h.type === "ACTION").length;
+
 }
 
-function clearFilters(){
-    document.getElementById("searchInput").value="";
-    document.getElementById("typeFilter").value="ALL";
-    document.getElementById("dateFilter").value="";
+/* CLEAR FILTERS */
+function clearFilters() {
+
+    document.getElementById("searchInput").value = "";
+    document.getElementById("typeFilter").value = "ALL";
+    document.getElementById("dateFilter").value = "";
+
     renderHistory();
+
 }
 
-function clearHistory(){
-    if(!confirm("Clear all verification and action history records?")) return;
+/* CLEAR HISTORY */
+function clearHistory() {
+
+    if (!confirm("Clear all verification and action history records?")) {
+        return;
+    }
 
     localStorage.removeItem(VERIFICATION_KEY);
     localStorage.removeItem(ACTION_KEY);
     localStorage.removeItem(HISTORY_KEY);
 
     renderHistory();
+
     alert("History records cleared from browser storage.");
+
 }
 
-document.getElementById("searchInput").addEventListener("input",renderHistory);
-document.getElementById("typeFilter").addEventListener("change",renderHistory);
-document.getElementById("dateFilter").addEventListener("change",renderHistory);
+/* LOGOUT */
+async function logout(event) {
 
-function logout(){
+    if (event) {
+        event.preventDefault();
+    }
+
+    if (!confirm("Are you sure you want to logout?")) {
+        return;
+    }
+
+    try {
+
+        await fetch("/api/logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+    } catch(error) {
+
+        console.error("Logout request failed:", error);
+
+    }
+
+    localStorage.removeItem("freshFirstUser");
     localStorage.removeItem("user");
     localStorage.removeItem("username");
     localStorage.removeItem("role");
+
+    window.location.href = "login.html";
+
 }
 
-const user = JSON.parse(localStorage.getItem("user") || "{}");
-const username = user.full_name || user.username || localStorage.getItem("username");
-if(username){
-    document.getElementById("profileName").textContent="Welcome, "+username;
-}
+/* FILTER EVENTS */
+document.getElementById("searchInput")
+    .addEventListener("input", renderHistory);
 
-renderHistory();
+document.getElementById("typeFilter")
+    .addEventListener("change", renderHistory);
+
+document.getElementById("dateFilter")
+    .addEventListener("change", renderHistory);
+
+/* START PAGE */
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadProfile();
+    setupProfileMenu();
+    renderHistory();
+
+});
+
 </script>
+
 </body>
 </html>
