@@ -24,9 +24,8 @@ app.config.update(
 )
 
 FRONTEND_FOLDER = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "frontend")
+    os.path.join(os.path.dirname(__file__), "frontend")
 )
-
 
 # --------------------------------------------------
 # COMMON HELPERS

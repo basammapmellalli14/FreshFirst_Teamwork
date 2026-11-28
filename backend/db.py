@@ -9,7 +9,7 @@ def get_db_connection():
             user=os.environ.get("DB_USER", "root"),
             password=os.environ.get("DB_PASSWORD", ""),
             database=os.environ.get("DB_NAME", "freshfirst_team"),
-            port=int(os.environ.get("DB_PORT", "3307"))
+            port=int(os.environ.get("DB_PORT", "3306"))
         )
 
         if connection.is_connected():

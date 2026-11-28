@@ -9,7 +9,7 @@ def get_db_connection():
             user="root",
             password="",
             database="freshfirst_team",
-            port=3306
+           port=3306
         )
 
         if connection.is_connected():
