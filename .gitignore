@@ -1,4 +1,3 @@
-
 # Python environments
 venv/
 .venv/
@@ -7,6 +6,7 @@ backend/venv/
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyo
 
 # Environment and secret files
 .env
@@ -33,3 +33,6 @@ database/*_restore_test.sql
 
 # Documentation backup files
 documentation/*.backup
+
+# Project startup file containing a local secret
+start_freshfirst.bat
