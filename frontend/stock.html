@@ -2,1227 +2,1262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fresh First - Stock Management</title>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-body{
-    font-family:Arial,Helvetica,sans-serif;
-    background:#f5f7ff;
-    color:#1e293b;
-}
-
-/* SIDEBAR */
-.sidebar{
-    width:250px;
-    height:100vh;
-    position:fixed;
-    left:0;
-    top:0;
-    padding:25px 18px 18px;
-    background:linear-gradient(180deg,#5427a8,#352071);
-    color:white;
-    display:flex;
-    flex-direction:column;
-    z-index:100;
-    overflow:hidden;
-}
-
-.logo{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin-bottom:30px;
-    flex-shrink:0;
-}
-
-.logo-icon{font-size:35px}
-
-.logo h2{
-    font-size:21px;
-    font-weight:700;
-}
-
-.logo p{
-    font-size:11px;
-    opacity:.8;
-    margin-top:4px;
-}
-
-.sidebar-menu{
-    display:flex;
-    flex-direction:column;
-    gap:9px;
-    flex:1;
-    min-height:0;
-    overflow-y:auto;
-    padding-right:3px;
-}
-
-.sidebar-menu::-webkit-scrollbar{width:4px}
-.sidebar-menu::-webkit-scrollbar-thumb{
-    background:rgba(255,255,255,.3);
-    border-radius:10px;
-}
-
-.sidebar-menu a{
-    text-decoration:none;
-    color:#eee8ff;
-    padding:13px 14px;
-    border-radius:9px;
-    font-size:16px;
-    font-weight:600;
-    display:flex;
-    gap:12px;
-    align-items:center;
-    transition:.3s;
-    flex-shrink:0;
-}
-
-.sidebar-menu a:hover,
-.sidebar-menu a.active{
-    background:rgba(255,255,255,.2);
-    color:white;
-}
-
-.sidebar-menu a span:first-child{font-size:19px}
-
-.sidebar-logout{
-    margin-top:15px;
-    padding-top:15px;
-    border-top:1px solid rgba(255,255,255,.18);
-    flex-shrink:0;
-}
-
-.logout{
-    width:100%;
-    border:none;
-    background:rgba(255,255,255,.15);
-    color:white;
-    padding:13px 14px;
-    border-radius:9px;
-    cursor:pointer;
-    text-align:left;
-    font-size:15px;
-    font-weight:600;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    transition:.3s;
-}
-
-.logout:hover{background:rgba(255,255,255,.27)}
-.logout span{font-size:19px}
-
-/* MAIN */
-.main{
-    margin-left:250px;
-    padding:28px 32px;
-    min-height:100vh;
-}
-
-.header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-    gap:15px;
-}
-
-.header small{
-    color:#8b80a8;
-    font-size:11px;
-    font-weight:bold;
-    letter-spacing:1px;
-}
-
-.header h1{
-    font-size:27px;
-    margin-top:7px;
-    color:#25203b;
-    font-weight:700;
-}
-
-.header p{
-    font-size:13px;
-    color:#8990a3;
-    margin-top:6px;
-}
-
-/* PROFILE */
-.profile-wrapper{position:relative}
-
-.profile-button{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    background:white;
-    border:1px solid #eeeaf5;
-    border-radius:12px;
-    padding:9px 13px;
-    cursor:pointer;
-    text-align:left;
-}
-
-.avatar{
-    width:43px;
-    height:43px;
-    border-radius:50%;
-    background:#6d43c1;
-    color:white;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-weight:bold;
-    font-size:17px;
-}
-
-.profile-info h4{font-size:13px;color:#25203b}
-.profile-info p{font-size:11px;color:#8990a3;margin-top:4px}
-
-.profile-arrow{color:#7045c2;font-size:13px}
-
-.profile-dropdown{
-    display:none;
-    position:absolute;
-    top:60px;
-    right:0;
-    width:190px;
-    background:white;
-    border-radius:10px;
-    box-shadow:0 8px 25px rgba(35,25,70,.15);
-    padding:8px;
-    z-index:200;
-}
-
-.profile-dropdown.show{display:block}
-
-.dropdown-user{
-    padding:10px;
-    border-bottom:1px solid #eeeaf5;
-    margin-bottom:5px;
-}
-
-.dropdown-user strong{
-    display:block;
-    font-size:13px;
-    color:#352071;
-}
-
-.dropdown-user small{
-    display:block;
-    color:#8990a3;
-    margin-top:4px;
-}
-
-.dropdown-logout{
-    width:100%;
-    border:0;
-    background:white;
-    padding:11px;
-    text-align:left;
-    border-radius:7px;
-    cursor:pointer;
-    color:#dc2626;
-    font-size:13px;
-}
-
-.dropdown-logout:hover{background:#fff1f1}
-
-/* SUMMARY */
-.summary{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:18px;
-    margin-bottom:25px;
-}
-
-.summary-card{
-    background:white;
-    padding:21px;
-    border-radius:13px;
-    box-shadow:0 3px 15px rgba(35,25,70,.04);
-    border-left:4px solid #7045c2;
-}
-
-.summary-card h2{
-    font-size:28px;
-    margin-top:12px;
-    color:#25203b;
-}
-
-.summary-card p{
-    font-size:12px;
-    color:#8990a3;
-    font-weight:bold;
-}
-
-.summary-card.green{border-left-color:#22c55e}
-.summary-card.orange{border-left-color:#f59e0b}
-
-/* PANEL */
-.panel{
-    background:white;
-    padding:24px;
-    border-radius:13px;
-    box-shadow:0 3px 15px rgba(35,25,70,.04);
-    margin-bottom:23px;
-}
-
-.panel-heading{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:20px;
-    gap:12px;
-    flex-wrap:wrap;
-}
-
-.panel-heading h2{
-    font-size:22px;
-    color:#352071;
-    font-weight:700;
-}
-
-/* FORM */
-.form-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:17px;
-}
-
-.form-group{
-    display:flex;
-    flex-direction:column;
-    gap:7px;
-}
-
-.form-group label{
-    font-size:13px;
-    font-weight:600;
-    color:#555;
-}
-
-.form-group input,
-.form-group select{
-    width:100%;
-    padding:12px;
-    border:1px solid #ddd7eb;
-    border-radius:7px;
-    outline:none;
-    font-size:13px;
-    background:white;
-    color:#1e293b;
-}
-
-.form-group input:focus,
-.form-group select:focus{
-    border-color:#7045c2;
-    box-shadow:0 0 0 2px rgba(112,69,194,.08);
-}
-
-.form-buttons{
-    display:flex;
-    gap:10px;
-    margin-top:20px;
-    flex-wrap:wrap;
-}
-
-.btn{
-    border:none;
-    padding:12px 20px;
-    border-radius:7px;
-    cursor:pointer;
-    font-weight:bold;
-    font-size:13px;
-    transition:.2s;
-}
-
-.btn-primary{background:#7045c2;color:white}
-.btn-secondary{background:#eee9f7;color:#5427a8}
-.btn:hover{opacity:.85}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-
-/* SEARCH */
-.search-box{
-    width:100%;
-    max-width:320px;
-    padding:12px 13px;
-    border:1px solid #ddd7eb;
-    border-radius:7px;
-    outline:none;
-    font-size:13px;
-}
-
-.search-box:focus{border-color:#7045c2}
-
-.table-wrap{overflow-x:auto}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    min-width:750px;
-}
-
-th{
-    background:#f7f4fc;
-    color:#65558a;
-    text-align:left;
-    padding:15px 12px;
-    font-size:12px;
-    font-weight:700;
-}
-
-td{
-    padding:15px 12px;
-    border-bottom:1px solid #f0edf5;
-    font-size:13px;
-}
-
-td strong{color:#352071}
-
-.action-btn{
-    padding:8px 11px;
-    border:0;
-    border-radius:5px;
-    cursor:pointer;
-    font-size:11px;
-    font-weight:600;
-    margin:2px;
-}
-
-.edit-btn{background:#ede9fe;color:#6d28d9}
-.delete-btn{background:#fee2e2;color:#dc2626}
-
-.status{
-    padding:6px 9px;
-    border-radius:5px;
-    font-size:10px;
-    font-weight:bold;
-}
-
-.safe{background:#dcfce7;color:#15803d}
-.warning{background:#fef3c7;color:#b45309}
-.unsafe{background:#fee2e2;color:#dc2626}
-
-.empty{
-    text-align:center;
-    padding:30px;
-    color:#999;
-}
-
-/* RESPONSIVE */
-@media(max-width:1100px){
-    .form-grid{grid-template-columns:repeat(2,1fr)}
-    .summary{grid-template-columns:repeat(2,1fr)}
-}
-
-@media(max-width:800px){
-    .sidebar{
-        width:75px;
-        padding:20px 9px;
-    }
-
-    .logo{justify-content:center}
-    .logo-text,.menu-text{display:none}
-
-    .sidebar-menu a{
-        justify-content:center;
-        padding:13px 5px;
-    }
-
-    .logout{
-        justify-content:center;
-        padding:13px 5px;
-    }
-
-    .logout .logout-text{display:none}
-
-    .main{
-        margin-left:75px;
-        padding:20px;
-    }
-}
-
-@media(max-width:550px){
-    .main{padding:14px}
-    .form-grid,.summary{grid-template-columns:1fr}
-    .profile-info,.profile-arrow{display:none}
-    .header h1{font-size:22px}
-    .header p{max-width:230px;line-height:1.5}
-    .panel{padding:17px}
-    .panel-heading h2{font-size:19px}
-    .profile-button{padding:6px}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresh First - Stock Management</title>
+
+    <style>
+        /* =====================================
+           GLOBAL DASHBOARD STYLE
+        ===================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f5f7ff;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =====================================
+           LEFT SIDEBAR - EXACT DASHBOARD STYLE
+        ===================================== */
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #5427a8, #352071);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 18px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .logo-icon {
+            font-size: 35px;
+        }
+
+        .logo h2 {
+            font-size: 21px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .logo p {
+            font-size: 11px;
+            color: white;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        /* SIDEBAR NAVIGATION */
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            border-radius: 9px;
+            color: #eee8ff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu a span:first-child {
+            font-size: 18px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* SIDEBAR LOGOUT */
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            border: none;
+            background: rgba(255,255,255,0.14);
+            color: white;
+            padding: 13px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 25px 30px;
+            min-width: 0;
+        }
+
+        /* =====================================
+           TOP HEADER - DASHBOARD STYLE
+        ===================================== */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header small {
+            color: #8b80a8;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            font-weight: 700;
+            color: #25203b;
+            margin-top: 6px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #8990a3;
+            margin-top: 6px;
+        }
+
+        /* =====================================
+           PROFILE - DASHBOARD STYLE
+        ===================================== */
+
+        .profile-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            border: 1px solid #eee8f7;
+            border-radius: 12px;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: #30234c;
+            font: inherit;
+            text-align: left;
+        }
+
+        .profile-trigger:hover,
+        .profile-trigger:focus {
+            background: #f8f5ff;
+            outline: 2px solid #c8b5ed;
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #6d43c1;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .profile-info h4 {
+            font-size: 13px;
+            color: #30234c;
+        }
+
+        .profile-info p {
+            font-size: 11px;
+            color: #8990a3;
+            margin-top: 4px;
+        }
+
+        .profile-chevron {
+            color: #76629c;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            width: 230px;
+            background: white;
+            border: 1px solid #eee8f7;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 12px 30px rgba(35,25,70,0.16);
+            z-index: 1000;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-account {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .dropdown-account strong {
+            color: #30234c;
+            font-size: 13px;
+        }
+
+        .dropdown-account span {
+            color: #8990a3;
+            font-size: 11px;
+        }
+
+        .dropdown-divider {
+            border: none;
+            border-top: 1px solid #eeeaf4;
+            margin: 6px 0;
+        }
+
+        .dropdown-logout {
+            width: 100%;
+            border: none;
+            background: white;
+            color: #dc2626;
+            padding: 11px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .dropdown-logout:hover {
+            background: #fff1f1;
+        }
+
+        /* =====================================
+           SUMMARY CARDS
+        ===================================== */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 13px;
+            box-shadow: 0 3px 15px rgba(35,25,70,0.04);
+            border: none;
+            border-left: 4px solid #7045c2;
+        }
+
+        .summary-card:nth-child(2) {
+            border-left-color: #22a06b;
+        }
+
+        .summary-card:nth-child(3) {
+            border-left-color: #e59a32;
+        }
+
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .summary-card p {
+            color: #817b91;
+            font-size: 13px;
+        }
+
+        .summary-card h2 {
+            color: #352071;
+            font-size: 28px;
+            margin-top: 12px;
+        }
+
+        .summary-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #f0eafa;
+            color: #7045c2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        /* =====================================
+           CONTENT CARDS
+        ===================================== */
+
+        .content-card {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 24px;
+            border: none;
+            box-shadow: 0 3px 15px rgba(35,25,70,0.04);
+            min-width: 0;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            color: #352071;
+        }
+
+        .section-heading p {
+            color: #898397;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* =====================================
+           PRODUCT FORM
+        ===================================== */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            color: #514967;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #ded8e9;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+            color: #352071;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #7045c2;
+            box-shadow: 0 0 0 3px rgba(112,69,194,0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #aaa4b5;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .form-note {
+            color: #898397;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .primary-btn {
+            background: #7045c2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .primary-btn:hover {
+            background: #5427a8;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #f0eafa;
+            color: #5427a8;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .secondary-btn:hover {
+            background: #e6dcf7;
+        }
+
+        #stockMessage {
+            font-size: 13px;
+            margin-top: 13px;
+        }
+
+        /* =====================================
+           IMAGE PREVIEW
+        ===================================== */
+
+        .image-preview-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 18px;
+            padding: 13px;
+            background: #faf8fd;
+            border: 1px solid #eeeaf5;
+            border-radius: 10px;
+        }
+
+        .image-preview-area img {
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 9px;
+            background: #f0eafa;
+            border: 1px solid #e8e2f1;
+        }
+
+        .image-preview-area strong {
+            color: #352071;
+            font-size: 13px;
+        }
+
+        .image-preview-area p {
+            color: #898397;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* =====================================
+           SEARCH AND FILTERS
+        ===================================== */
+
+        .filter-area {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 280px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 13px 11px 38px;
+            border: 1px solid #ded8e9;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-box input:focus {
+            border-color: #7045c2;
+        }
+
+        .search-symbol {
+            position: absolute;
+            left: 13px;
+            top: 10px;
+            color: #898397;
+        }
+
+        .filter-select {
+            min-width: 145px;
+            padding: 11px 12px;
+            border: 1px solid #ded8e9;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+            color: #514967;
+            font-size: 13px;
+        }
+
+        .filter-select:focus {
+            border-color: #7045c2;
+        }
+
+        /* =====================================
+           PRODUCT INVENTORY
+           ORIGINAL TABLE STYLES PRESERVED
+        ===================================== */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #eeeaf5;
+            border-radius: 10px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        thead {
+            background: #f5f1fb;
+        }
+
+        th {
+            padding: 12px 9px;
+            color: #514967;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: left;
+            white-space: normal;
+            border-bottom: 1px solid #eeeaf5;
+        }
+
+        td {
+            padding: 11px 9px;
+            border-bottom: 1px solid #f0edf5;
+            color: #514967;
+            font-size: 12px;
+            vertical-align: middle;
+            overflow-wrap: break-word;
+        }
+
+        tbody tr:hover {
+            background: #fcfaff;
+        }
+
+        th:nth-child(1), td:nth-child(1) { width: 175px; }
+        th:nth-child(2), td:nth-child(2) { width: 105px; }
+        th:nth-child(3), td:nth-child(3) { width: 95px; }
+        th:nth-child(4), td:nth-child(4) { width: 100px; }
+        th:nth-child(5), td:nth-child(5) { width: 105px; }
+        th:nth-child(6), td:nth-child(6) { width: 110px; }
+        th:nth-child(7), td:nth-child(7) { width: 110px; }
+        th:nth-child(8), td:nth-child(8) { width: 100px; }
+        th:nth-child(9), td:nth-child(9) { width: 90px; }
+        th:nth-child(10), td:nth-child(10) { width: 155px; }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .product-cell img {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f5f1fb;
+            border: 1px solid #eeeaf5;
+        }
+
+        .product-cell strong {
+            color: #352071;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .price {
+            color: #352071;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status.safe,
+        .status.active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status.warning {
+            background: #fef3c7;
+            color: #a16207;
+        }
+
+        .status.unsafe,
+        .status.archived {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status.inspection {
+            background: #eee8fa;
+            color: #5427a8;
+        }
+
+        /* ACTION BUTTONS */
+
+        .action-btn {
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            margin: 2px;
+            white-space: nowrap;
+        }
+
+        .edit-btn {
+            background: #eee8fa;
+            color: #5427a8;
+        }
+
+        .edit-btn:hover {
+            background: #ded1f4;
+        }
+
+        .archive-btn {
+            background: #fef3c7;
+            color: #a16207;
+        }
+
+        .archive-btn:hover {
+            background: #fde68a;
+        }
+
+        .restore-btn {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .restore-btn:hover {
+            background: #bbf7d0;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .action-btn:hover {
+            filter: brightness(0.96);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #898397;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9891a5;
+            font-size: 11px;
+            padding: 15px;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+           DASHBOARD SIDEBAR WIDTH PRESERVED
+        ===================================== */
+
+        @media (max-width: 1100px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 250px;
+            }
+
+            .main {
+                margin-left: 250px;
+                width: calc(100% - 250px);
+                padding: 20px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .main {
+                padding: 14px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-card {
+                padding: 16px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
+<div class="layout">
 
-    <div class="logo">
-        <div class="logo-icon">🥬</div>
-        <div class="logo-text">
-            <h2>Fresh First</h2>
-            <p>Perishable Stock System</p>
-        </div>
-    </div>
+    <!-- LEFT SIDEBAR -->
 
-    <nav class="sidebar-menu">
-        <a href="dashboard.html">
-            <span>📊</span><span class="menu-text">Dashboard</span>
-        </a>
+    <aside class="sidebar">
 
-        <a href="stock.html" class="active">
-            <span>📦</span><span class="menu-text">Stock Management</span>
-        </a>
+        <div class="logo">
+            <div class="logo-icon">🥬</div>
 
-        <a href="categories.html">
-            <span>🏷️</span><span class="menu-text">Categories</span>
-        </a>
-
-        <a href="verification.html">
-            <span>🔍</span><span class="menu-text">Verification</span>
-        </a>
-
-        <a href="priority.html">
-            <span>⚠️</span><span class="menu-text">Priority</span>
-        </a>
-
-        <a href="actions.html">
-            <span>✅</span><span class="menu-text">Actions</span>
-        </a>
-
-        <a href="reports.html">
-            <span>📈</span><span class="menu-text">Reports</span>
-        </a>
-
-        <a href="history.html">
-            <span>📋</span><span class="menu-text">History</span>
-        </a>
-
-        <a href="users.html">
-            <span>👥</span><span class="menu-text">Users</span>
-        </a>
-
-        <a href="settings.html">
-            <span>⚙️</span><span class="menu-text">Settings</span>
-        </a>
-    </nav>
-
-    <div class="sidebar-logout">
-        <button type="button" class="logout" onclick="logout()">
-            <span>🚪</span>
-            <span class="logout-text">Logout</span>
-        </button>
-    </div>
-
-</aside>
-
-<!-- MAIN CONTENT -->
-<main class="main">
-
-    <header class="header">
-
-        <div>
-            <small>PERISHABLE STOCK MANAGEMENT</small>
-            <h1>Stock Management</h1>
-            <p>Add, update, search and manage your inventory products.</p>
+            <div class="logo-text">
+                <h2>Fresh First</h2>
+                <p>Perishable Stock System</p>
+            </div>
         </div>
 
-        <div class="profile-wrapper">
+        <nav class="sidebar-menu">
 
-            <button type="button" class="profile-button" onclick="toggleProfileMenu(event)">
-                <div class="avatar" id="avatar">A</div>
+            <a href="dashboard.html">
+                <span>📊</span>
+                <span class="menu-text">Dashboard</span>
+            </a>
 
-                <div class="profile-info">
-                    <h4 id="profileName">Administrator</h4>
-                    <p id="profileRole">ADMIN</p>
-                </div>
+            <a href="stock.html" class="active">
+                <span>📦</span>
+                <span class="menu-text">Stock Management</span>
+            </a>
 
-                <span class="profile-arrow">▼</span>
+            <a href="categories.html">
+                <span>🏷️</span>
+                <span class="menu-text">Categories</span>
+            </a>
+
+            <a href="verification.html">
+                <span>🔍</span>
+                <span class="menu-text">Verification</span>
+            </a>
+
+            <a href="priority.html">
+                <span>⚠️</span>
+                <span class="menu-text">Priority</span>
+            </a>
+
+            <a href="actions.html">
+                <span>✅</span>
+                <span class="menu-text">Actions</span>
+            </a>
+
+            <a href="reports.html">
+                <span>📈</span>
+                <span class="menu-text">Reports</span>
+            </a>
+
+            <a href="history.html">
+                <span>📋</span>
+                <span class="menu-text">History</span>
+            </a>
+
+            <a href="users.html">
+                <span>👥</span>
+                <span class="menu-text">Users</span>
+            </a>
+
+            <a href="settings.html">
+                <span>⚙️</span>
+                <span class="menu-text">Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button type="button" class="logout-btn" onclick="logout()">
+                🚪 Logout
             </button>
+        </div>
 
-            <div class="profile-dropdown" id="profileDropdown">
-                <div class="dropdown-user">
-                    <strong id="dropdownName">Administrator</strong>
-                    <small id="dropdownRole">ADMIN</small>
-                </div>
+    </aside>
 
-                <button type="button" class="dropdown-logout" onclick="logout()">
-                    🚪 Logout
-                </button>
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOP HEADER -->
+
+        <header class="header">
+
+            <div>
+                <small>PERISHABLE STOCK MANAGEMENT</small>
+                <h1>Stock Management</h1>
+                <p>Manage your fresh products, quantity and expiry details.</p>
             </div>
 
-        </div>
+            <!-- PROFILE -->
 
-    </header>
+            <div class="profile-container" id="profileContainer">
 
-    <!-- SUMMARY -->
-    <section class="summary">
+                <button type="button"
+                        class="profile-trigger"
+                        id="profileTrigger"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="profileDropdown"
+                        onclick="toggleProfileMenu(event)">
 
-        <div class="summary-card">
-            <p>TOTAL PRODUCTS</p>
-            <h2 id="totalCount">0</h2>
-        </div>
+                    <div class="avatar" id="avatar">A</div>
 
-        <div class="summary-card green">
-            <p>SAFE PRODUCTS</p>
-            <h2 id="safeCount">0</h2>
-        </div>
+                    <div class="profile-info">
+                        <h4 id="profileName">Project Administrator</h4>
+                        <p id="profileRole">ADMIN</p>
+                    </div>
 
-        <div class="summary-card orange">
-            <p>PRODUCTS NEEDING ATTENTION</p>
-            <h2 id="attentionCount">0</h2>
-        </div>
+                    <span class="profile-chevron">▼</span>
 
-    </section>
+                </button>
 
-    <!-- ADD PRODUCT FORM -->
-    <section class="panel">
+                <div class="profile-dropdown"
+                     id="profileDropdown"
+                     role="menu">
 
-        <div class="panel-heading">
-            <h2 id="formTitle">➕ Add New Product</h2>
-        </div>
+                    <div class="dropdown-account">
+                        <strong id="dropdownName">Project Administrator</strong>
+                        <span id="dropdownRole">ADMIN</span>
+                    </div>
 
-        <form id="productForm">
+                    <hr class="dropdown-divider">
 
-            <div class="form-grid">
+                    <button type="button"
+                            class="dropdown-logout"
+                            role="menuitem"
+                            onclick="logout()">
+                        🚪 Logout
+                    </button>
 
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input type="text" id="productName"
-                           placeholder="Enter product name" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="category" required>
-                        <option value="">Select category</option>
-                        <option value="Bakery">Bakery</option>
-                        <option value="Dairy">Dairy</option>
-                        <option value="Fruits">Fruits</option>
-                        <option value="Vegetables">Vegetables</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Quantity</label>
-                    <input type="number" id="quantity" min="1"
-                           step="1" placeholder="Enter quantity" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Unit</label>
-                    <select id="unit" required>
-                        <option value="">Select unit</option>
-                        <option value="kg">kg</option>
-                        <option value="litres">litres</option>
-                        <option value="packets">packets</option>
-                        <option value="pieces">pieces</option>
-                        <option value="boxes">boxes</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Purchase Date</label>
-                    <input type="date" id="purchaseDate" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Expiry Date</label>
-                    <input type="date" id="expiryDate" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Storage Temperature (°C)</label>
-                    <input type="number" id="temperature" step="any"
-                           placeholder="Example: 5" required>
                 </div>
 
             </div>
 
-            <div class="form-buttons">
-                <button type="submit" class="btn btn-primary" id="saveButton">
-                    Add Product
-                </button>
+        </header>
 
-                <button type="button" class="btn btn-secondary" onclick="resetForm()">
-                    Clear Form
-                </button>
+        <!-- SUMMARY CARDS -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Total Products</p>
+                    <div class="summary-icon">📦</div>
+                </div>
+                <h2 id="totalCount">0</h2>
             </div>
 
-        </form>
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Safe Products</p>
+                    <div class="summary-icon">✅</div>
+                </div>
+                <h2 id="safeCount">0</h2>
+            </div>
 
-    </section>
+            <div class="summary-card">
+                <div class="summary-top">
+                    <p>Need Attention</p>
+                    <div class="summary-icon">⚠️</div>
+                </div>
+                <h2 id="attentionCount">0</h2>
+            </div>
 
-    <!-- PRODUCT TABLE -->
-    <section class="panel">
+        </section>
 
-        <div class="panel-heading">
-            <h2>📦 Product Inventory</h2>
+        <!-- ADD PRODUCT FORM -->
 
-            <input type="search" id="searchInput"
-                   class="search-box"
-                   placeholder="Search products...">
-        </div>
+        <section class="content-card">
 
-        <div class="table-wrap">
+            <div class="section-heading">
+                <div>
+                    <h2 id="formTitle">➕ Add New Product</h2>
+                    <p>Add product information to your stock inventory.</p>
+                </div>
+            </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>PRODUCT</th>
-                        <th>CATEGORY</th>
-                        <th>QUANTITY</th>
-                        <th>EXPIRY DATE</th>
-                        <th>TEMPERATURE</th>
-                        <th>STATUS</th>
-                        <th>ACTIONS</th>
-                    </tr>
-                </thead>
+            <form id="productForm">
 
-                <tbody id="productTable"></tbody>
-            </table>
+                <div class="form-grid">
 
-        </div>
+                    <div class="form-group">
+                        <label for="productName">
+                            Product Name <span class="required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="productName"
+                            placeholder="Example: Apple"
+                            maxlength="100"
+                            required>
+                    </div>
 
-    </section>
+                    <div class="form-group">
+                        <label for="category">
+                            Category <span class="required">*</span>
+                        </label>
+                        <select id="category" required>
+                            <option value="">Loading categories...</option>
+                        </select>
+                    </div>
 
-</main>
+                    <div class="form-group">
+                        <label for="quantity">
+                            Quantity <span class="required">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="quantity"
+                            placeholder="Enter quantity"
+                            min="1"
+                            step="1"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit">
+                            Unit <span class="required">*</span>
+                        </label>
+                        <select id="unit" required>
+                            <option value="">Select Unit</option>
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="g">Gram (g)</option>
+                            <option value="litre">Litre</option>
+                            <option value="ml">Millilitre (ml)</option>
+                            <option value="piece">Piece</option>
+                            <option value="packet">Packet</option>
+                            <option value="box">Box</option>
+                            <option value="dozen">Dozen</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unitPrice">Unit Price (₹)</label>
+                        <input
+                            type="number"
+                            id="unitPrice"
+                            placeholder="Enter price"
+                            min="0"
+                            step="0.01">
+                        <small class="form-note">
+                            Price for one selected unit.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purchaseDate">Purchase Date</label>
+                        <input type="date" id="purchaseDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expiryDate">
+                            Expiry Date <span class="required">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            id="expiryDate"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temperature">
+                            Storage Temperature (°C)
+                        </label>
+                        <input
+                            type="number"
+                            id="temperature"
+                            placeholder="Example: 4"
+                            step="0.1">
+                        <small class="form-note">
+                            Enter the storage temperature if known.
+                        </small>
+                    </div>
+
+                </div>
+
+                <!-- PRODUCT IMAGE PREVIEW -->
+
+                <div class="image-preview-area">
+
+                    <img
+                        id="productImagePreview"
+                        src="images/freshfirst-logo.png"
+                        alt="Product image preview">
+
+                    <div>
+                        <strong>Product Image Preview</strong>
+                        <p id="productImageText">
+                            Enter a product name to find its matching saved project image.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="primary-btn"
+                            id="saveButton">
+                        Add Product
+                    </button>
+
+                    <button type="button"
+                            class="secondary-btn"
+                            onclick="resetForm()">
+                        Clear Form
+                    </button>
+
+                </div>
+
+                <p id="stockMessage" role="status" aria-live="polite"></p>
+
+            </form>
+
+        </section>
+
+        <!-- PRODUCT INVENTORY -->
+
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>📋 Product Inventory</h2>
+                    <p>View and manage your products, stock value and expiry details.</p>
+                </div>
+            </div>
+
+            <!-- SEARCH AND FILTERS -->
+
+            <div class="filter-area">
+
+                <div class="search-box">
+                    <span class="search-symbol">🔍</span>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search product or category...">
+                </div>
+
+                <select id="categoryFilter" class="filter-select">
+                    <option value="">All Categories</option>
+                </select>
+
+                <select id="statusFilter" class="filter-select">
+                    <option value="active">Active Products</option>
+                    <option value="archived">Archived Products</option>
+                    <option value="all">All Products</option>
+                </select>
+
+                <select id="priorityFilter" class="filter-select">
+                    <option value="">All Priorities</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="INSPECTION">Inspection</option>
+                    <option value="LOW">Low</option>
+                </select>
+
+            </div>
+
+            <!-- STOCK TABLE -->
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>CATEGORY</th>
+                            <th>QUANTITY</th>
+                            <th>UNIT PRICE</th>
+                            <th>STOCK VALUE</th>
+                            <th>EXPIRY DATE</th>
+                            <th>TEMPERATURE</th>
+                            <th>PRIORITY</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTable">
+                        <tr>
+                            <td colspan="10" class="empty">
+                                Loading products...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 Fresh First - Perishable Stock Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- STOCK MANAGEMENT JAVASCRIPT -->
+
+<script src="js/stock.js"></script>
 
 <script>
+    /* PROFILE DROPDOWN */
 
-/* =========================================
-   FRESH FIRST STOCK MANAGEMENT
-   MYSQL DATABASE API CONNECTION
-========================================= */
-
-let products = [];
-let editingId = null;
-
-/* USER INFORMATION */
-async function loadUser() {
-    try {
-        const response = await fetch("/api/me", {
-            credentials: "include"
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || result.status !== "success") {
-            window.location.href = "login.html";
-            return false;
+    function toggleProfileMenu(event) {
+        if (event) {
+            event.stopPropagation();
         }
 
-        const user = result.user || {};
+        const dropdown = document.getElementById("profileDropdown");
+        const trigger = document.getElementById("profileTrigger");
 
-        const name =
-            user.full_name ||
-            user.username ||
-            user.name ||
-            "Administrator";
-
-        const role = user.role || "ADMIN";
-
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileRole").textContent = role;
-        document.getElementById("avatar").textContent =
-            name.charAt(0).toUpperCase();
-
-        document.getElementById("dropdownName").textContent = name;
-        document.getElementById("dropdownRole").textContent = role;
-
-        return true;
-
-    } catch (error) {
-        console.error("User loading error:", error);
-        alert("Unable to load user information.");
-        return false;
-    }
-}
-
-/* PROFILE DROPDOWN */
-function toggleProfileMenu(event) {
-    event.stopPropagation();
-
-    document.getElementById("profileDropdown")
-        .classList.toggle("show");
-}
-
-document.addEventListener("click", function(event) {
-    const wrapper = document.querySelector(".profile-wrapper");
-
-    if (wrapper && !wrapper.contains(event.target)) {
-        document.getElementById("profileDropdown")
-            .classList.remove("show");
-    }
-});
-
-/* LOGOUT */
-async function logout() {
-    if (!confirm("Are you sure you want to logout?")) {
-        return;
-    }
-
-    try {
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-    } catch (error) {
-        console.error("Logout error:", error);
-    }
-
-    window.location.href = "login.html";
-}
-
-/* ESCAPE TEXT */
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-/* LOAD PRODUCTS FROM DATABASE */
-async function loadProducts() {
-    try {
-        const response = await fetch("/api/products", {
-            method: "GET",
-            credentials: "include"
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || result.status !== "success") {
-            throw new Error(
-                result.message || "Unable to load products."
-            );
+        if (!dropdown || !trigger) {
+            return;
         }
 
-        products = (result.products || []).map(p => ({
-            id: Number(p.product_id),
-            name: p.product_name || "",
-            category: p.category_name || "",
-            quantity: p.quantity,
-            unit: p.unit || "",
-            purchaseDate: p.purchase_date || "",
-            expiryDate: p.expiry_date || "",
-            temperature: p.storage_temperature ?? ""
-        }));
+        const isOpen = dropdown.classList.toggle("show");
 
-        displayProducts();
-
-    } catch (error) {
-        console.error("Load Products Error:", error);
-
-        document.getElementById("productTable").innerHTML = `
-            <tr>
-                <td colspan="7" class="empty">
-                    ${escapeHTML(error.message)}
-                </td>
-            </tr>
-        `;
-
-        alert(
-            "Unable to load products from the database. " +
-            "Please check your login and database connection."
-        );
-    }
-}
-
-/* PRODUCT STATUS */
-function getStatus(product) {
-    if (!product.expiryDate) {
-        return "WARNING";
+        trigger.setAttribute("aria-expanded", String(isOpen));
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    document.addEventListener("click", function(event) {
+        const container = document.getElementById("profileContainer");
+        const dropdown = document.getElementById("profileDropdown");
+        const trigger = document.getElementById("profileTrigger");
 
-    const expiry = new Date(product.expiryDate + "T00:00:00");
-    const days = Math.round((expiry - today) / 86400000);
-
-    if (days < 0) {
-        return "UNSAFE";
-    }
-
-    const limits = {
-        Bakery: 2,
-        Dairy: 3,
-        Fruits: 3,
-        Vegetables: 3
-    };
-
-    if (days <= (limits[product.category] ?? 3)) {
-        return "WARNING";
-    }
-
-    const ranges = {
-        Bakery: [15, 25],
-        Dairy: [2, 8],
-        Fruits: [4, 12],
-        Vegetables: [4, 12]
-    };
-
-    const range = ranges[product.category];
-
-    if (
-        range &&
-        product.temperature !== "" &&
-        product.temperature !== null &&
-        product.temperature !== undefined
-    ) {
-        const temperature = Number(product.temperature);
-
-        if (
-            temperature < range[0] ||
-            temperature > range[1]
-        ) {
-            return "WARNING";
+        if (container && !container.contains(event.target)) {
+            dropdown.classList.remove("show");
+            trigger.setAttribute("aria-expanded", "false");
         }
-    }
-
-    return "SAFE";
-}
-
-/* UPDATE SUMMARY */
-function updateSummary() {
-    const safe = products.filter(
-        p => getStatus(p) === "SAFE"
-    ).length;
-
-    const attention = products.length - safe;
-
-    document.getElementById("totalCount").textContent =
-        products.length;
-
-    document.getElementById("safeCount").textContent =
-        safe;
-
-    document.getElementById("attentionCount").textContent =
-        attention;
-}
-
-/* DISPLAY PRODUCTS */
-function displayProducts(list = products) {
-    const tbody = document.getElementById("productTable");
-
-    tbody.innerHTML = "";
-
-    if (list.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7" class="empty">
-                    No products found.
-                </td>
-            </tr>
-        `;
-
-        updateSummary();
-        return;
-    }
-
-    list.forEach(product => {
-        const status = getStatus(product);
-
-        const statusClass =
-            status === "SAFE" ? "safe" :
-            status === "WARNING" ? "warning" :
-            "unsafe";
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>
-                <strong>${escapeHTML(product.name)}</strong>
-            </td>
-
-            <td>${escapeHTML(product.category)}</td>
-
-            <td>
-                ${escapeHTML(product.quantity)}
-                ${escapeHTML(product.unit)}
-            </td>
-
-            <td>${escapeHTML(product.expiryDate)}</td>
-
-            <td>
-                ${escapeHTML(product.temperature)} °C
-            </td>
-
-            <td>
-                <span class="status ${statusClass}">
-                    ${status}
-                </span>
-            </td>
-
-            <td>
-                <button
-                    class="action-btn edit-btn"
-                    onclick="editProduct(${Number(product.id)})">
-                    Edit
-                </button>
-
-                <button
-                    class="action-btn delete-btn"
-                    onclick="deleteProduct(${Number(product.id)})">
-                    Delete
-                </button>
-            </td>
-        `;
-
-        tbody.appendChild(row);
     });
-
-    updateSummary();
-}
-
-/* ADD OR UPDATE PRODUCT */
-document.getElementById("productForm")
-.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const purchaseDate =
-        document.getElementById("purchaseDate").value;
-
-    const expiryDate =
-        document.getElementById("expiryDate").value;
-
-    const quantity =
-        Number(document.getElementById("quantity").value);
-
-    const temperature =
-        Number(document.getElementById("temperature").value);
-
-    const product = {
-        productName:
-            document.getElementById("productName").value.trim(),
-
-        category:
-            document.getElementById("category").value,
-
-        quantity: quantity,
-
-        unit:
-            document.getElementById("unit").value,
-
-        purchaseDate: purchaseDate,
-
-        expiryDate: expiryDate,
-
-        temperature: temperature
-    };
-
-    if (!product.productName) {
-        alert("Please enter product name.");
-        return;
-    }
-
-    if (!product.category || !product.unit) {
-        alert("Please select category and unit.");
-        return;
-    }
-
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-        alert("Please enter a positive whole-number quantity.");
-        return;
-    }
-
-    if (!purchaseDate || !expiryDate) {
-        alert("Please enter purchase date and expiry date.");
-        return;
-    }
-
-    if (expiryDate < purchaseDate) {
-        alert("Expiry date cannot be earlier than purchase date.");
-        return;
-    }
-
-    if (!Number.isFinite(temperature)) {
-        alert("Please enter a valid storage temperature.");
-        return;
-    }
-
-    const url = editingId !== null
-        ? `/api/products/${editingId}`
-        : "/api/products";
-
-    const method = editingId !== null ? "PUT" : "POST";
-
-    const saveButton = document.getElementById("saveButton");
-    saveButton.disabled = true;
-
-    try {
-        const response = await fetch(url, {
-            method: method,
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(product)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || result.status !== "success") {
-            throw new Error(
-                result.message || "Unable to save product."
-            );
-        }
-
-        alert(result.message || "Product saved successfully!");
-
-        resetForm();
-        await loadProducts();
-
-    } catch (error) {
-        console.error("Save Product Error:", error);
-        alert(error.message);
-
-    } finally {
-        saveButton.disabled = false;
-    }
-});
-
-/* EDIT PRODUCT */
-function editProduct(id) {
-    const product = products.find(
-        p => p.id === Number(id)
-    );
-
-    if (!product) {
-        alert("Product not found.");
-        return;
-    }
-
-    editingId = product.id;
-
-    document.getElementById("productName").value =
-        product.name;
-
-    document.getElementById("category").value =
-        product.category;
-
-    document.getElementById("quantity").value =
-        product.quantity;
-
-    document.getElementById("unit").value =
-        product.unit;
-
-    document.getElementById("purchaseDate").value =
-        product.purchaseDate;
-
-    document.getElementById("expiryDate").value =
-        product.expiryDate;
-
-    document.getElementById("temperature").value =
-        product.temperature;
-
-    document.getElementById("formTitle").textContent =
-        "✏️ Edit Product";
-
-    document.getElementById("saveButton").textContent =
-        "Update Product";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-/* DELETE PRODUCT */
-async function deleteProduct(id) {
-    const product = products.find(
-        p => p.id === Number(id)
-    );
-
-    if (!product) {
-        return;
-    }
-
-    if (!confirm(
-        "Are you sure you want to delete " + product.name + "?"
-    )) {
-        return;
-    }
-
-    try {
-        const response = await fetch(
-            `/api/products/${product.id}`,
-            {
-                method: "DELETE",
-                credentials: "include"
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || result.status !== "success") {
-            throw new Error(
-                result.message || "Unable to delete product."
-            );
-        }
-
-        alert(result.message || "Product deleted successfully!");
-
-        if (editingId === product.id) {
-            resetForm();
-        }
-
-        await loadProducts();
-
-    } catch (error) {
-        console.error("Delete Product Error:", error);
-        alert(error.message);
-    }
-}
-
-/* RESET FORM */
-function resetForm() {
-    document.getElementById("productForm").reset();
-
-    editingId = null;
-
-    document.getElementById("formTitle").textContent =
-        "➕ Add New Product";
-
-    document.getElementById("saveButton").textContent =
-        "Add Product";
-}
-
-/* SEARCH */
-document.getElementById("searchInput")
-.addEventListener("input", function() {
-    const value = this.value.toLowerCase().trim();
-
-    const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(value) ||
-        product.category.toLowerCase().includes(value)
-    );
-
-    displayProducts(filtered);
-});
-
-/* START APPLICATION */
-document.addEventListener("DOMContentLoaded", async function() {
-    const loggedIn = await loadUser();
-
-    if (!loggedIn) {
-        return;
-    }
-
-    await loadProducts();
-});
-
 </script>
 
 </body>

@@ -4,24 +4,35 @@
 // =====================================
 
 const SETTINGS_KEY = "freshFirstSettings";
+const API = "";
 
-// GET SAVED SETTINGS
+// =====================================
+// COMMON FUNCTIONS
+// =====================================
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
 function getSettings() {
     try {
-        return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        return JSON.parse(
+            localStorage.getItem(SETTINGS_KEY) || "{}"
+        );
     } catch (error) {
         return {};
     }
 }
 
-// SAVE SETTINGS
 function storeSettings(settings) {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify(settings)
+    );
 }
 
-// SHOW MESSAGE
 function showMessage(id, message, isError = false) {
-    const element = document.getElementById(id);
+    const element = getElement(id);
 
     if (!element) return;
 
@@ -34,63 +45,162 @@ function showMessage(id, message, isError = false) {
     }, 4000);
 }
 
+// =====================================
+// CHECK LOGIN SESSION
+// =====================================
+
+async function checkSettingsSession() {
+
+    try {
+        const response = await fetch(API + "/api/me", {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success" || !data.user) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        localStorage.setItem(
+            "user",
+            JSON.stringify(data.user)
+        );
+
+        if (data.user.username) {
+            localStorage.setItem("username", data.user.username);
+        }
+
+        if (data.user.role) {
+            localStorage.setItem("role", data.user.role);
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error("Session error:", error);
+
+        alert("Unable to connect to the backend. Please start the server.");
+
+        return false;
+    }
+}
+
+// =====================================
 // LOAD USER INFORMATION
+// =====================================
+
 function loadUserInformation() {
+
     let user = {};
 
     try {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
+        user = JSON.parse(
+            localStorage.getItem("user") || "{}"
+        );
     } catch (error) {
         console.error("User information error:", error);
     }
 
-    const fullName = user.fullName || user.full_name || "";
-    const username = user.username || localStorage.getItem("username") || "";
-    const role = user.role || localStorage.getItem("role") || "Not available";
+    const fullName =
+        user.fullName ||
+        user.full_name ||
+        "";
 
-    document.getElementById("fullName").value = fullName;
-    document.getElementById("username").value = username;
-    document.getElementById("role").value = role;
+    const username =
+        user.username ||
+        localStorage.getItem("username") ||
+        "";
 
-    document.getElementById("profileName").textContent =
-        fullName || username || "User";
+    const role =
+        user.role ||
+        localStorage.getItem("role") ||
+        "Not available";
 
-    document.getElementById("profileRole").textContent =
-        String(role).toUpperCase();
+    if (getElement("fullName")) {
+        getElement("fullName").value = fullName;
+    }
 
-    document.getElementById("avatar").textContent =
-        (fullName || username || "U").charAt(0).toUpperCase();
+    if (getElement("username")) {
+        getElement("username").value = username;
+    }
+
+    if (getElement("role")) {
+        getElement("role").value = role;
+    }
+
+    if (getElement("profileName")) {
+        getElement("profileName").textContent =
+            fullName || username || "User";
+    }
+
+    if (getElement("profileRole")) {
+        getElement("profileRole").textContent =
+            String(role).toUpperCase();
+    }
+
+    if (getElement("avatar")) {
+        getElement("avatar").textContent =
+            (fullName || username || "U")
+                .charAt(0)
+                .toUpperCase();
+    }
 }
 
+// =====================================
 // LOAD SETTINGS
+// =====================================
+
 function loadSettings() {
+
     const settings = getSettings();
 
-    document.getElementById("dateFormat").value =
-        settings.dateFormat || "DD/MM/YYYY";
+    if (getElement("dateFormat")) {
+        getElement("dateFormat").value =
+            settings.dateFormat || "DD/MM/YYYY";
+    }
 
-    document.getElementById("stockView").value =
-        settings.stockView || "all";
+    if (getElement("stockView")) {
+        getElement("stockView").value =
+            settings.stockView || "all";
+    }
 
-    document.getElementById("expiryAlert").checked =
-        settings.expiryAlert !== false;
+    if (getElement("expiryAlert")) {
+        getElement("expiryAlert").checked =
+            settings.expiryAlert !== false;
+    }
 
-    document.getElementById("temperatureAlert").checked =
-        settings.temperatureAlert !== false;
+    if (getElement("temperatureAlert")) {
+        getElement("temperatureAlert").checked =
+            settings.temperatureAlert !== false;
+    }
 
-    document.getElementById("priorityAlert").checked =
-        settings.priorityAlert !== false;
+    if (getElement("priorityAlert")) {
+        getElement("priorityAlert").checked =
+            settings.priorityAlert !== false;
+    }
 }
 
+// =====================================
 // SAVE PREFERENCES
+// =====================================
+
 function savePreferences() {
+
     const settings = getSettings();
 
     settings.dateFormat =
-        document.getElementById("dateFormat").value;
+        getElement("dateFormat")?.value || "DD/MM/YYYY";
 
     settings.stockView =
-        document.getElementById("stockView").value;
+        getElement("stockView")?.value || "all";
 
     storeSettings(settings);
 
@@ -100,8 +210,12 @@ function savePreferences() {
     );
 }
 
+// =====================================
 // RESET PREFERENCES
+// =====================================
+
 function resetPreferences() {
+
     if (!confirm("Reset application preferences to default?")) {
         return;
     }
@@ -113,8 +227,13 @@ function resetPreferences() {
 
     storeSettings(settings);
 
-    document.getElementById("dateFormat").value = "DD/MM/YYYY";
-    document.getElementById("stockView").value = "all";
+    if (getElement("dateFormat")) {
+        getElement("dateFormat").value = "DD/MM/YYYY";
+    }
+
+    if (getElement("stockView")) {
+        getElement("stockView").value = "all";
+    }
 
     showMessage(
         "preferenceMessage",
@@ -122,18 +241,22 @@ function resetPreferences() {
     );
 }
 
+// =====================================
 // SAVE NOTIFICATIONS
+// =====================================
+
 function saveNotifications() {
+
     const settings = getSettings();
 
     settings.expiryAlert =
-        document.getElementById("expiryAlert").checked;
+        getElement("expiryAlert")?.checked ?? true;
 
     settings.temperatureAlert =
-        document.getElementById("temperatureAlert").checked;
+        getElement("temperatureAlert")?.checked ?? true;
 
     settings.priorityAlert =
-        document.getElementById("priorityAlert").checked;
+        getElement("priorityAlert")?.checked ?? true;
 
     storeSettings(settings);
 
@@ -143,48 +266,68 @@ function saveNotifications() {
     );
 }
 
-// PASSWORD CHANGE PLACEHOLDER
-function requestPasswordChange() {
-    const current = document.getElementById("currentPassword").value;
-    const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
+// =====================================
+// PASSWORD CHANGE
+// =====================================
+
+async function requestPasswordChange() {
+
+    const current =
+        getElement("currentPassword")?.value || "";
+
+    const newPassword =
+        getElement("newPassword")?.value || "";
+
+    const confirmPassword =
+        getElement("confirmPassword")?.value || "";
 
     if (!current || !newPassword || !confirmPassword) {
+
         showMessage(
             "passwordMessage",
             "Please fill in all password fields.",
             true
         );
+
         return;
     }
 
     if (newPassword.length < 8) {
+
         showMessage(
             "passwordMessage",
             "Password must contain at least 8 characters.",
             true
         );
+
         return;
     }
 
     if (newPassword !== confirmPassword) {
+
         showMessage(
             "passwordMessage",
             "New passwords do not match.",
             true
         );
+
         return;
     }
 
+    // No password-change endpoint has been confirmed.
     showMessage(
         "passwordMessage",
-        "Password change requires backend API support.",
+        "Password change requires a backend API. No password was changed.",
         true
     );
 }
 
-// EXPORT BROWSER DATA
+// =====================================
+// EXPORT APPLICATION BACKUP
+// =====================================
+
 function exportData() {
+
     const keys = [
         "freshFirstProducts",
         "freshFirstCategories",
@@ -198,9 +341,11 @@ function exportData() {
     const backup = {};
 
     keys.forEach(key => {
+
         const value = localStorage.getItem(key);
 
         if (value !== null) {
+
             try {
                 backup[key] = JSON.parse(value);
             } catch (error) {
@@ -228,22 +373,29 @@ function exportData() {
 
     showMessage(
         "dataMessage",
-        "Application backup downloaded."
+        "Browser data backup downloaded."
     );
 }
 
+// =====================================
 // LOGOUT
+// =====================================
+
 async function logout(event) {
+
     if (event) {
         event.preventDefault();
     }
 
     try {
-        await fetch("/api/logout", {
+
+        await fetch(API + "/api/logout", {
             method: "POST",
             credentials: "include"
         });
+
     } catch (error) {
+
         console.error("Logout error:", error);
     }
 
@@ -254,8 +406,17 @@ async function logout(event) {
     window.location.href = "login.html";
 }
 
+// =====================================
 // PAGE INITIALIZATION
-document.addEventListener("DOMContentLoaded", function () {
+// =====================================
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const loggedIn = await checkSettingsSession();
+
+    if (!loggedIn) return;
+
     loadUserInformation();
     loadSettings();
+
 });

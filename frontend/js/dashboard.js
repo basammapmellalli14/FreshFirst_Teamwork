@@ -72,18 +72,20 @@ function formatDate(value) {
    USER INFORMATION
 ================================================== */
 
-function loadUser() {
-    let user = {};
+function loadUser(userData = null) {
+    let user = userData || {};
 
-    try {
-        user = JSON.parse(
-            localStorage.getItem("freshFirstUser") ||
-            localStorage.getItem("user") ||
-            "{}"
-        );
-    } catch (error) {
-        console.error("User information error:", error);
-        user = {};
+    if (!userData) {
+        try {
+            user = JSON.parse(
+                localStorage.getItem("freshFirstUser") ||
+                localStorage.getItem("user") ||
+                "{}"
+            );
+        } catch (error) {
+            console.error("User information error:", error);
+            user = {};
+        }
     }
 
     const name =
@@ -166,7 +168,7 @@ async function logout() {
         localStorage.removeItem("username");
         localStorage.removeItem("role");
 
-        window.location.href = "login.html";
+        window.location.href = "/login.html";
     }
 }
 
@@ -222,25 +224,31 @@ function prepareProduct(product) {
         status = "CRITICAL";
         reason = "Product has expired.";
         action = "Check the product and remove it from usable stock if required.";
+
     } else if (priority === "CRITICAL") {
         status = "CRITICAL";
         reason = "Product has CRITICAL priority.";
         action = "Take immediate action on this product.";
+
     } else if (priority === "INSPECTION") {
         status = "INSPECTION";
         reason = "Product requires inspection.";
         action = "Verify product condition and storage temperature.";
+
     } else if (priority === "HIGH" || priority === "MEDIUM") {
         status = "ALERT";
         reason = "Product has " + priority + " priority.";
         action = "Check this product and take action soon.";
+
     } else if (daysLeft !== null && daysLeft <= 3) {
         status = "ALERT";
+
         reason = daysLeft === 0
             ? "Product expires today."
             : "Product is near its expiry date.";
 
         action = "Check the product and plan to use or manage it soon.";
+
     } else if (!product.expiry_date) {
         status = "INSPECTION";
         reason = "Expiry date is not available.";
@@ -289,9 +297,8 @@ async function loadProducts() {
         });
 
         if (response.status === 401 || response.status === 403) {
-            throw new Error(
-                "Your login session is invalid or expired. Please log in again."
-            );
+            window.location.href = "/login.html";
+            return;
         }
 
         if (!response.ok) {
@@ -311,13 +318,16 @@ async function loadProducts() {
 
         if (Array.isArray(data)) {
             apiProducts = data;
+
         } else if (Array.isArray(data.products)) {
             apiProducts = data.products;
+
         } else if (
             data.data &&
             Array.isArray(data.data.products)
         ) {
             apiProducts = data.data.products;
+
         } else {
             throw new Error(
                 "Invalid products response from backend."
@@ -329,6 +339,8 @@ async function loadProducts() {
         updateHealth();
         displayProducts();
         displayCritical();
+        updateCategoryOverview();
+        displayLowStock();
 
         console.log(
             "Fresh First Dashboard: Products loaded successfully.",
@@ -343,6 +355,8 @@ async function loadProducts() {
         products = [];
 
         updateHealth();
+        updateCategoryOverview();
+        displayLowStock();
 
         productList.innerHTML =
             '<p class="error-message">' +
@@ -386,28 +400,20 @@ function updateHealth() {
         ? Math.round((healthy / total) * 100)
         : 0;
 
-    /* SUMMARY CARDS */
-
     setText("totalProducts", total);
     setText("validProducts", healthy);
     setText("nearExpiry", alert);
     setText("expiredProducts", critical);
-
-    /* HEALTH POINTS */
 
     setText("healthHealthy", healthy);
     setText("healthAlert", alert);
     setText("healthCritical", critical);
     setText("healthInspection", inspection);
 
-    /* COUNTS BELOW */
-
     setText("healthValid", healthy);
     setText("healthNear", alert);
     setText("healthExpired", critical);
     setText("healthInspectionCount", inspection);
-
-    /* HEALTH PERCENTAGE */
 
     setText("healthNumber", percentage + "%");
 
@@ -421,16 +427,19 @@ function updateHealth() {
         title = "No Stock Available";
         description = "Add products to view stock health.";
         statusText = "⚪ No stock data";
+
     } else if (critical > 0) {
         color = "#ef4444";
         title = "Critical Stock Condition 🚨";
         description = critical + " product(s) need immediate attention.";
         statusText = "🔴 Critical products found";
+
     } else if (alert > 0) {
         color = "#f59e0b";
         title = "Attention Required ⚠️";
         description = alert + " product(s) need attention.";
         statusText = "🟡 Alerts found";
+
     } else if (inspection > 0) {
         color = "#8b5cf6";
         title = "Inspection Required";
@@ -532,10 +541,12 @@ function displayProducts() {
             statusClass = "status-near";
             icon = "🟠";
             daysClass = "days-warning";
+
         } else if (status === "CRITICAL") {
             statusClass = "status-expired";
             icon = "🔴";
             daysClass = "days-danger";
+
         } else if (status === "INSPECTION") {
             statusClass = "status-inspection";
             icon = "🟣";
@@ -679,7 +690,6 @@ function displayCritical() {
             </div>
 
             <div class="critical-info">
-
                 <strong>
                     ${escapeHTML(product.product_name || "Unnamed product")}
                 </strong>
@@ -703,7 +713,6 @@ function displayCritical() {
                     <strong>Action:</strong>
                     ${escapeHTML(product.recommendedAction)}
                 </p>
-
             </div>
 
             <span class="${priorityClass}">
@@ -716,12 +725,208 @@ function displayCritical() {
 }
 
 /* ==================================================
-   START DASHBOARD
+   CATEGORY OVERVIEW
 ================================================== */
 
-document.addEventListener("DOMContentLoaded", function () {
-    loadUser();
-    showSlide(0);
-    startSlider();
-    loadProducts();
+function updateCategoryOverview() {
+    let fruits = 0;
+    let vegetables = 0;
+    let dairy = 0;
+    let other = 0;
+
+    products.forEach(function (product) {
+        const category = String(
+            product.category_name ||
+            product.category ||
+            ""
+        ).toLowerCase().trim();
+
+        if (category.includes("fruit")) {
+            fruits++;
+
+        } else if (
+            category.includes("vegetable") ||
+            category.includes("veg")
+        ) {
+            vegetables++;
+
+        } else if (
+            category.includes("dairy") ||
+            category.includes("milk") ||
+            category.includes("curd")
+        ) {
+            dairy++;
+
+        } else {
+            other++;
+        }
+    });
+
+    setText("fruitCount", fruits);
+    setText("vegetableCount", vegetables);
+    setText("dairyCount", dairy);
+    setText("otherCategoryCount", other);
+}
+
+/* ==================================================
+   LOW STOCK ALERTS
+================================================== */
+
+function getStockThreshold(product) {
+    const possibleFields = [
+        "minimum_stock",
+        "min_stock",
+        "minimum_quantity",
+        "min_quantity",
+        "reorder_level",
+        "low_stock_threshold"
+    ];
+
+    for (const field of possibleFields) {
+        const value = product[field];
+
+        if (
+            value !== null &&
+            value !== undefined &&
+            value !== "" &&
+            Number.isFinite(Number(value))
+        ) {
+            return Number(value);
+        }
+    }
+
+    return null;
+}
+
+function displayLowStock() {
+    const container = document.getElementById("lowStockList");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const lowStockProducts = [];
+    let productsWithoutThreshold = 0;
+
+    products.forEach(function (product) {
+        const quantity = Number(product.quantity);
+        const threshold = getStockThreshold(product);
+
+        if (
+            threshold === null ||
+            !Number.isFinite(quantity)
+        ) {
+            productsWithoutThreshold++;
+            return;
+        }
+
+        if (quantity <= threshold) {
+            lowStockProducts.push({
+                ...product,
+                stockThreshold: threshold
+            });
+        }
+    });
+
+    setText(
+        "lowStockCount",
+        lowStockProducts.length + " low-stock products"
+    );
+
+    if (lowStockProducts.length === 0) {
+        if (products.length === 0) {
+            container.innerHTML =
+                '<div class="empty-low-stock">' +
+                'No product data available.' +
+                '</div>';
+
+        } else if (productsWithoutThreshold === products.length) {
+            container.innerHTML =
+                '<div class="loading-message">' +
+                'Low-stock thresholds are not available in the product records. ' +
+                'Configure minimum-stock values to display low-stock alerts.' +
+                '</div>';
+
+        } else {
+            container.innerHTML =
+                '<div class="empty-low-stock">' +
+                '✅ No low-stock products found among products with configured thresholds.' +
+                '</div>';
+        }
+
+        return;
+    }
+
+    lowStockProducts.forEach(function (product) {
+        const div = document.createElement("div");
+
+        div.className = "low-stock-item";
+
+        div.innerHTML = `
+            <div class="low-stock-info">
+                <strong>
+                    ${escapeHTML(product.product_name || "Unnamed product")}
+                </strong>
+
+                <span>
+                    ${escapeHTML(product.category_name || "Uncategorized")}
+                </span>
+            </div>
+
+            <span class="low-stock-quantity">
+                ${escapeHTML(product.quantity)}
+                ${escapeHTML(product.unit || "")}
+                left
+            </span>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+/* ==================================================
+   VERIFY LOGIN SESSION AND START DASHBOARD
+================================================== */
+
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        const response = await fetch("/api/me", {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            window.location.href = "/login.html";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success" || !data.user) {
+            window.location.href = "/login.html";
+            return;
+        }
+
+        const user = data.user;
+
+        localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("username", user.username || "");
+        localStorage.setItem("role", user.role || "");
+
+        loadUser(user);
+
+        showSlide(0);
+        startSlider();
+
+        await loadProducts();
+
+        console.log("Fresh First Dashboard started successfully.");
+
+    } catch (error) {
+        console.error("Dashboard session error:", error);
+        window.location.href = "/login.html";
+    }
 });

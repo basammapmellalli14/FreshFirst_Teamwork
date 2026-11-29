@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,6 +32,7 @@ body {
     display: flex;
     flex-direction: column;
     z-index: 100;
+    overflow-y: auto;
 }
 
 .logo {
@@ -38,6 +40,7 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 35px;
+    flex-shrink: 0;
 }
 
 .logo-icon { font-size: 35px; }
@@ -387,6 +390,7 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 22px;
+    gap: 10px;
 }
 
 .panel-heading h3 {
@@ -399,7 +403,7 @@ body {
     font-size: 11px;
 }
 
-/* STOCK HEALTH - UPDATED LAYOUT */
+/* STOCK HEALTH */
 .health-content {
     display: grid;
     grid-template-columns: 150px 1fr;
@@ -464,7 +468,6 @@ body {
     font-size: 11px;
 }
 
-/* FOUR POINTS ON THE RIGHT */
 .health-points {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -521,8 +524,6 @@ body {
     padding-top: 17px;
     border-top: 1px solid #f0edf5;
 }
-
-.health-count { flex: 1; }
 
 .health-count strong {
     display: block;
@@ -697,6 +698,106 @@ body {
     font-size: 12px;
 }
 
+/* NEW: CATEGORY OVERVIEW */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.category-card {
+    background: white;
+    padding: 19px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(35,25,70,.04);
+    border: 1px solid #f0edf5;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.category-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: #f0eaff;
+    flex-shrink: 0;
+}
+
+.category-card h3 {
+    font-size: 13px;
+    color: #30234c;
+    margin-bottom: 5px;
+}
+
+.category-card p {
+    font-size: 11px;
+    color: #999;
+}
+
+.category-card strong {
+    color: #7045c2;
+    font-size: 17px;
+}
+
+/* NEW: LOW STOCK ALERTS */
+.low-stock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.low-stock-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 9px;
+    background: #fff8ed;
+    border-left: 3px solid #f59e0b;
+}
+
+.low-stock-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.low-stock-info strong {
+    font-size: 12px;
+    color: #30234c;
+}
+
+.low-stock-info span {
+    font-size: 11px;
+    color: #999;
+}
+
+.low-stock-quantity {
+    color: #b45309;
+    background: #fef3c7;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.empty-low-stock {
+    padding: 18px;
+    text-align: center;
+    color: #15803d;
+    background: #ecfdf5;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
 /* QUICK ACTIONS */
 .quick-grid {
     display: grid;
@@ -731,29 +832,42 @@ body {
 @media(max-width:1100px) {
     .summary-grid { grid-template-columns: repeat(2, 1fr); }
     .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    .category-grid { grid-template-columns: repeat(2, 1fr); }
     .product-row { grid-template-columns: 1.4fr 1fr 1fr; }
 }
 
+/* KEEP FULL SIDEBAR VISIBLE */
 @media(max-width:800px) {
     .sidebar {
-        width: 75px;
-        padding: 20px 10px;
+        width: 250px;
+        padding: 20px 18px;
     }
 
-    .logo { justify-content: center; }
+    .logo {
+        justify-content: flex-start;
+    }
 
     .logo-text,
-    .sidebar-menu a .menu-text { display: none; }
+    .sidebar-menu a .menu-text {
+        display: block;
+    }
 
-    .sidebar-menu a { justify-content: center; }
+    .sidebar-menu a {
+        justify-content: flex-start;
+    }
 
     .main {
-        margin-left: 75px;
+        margin-left: 250px;
         padding: 20px;
     }
 
-    .content-grid { grid-template-columns: 1fr; }
-    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media(max-width:550px) {
@@ -777,6 +891,9 @@ body {
     .health-count span { font-size: 9px; }
     .product-row { grid-template-columns: 1fr 1fr; gap: 10px; }
     .welcome-card { padding: 17px; }
+    .category-grid { grid-template-columns: 1fr 1fr; }
+    .category-card { padding: 12px; }
+    .category-icon { width: 36px; height: 36px; font-size: 20px; }
 }
 </style>
 </head>
@@ -855,8 +972,9 @@ body {
         </div>
     </header>
 
-    <!-- SLIDER -->
+    <!-- SLIDER: THREE SLIDES -->
     <section class="slider">
+
         <div class="slide active">
             <div>
                 <h2>Welcome to Fresh First 🥬</h2>
@@ -880,6 +998,18 @@ body {
             <div class="slide-icon">🍎</div>
         </div>
 
+        <div class="slide">
+            <div>
+                <h2>Reduce Food Waste 🌍</h2>
+                <p>
+                    Identify products that need attention, monitor expiry
+                    dates and take timely action to reduce unnecessary
+                    food waste.
+                </p>
+            </div>
+            <div class="slide-icon">♻️</div>
+        </div>
+
         <div class="slider-controls">
             <button class="slider-dot active" type="button"
                     onclick="showSlide(0)"
@@ -888,6 +1018,10 @@ body {
             <button class="slider-dot" type="button"
                     onclick="showSlide(1)"
                     aria-label="Show second slide"></button>
+
+            <button class="slider-dot" type="button"
+                    onclick="showSlide(2)"
+                    aria-label="Show third slide"></button>
         </div>
     </section>
 
@@ -952,7 +1086,6 @@ body {
 
             <div class="health-content">
 
-                <!-- LEFT: HEALTH PERCENTAGE -->
                 <div class="health-circle" id="healthCircle">
                     <div class="health-inner">
                         <h2 id="healthNumber">0%</h2>
@@ -960,7 +1093,6 @@ body {
                     </div>
                 </div>
 
-                <!-- RIGHT: HEALTH INFORMATION AND POINTS -->
                 <div class="health-details">
                     <h3 id="healthTitle">Stock Health</h3>
                     <p id="healthDescription">Checking your inventory condition.</p>
@@ -1043,6 +1175,59 @@ body {
             </div>
         </div>
 
+    </section>
+
+    <!-- NEW: CATEGORY OVERVIEW -->
+    <h2 class="section-title">🏷️ Category Overview</h2>
+
+    <section class="category-grid">
+
+        <div class="category-card">
+            <div class="category-icon">🍎</div>
+            <div>
+                <h3>Fruits</h3>
+                <p><strong id="fruitCount">0</strong> Products</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🥦</div>
+            <div>
+                <h3>Vegetables</h3>
+                <p><strong id="vegetableCount">0</strong> Products</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🥛</div>
+            <div>
+                <h3>Dairy</h3>
+                <p><strong id="dairyCount">0</strong> Products</p>
+            </div>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">📦</div>
+            <div>
+                <h3>Other Categories</h3>
+                <p><strong id="otherCategoryCount">0</strong> Products</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- NEW: LOW STOCK ALERTS -->
+    <section class="panel" style="margin-bottom:23px;">
+        <div class="panel-heading">
+            <h3>📉 Low Stock Alerts</h3>
+            <span id="lowStockCount">Stock monitoring</span>
+        </div>
+
+        <div class="low-stock-list" id="lowStockList">
+            <p class="loading-message">
+                Low stock information will appear here when connected.
+            </p>
+        </div>
     </section>
 
     <!-- PRODUCT LIST -->

@@ -332,20 +332,28 @@ input[type="checkbox"] {
     .settings-grid { grid-template-columns: 1fr; }
 }
 
+/* KEEP FULL SIDEBAR VISIBLE */
 @media(max-width:800px) {
     .sidebar {
-        width: 75px;
-        padding: 20px 10px;
+        width: 250px;
+        padding: 25px 18px;
     }
 
-    .logo { justify-content: center; }
-    .logo-text,
-    .sidebar-menu a .menu-text { display: none; }
+    .logo {
+        justify-content: flex-start;
+    }
 
-    .sidebar-menu a { justify-content: center; }
+    .logo-text,
+    .sidebar-menu a .menu-text {
+        display: block;
+    }
+
+    .sidebar-menu a {
+        justify-content: flex-start;
+    }
 
     .main {
-        margin-left: 75px;
+        margin-left: 250px;
         padding: 20px;
     }
 }

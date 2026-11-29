@@ -1,12 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Fresh First - Categories</title>
 
 <style>
+
+/* =========================================
+   GENERAL SETTINGS
+========================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -19,7 +25,17 @@ body {
     color: #1e293b;
 }
 
-/* SIDEBAR */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .sidebar {
     width: 250px;
     height: 100vh;
@@ -31,7 +47,7 @@ body {
     color: white;
     display: flex;
     flex-direction: column;
-    z-index: 10;
+    z-index: 100;
 }
 
 .logo {
@@ -95,10 +111,14 @@ body {
     font-size: 13px;
 }
 
-/* MAIN */
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
 .main {
     margin-left: 250px;
     padding: 28px 32px;
+    min-height: 100vh;
 }
 
 .header {
@@ -128,7 +148,10 @@ body {
     margin-top: 6px;
 }
 
-/* PROFILE */
+/* =========================================
+   PROFILE
+========================================= */
+
 .profile-container {
     position: relative;
 }
@@ -178,7 +201,7 @@ body {
     border-radius: 10px;
     box-shadow: 0 8px 25px rgba(35,25,70,.15);
     padding: 12px;
-    z-index: 20;
+    z-index: 200;
 }
 
 .profile-dropdown.show {
@@ -212,10 +235,31 @@ body {
     cursor: pointer;
 }
 
-/* SUMMARY */
+/* =========================================
+   BREADCRUMB
+========================================= */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #9290a3;
+    font-size: 12px;
+}
+
+.breadcrumb span:last-child {
+    color: #7045c2;
+    font-weight: bold;
+}
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
 .summary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 18px;
     margin-bottom: 25px;
 }
@@ -236,6 +280,20 @@ body {
     border-left-color: #f59e0b;
 }
 
+.summary-card.blue {
+    border-left-color: #3b82f6;
+}
+
+.summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.summary-icon {
+    font-size: 23px;
+}
+
 .summary-card p {
     font-size: 12px;
     color: #8990a3;
@@ -248,7 +306,17 @@ body {
     color: #352071;
 }
 
-/* PANELS */
+.summary-card small {
+    display: block;
+    font-size: 11px;
+    color: #9290a3;
+    margin-top: 7px;
+}
+
+/* =========================================
+   GENERAL PANELS
+========================================= */
+
 .panel {
     background: white;
     padding: 23px;
@@ -271,7 +339,16 @@ body {
     color: #352071;
 }
 
-/* FORM */
+.panel-description {
+    color: #9290a3;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* =========================================
+   CATEGORY FORM
+========================================= */
+
 .form-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -290,7 +367,9 @@ body {
     color: #555;
 }
 
-.form-group input {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
     padding: 12px;
     border: 1px solid #ddd7eb;
@@ -300,8 +379,21 @@ body {
     background: white;
 }
 
-.form-group input:focus {
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
     border-color: #7045c2;
+}
+
+.form-group small {
+    color: #999;
+    font-size: 10px;
+    line-height: 1.5;
 }
 
 .form-buttons {
@@ -330,14 +422,106 @@ body {
     color: #5427a8;
 }
 
+.btn-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
 .btn:hover {
     opacity: .85;
 }
 
-/* SEARCH */
+/* =========================================
+   IMAGE SELECTION
+========================================= */
+
+.image-section {
+    margin-top: 22px;
+}
+
+.image-section h3 {
+    font-size: 14px;
+    color: #352071;
+    margin-bottom: 12px;
+}
+
+.image-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 15px;
+    border: 1px dashed #c9bce5;
+    border-radius: 10px;
+    background: #faf9ff;
+}
+
+.image-preview {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #eee9f7;
+}
+
+.image-preview-info h4 {
+    font-size: 13px;
+    color: #5427a8;
+}
+
+.image-preview-info p {
+    font-size: 11px;
+    color: #999;
+    margin-top: 7px;
+}
+
+.image-gallery {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.image-item {
+    border: 1px solid #eee9f7;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    background: white;
+    transition: .2s;
+}
+
+.image-item:hover {
+    border-color: #7045c2;
+    background: #faf8ff;
+}
+
+.image-item img {
+    width: 100%;
+    height: 75px;
+    object-fit: contain;
+}
+
+.image-item p {
+    font-size: 11px;
+    color: #65558a;
+    margin-top: 7px;
+}
+
+/* =========================================
+   SEARCH AND FILTER
+========================================= */
+
+.filter-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .search-box {
     width: 100%;
-    max-width: 320px;
+    max-width: 280px;
     padding: 11px 13px;
     border: 1px solid #ddd7eb;
     border-radius: 7px;
@@ -349,7 +533,19 @@ body {
     border-color: #7045c2;
 }
 
-/* TABLE */
+.filter-select {
+    padding: 11px;
+    border: 1px solid #ddd7eb;
+    border-radius: 7px;
+    color: #65558a;
+    background: white;
+    outline: none;
+}
+
+/* =========================================
+   CATEGORY TABLE
+========================================= */
+
 .table-wrap {
     overflow-x: auto;
 }
@@ -357,7 +553,7 @@ body {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 650px;
+    min-width: 850px;
 }
 
 th {
@@ -376,6 +572,22 @@ td {
 
 td strong {
     color: #352071;
+}
+
+.category-thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f7f4fc;
+}
+
+.id-chip {
+    background: #f1edfa;
+    color: #5427a8;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-weight: bold;
 }
 
 .action-btn {
@@ -403,7 +615,56 @@ td strong {
     color: #999;
 }
 
-/* GUIDELINES */
+/* =========================================
+   CATEGORY DETAIL CARDS
+========================================= */
+
+.category-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.category-card {
+    background: #faf9ff;
+    border: 1px solid #eee9f7;
+    border-radius: 11px;
+    overflow: hidden;
+    transition: .2s;
+}
+
+.category-card:hover {
+    box-shadow: 0 5px 18px rgba(35,25,70,.08);
+    transform: translateY(-2px);
+}
+
+.category-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background: #eee9f7;
+}
+
+.category-card-content {
+    padding: 15px;
+}
+
+.category-card-content h3 {
+    color: #5427a8;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.category-card-content p {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.7;
+}
+
+/* =========================================
+   STORAGE GUIDELINES
+========================================= */
+
 .guideline-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -429,15 +690,137 @@ td strong {
     line-height: 1.6;
 }
 
-/* RESPONSIVE */
-@media(max-width:1000px) {
-    .form-grid,
+/* =========================================
+   DATABASE INFORMATION
+========================================= */
+
+.database-info {
+    background: #faf9ff;
+    border: 1px solid #eee9f7;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.database-info h3 {
+    font-size: 14px;
+    color: #5427a8;
+    margin-bottom: 12px;
+}
+
+.database-fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.database-field {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.database-field strong {
+    display: block;
+    font-size: 12px;
+    color: #352071;
+}
+
+.database-field span {
+    display: block;
+    font-size: 10px;
+    color: #999;
+    margin-top: 5px;
+}
+
+/* =========================================
+   ACTIVITY SECTION
+========================================= */
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #f0edf5;
+}
+
+.activity-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #eee9f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-item h4 {
+    font-size: 12px;
+    color: #352071;
+}
+
+.activity-item p {
+    font-size: 11px;
+    color: #999;
+    margin-top: 5px;
+}
+
+/* =========================================
+   INFORMATION NOTICE
+========================================= */
+
+.notice {
+    padding: 14px 16px;
+    background: #faf7ff;
+    border: 1px solid #eee7fa;
+    border-radius: 9px;
+    color: #66558a;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media(max-width:1200px) {
+
     .summary {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .image-gallery {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .category-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media(max-width:1000px) {
+
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .database-fields {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
 }
 
 @media(max-width:800px) {
+
     .sidebar {
         width: 75px;
         padding: 20px 10px;
@@ -469,17 +852,25 @@ td strong {
         margin-left: 75px;
         padding: 20px;
     }
+
 }
 
 @media(max-width:550px) {
+
     .main {
         padding: 14px;
     }
 
     .form-grid,
     .summary,
-    .guideline-grid {
+    .guideline-grid,
+    .database-fields,
+    .category-card-grid {
         grid-template-columns: 1fr;
+    }
+
+    .image-gallery {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .profile-info {
@@ -489,559 +880,1103 @@ td strong {
     .header h1 {
         font-size: 22px;
     }
+
 }
+
 </style>
 </head>
 
 <body>
 
-<!-- SIDEBAR -->
+<!-- =========================================
+     SIDEBAR
+========================================= -->
+
 <aside class="sidebar">
+
     <div class="logo">
+
         <div class="logo-icon">🥬</div>
+
         <div class="logo-text">
+
             <h2>Fresh First</h2>
+
             <p>Perishable Stock System</p>
+
         </div>
+
     </div>
 
     <nav class="sidebar-menu">
-        <a href="dashboard.html"><span>📊</span><span class="menu-text">Dashboard</span></a>
-        <a href="stock.html"><span>📦</span><span class="menu-text">Stock Management</span></a>
-        <a href="categories.html" class="active"><span>🏷️</span><span class="menu-text">Categories</span></a>
-        <a href="verification.html"><span>🔍</span><span class="menu-text">Verification</span></a>
-        <a href="priority.html"><span>⚠️</span><span class="menu-text">Priority</span></a>
-        <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
-        <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
-        <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
-        <a href="users.html"><span>👥</span><span class="menu-text">Users</span></a>
-        <a href="settings.html"><span>⚙️</span><span class="menu-text">Settings</span></a>
+
+        <a href="dashboard.html">
+            <span>📊</span>
+            <span class="menu-text">Dashboard</span>
+        </a>
+
+        <a href="stock.html">
+            <span>📦</span>
+            <span class="menu-text">Stock Management</span>
+        </a>
+
+        <a href="categories.html" class="active">
+            <span>🏷️</span>
+            <span class="menu-text">Categories</span>
+        </a>
+
+        <a href="verification.html">
+            <span>🔍</span>
+            <span class="menu-text">Verification</span>
+        </a>
+
+        <a href="priority.html">
+            <span>⚠️</span>
+            <span class="menu-text">Priority</span>
+        </a>
+
+        <a href="actions.html">
+            <span>✅</span>
+            <span class="menu-text">Actions</span>
+        </a>
+
+        <a href="reports.html">
+            <span>📈</span>
+            <span class="menu-text">Reports</span>
+        </a>
+
+        <a href="history.html">
+            <span>📋</span>
+            <span class="menu-text">History</span>
+        </a>
+
+        <a href="users.html">
+            <span>👥</span>
+            <span class="menu-text">Users</span>
+        </a>
+
+        <a href="settings.html">
+            <span>⚙️</span>
+            <span class="menu-text">Settings</span>
+        </a>
+
     </nav>
 
-    <button class="logout" onclick="logout()">🚪 Logout</button>
+    <button class="logout" onclick="logout()">
+        🚪 Logout
+    </button>
+
 </aside>
 
-<!-- MAIN -->
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
 <main class="main">
 
-    <header class="header">
-        <div>
-            <small>PERISHABLE STOCK MANAGEMENT</small>
-            <h1>Categories</h1>
-            <p>Create, manage and organize your product categories.</p>
-        </div>
 
-        <div class="profile-container" id="profileContainer">
-            <button class="profile-trigger" id="profileTrigger">
-                <div class="avatar" id="avatar">A</div>
-                <div class="profile-info">
-                    <h4 id="profileName">Administrator</h4>
-                    <p id="profileRole">ADMIN</p>
-                </div>
-                <span>⌄</span>
+<!-- =========================================
+     HEADER
+========================================= -->
+
+<header class="header">
+
+    <div>
+
+        <small>PERISHABLE STOCK MANAGEMENT</small>
+
+        <h1>Category Management</h1>
+
+        <p>
+            Organize products and manage their storage requirements.
+        </p>
+
+    </div>
+
+    <div class="profile-container" id="profileContainer">
+
+        <button class="profile-trigger" id="profileTrigger">
+
+            <div class="avatar" id="avatar">A</div>
+
+            <div class="profile-info">
+
+                <h4 id="profileName">Administrator</h4>
+
+                <p id="profileRole">ADMIN</p>
+
+            </div>
+
+            <span>⌄</span>
+
+        </button>
+
+        <div class="profile-dropdown" id="profileDropdown">
+
+            <div class="dropdown-account">
+
+                <strong id="dropdownName">Administrator</strong>
+
+                <span id="dropdownRole">ADMIN</span>
+
+            </div>
+
+            <button class="dropdown-logout" onclick="logout()">
+                🚪 Logout
             </button>
 
-            <div class="profile-dropdown" id="profileDropdown">
-                <div class="dropdown-account">
-                    <strong id="dropdownName">Administrator</strong>
-                    <span id="dropdownRole">ADMIN</span>
-                </div>
-                <button class="dropdown-logout" onclick="logout()">🚪 Logout</button>
-            </div>
         </div>
-    </header>
 
-    <!-- SUMMARY -->
-    <section class="summary">
-        <div class="summary-card">
+    </div>
+
+</header>
+
+
+<!-- =========================================
+     BREADCRUMB
+========================================= -->
+
+<div class="breadcrumb">
+
+    <span>Dashboard</span>
+
+    <span>›</span>
+
+    <span>Categories</span>
+
+</div>
+
+
+<!-- =========================================
+     SUMMARY CARDS
+========================================= -->
+
+<section class="summary">
+
+    <div class="summary-card">
+
+        <div class="summary-top">
+
             <p>TOTAL CATEGORIES</p>
-            <h2 id="totalCategories">0</h2>
+
+            <span class="summary-icon">🏷️</span>
+
         </div>
 
-        <div class="summary-card green">
+        <h2 id="totalCategories">0</h2>
+
+        <small>Categories available in the system</small>
+
+    </div>
+
+
+    <div class="summary-card green">
+
+        <div class="summary-top">
+
             <p>CATEGORIES IN USE</p>
-            <h2 id="categoriesInUse">0</h2>
+
+            <span class="summary-icon">📦</span>
+
         </div>
 
-        <div class="summary-card orange">
+        <h2 id="categoriesInUse">0</h2>
+
+        <small>Categories containing products</small>
+
+    </div>
+
+
+    <div class="summary-card orange">
+
+        <div class="summary-top">
+
             <p>STORAGE GUIDELINES</p>
-            <h2 id="guidelines">0</h2>
-        </div>
-    </section>
 
-    <!-- CATEGORY FORM -->
-    <section class="panel">
-        <div class="panel-heading">
+            <span class="summary-icon">🌡️</span>
+
+        </div>
+
+        <h2 id="guidelines">0</h2>
+
+        <small>Configured category guidelines</small>
+
+    </div>
+
+
+    <div class="summary-card blue">
+
+        <div class="summary-top">
+
+            <p>TOTAL PRODUCTS</p>
+
+            <span class="summary-icon">🛒</span>
+
+        </div>
+
+        <h2 id="totalProducts">0</h2>
+
+        <small>Products across all categories</small>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     CATEGORY FORM
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
             <h2 id="formTitle">➕ Add New Category</h2>
+
+            <p class="panel-description">
+                Enter the category information and storage requirements.
+            </p>
+
         </div>
 
-        <form id="categoryForm">
-            <div class="form-grid">
+    </div>
 
-                <div class="form-group">
-                    <label>Category Name</label>
-                    <input type="text" id="categoryName"
-                           placeholder="Enter category name" required>
-                </div>
 
-                <div class="form-group">
-                    <label>Minimum Storage Temperature (°C)</label>
-                    <input type="number" id="minTemp"
-                           step="any" placeholder="Example: 2" required>
-                </div>
+    <form id="categoryForm">
 
-                <div class="form-group">
-                    <label>Maximum Storage Temperature (°C)</label>
-                    <input type="number" id="maxTemp"
-                           step="any" placeholder="Example: 8" required>
-                </div>
+        <div class="form-grid">
 
-                <div class="form-group">
-                    <label>Near Expiry Warning (Days)</label>
-                    <input type="number" id="expiryDays"
-                           min="0" placeholder="Example: 3" required>
+
+            <div class="form-group">
+
+                <label for="categoryName">
+                    Category Name *
+                </label>
+
+                <input
+                    type="text"
+                    id="categoryName"
+                    maxlength="60"
+                    placeholder="Example: Fruits"
+                    required
+                >
+
+                <small>Maximum 60 characters.</small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="minTemp">
+                    Minimum Storage Temperature (°C) *
+                </label>
+
+                <input
+                    type="number"
+                    id="minTemp"
+                    step="any"
+                    placeholder="Example: 2"
+                    required
+                >
+
+                <small>Minimum permitted storage temperature.</small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="maxTemp">
+                    Maximum Storage Temperature (°C) *
+                </label>
+
+                <input
+                    type="number"
+                    id="maxTemp"
+                    step="any"
+                    placeholder="Example: 8"
+                    required
+                >
+
+                <small>Maximum permitted storage temperature.</small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="expiryDays">
+                    Near Expiry Warning (Days) *
+                </label>
+
+                <input
+                    type="number"
+                    id="expiryDays"
+                    min="0"
+                    step="1"
+                    value="3"
+                    required
+                >
+
+                <small>Number of days before expiry warning.</small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="categoryImage">
+                    Category Image Path
+                </label>
+
+                <input
+                    type="text"
+                    id="categoryImage"
+                    placeholder="images/categories/apple.png"
+                >
+
+                <small>Image path stored in the project.</small>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="categoryStatus">
+                    Category Information
+                </label>
+
+                <input
+                    type="text"
+                    id="categoryStatus"
+                    value="Active"
+                    readonly
+                >
+
+                <small>Category availability is managed by the system.</small>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- IMAGE PREVIEW -->
+
+        <div class="image-section">
+
+            <h3>🖼️ Category Image Preview</h3>
+
+            <div class="image-preview-box">
+
+                <img
+                    src="images/freshfirst-logo.png"
+                    alt="Category preview"
+                    class="image-preview"
+                    id="categoryImagePreview"
+                >
+
+                <div class="image-preview-info">
+
+                    <h4>Selected Category Image</h4>
+
+                    <p>
+                        Choose an individual food image from your
+                        project image folder.
+                    </p>
+
                 </div>
 
             </div>
 
-            <div class="form-buttons">
-                <button type="submit" class="btn btn-primary" id="saveButton">
-                    Add Category
-                </button>
-                <button type="button" class="btn btn-secondary" onclick="resetForm()">
-                    Clear Form
-                </button>
-            </div>
-        </form>
-    </section>
+        </div>
 
-    <!-- CATEGORY TABLE -->
-    <section class="panel">
-        <div class="panel-heading">
+
+        <!-- FORM BUTTONS -->
+
+        <div class="form-buttons">
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+                id="saveButton"
+            >
+                ➕ Add Category
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="resetForm()"
+            >
+                Clear Form
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- =========================================
+     CATEGORY IMAGE GALLERY
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>🖼️ Category Image Gallery</h2>
+
+            <p class="panel-description">
+                Individual food images can be organized by category.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="image-gallery" id="imageGallery">
+
+        <div class="image-item">
+
+            <img src="images/categories/apple.png" alt="Apple">
+
+            <p>Apple</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/banana.png" alt="Banana">
+
+            <p>Banana</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/orange.png" alt="Orange">
+
+            <p>Orange</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/grapes.png" alt="Grapes">
+
+            <p>Grapes</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/mango.png" alt="Mango">
+
+            <p>Mango</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/strawberry.png" alt="Strawberry">
+
+            <p>Strawberry</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/tomato.png" alt="Tomato">
+
+            <p>Tomato</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/potato.png" alt="Potato">
+
+            <p>Potato</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/onion.png" alt="Onion">
+
+            <p>Onion</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/carrot.png" alt="Carrot">
+
+            <p>Carrot</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/milk.png" alt="Milk">
+
+            <p>Milk</p>
+
+        </div>
+
+        <div class="image-item">
+
+            <img src="images/categories/curd.png" alt="Curd">
+
+            <p>Curd</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     CATEGORY LIST
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
             <h2>🏷️ Category List</h2>
-            <input type="search" id="searchInput"
-                   class="search-box" placeholder="Search categories...">
+
+            <p class="panel-description">
+                View categories and their storage requirements.
+            </p>
+
         </div>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>CATEGORY NAME</th>
-                        <th>MIN TEMPERATURE</th>
-                        <th>MAX TEMPERATURE</th>
-                        <th>NEAR EXPIRY DAYS</th>
-                        <th>PRODUCTS</th>
-                        <th>ACTIONS</th>
-                    </tr>
-                </thead>
-                <tbody id="categoryTable"></tbody>
-            </table>
+
+        <div class="filter-area">
+
+            <input
+                type="search"
+                id="searchInput"
+                class="search-box"
+                placeholder="Search categories..."
+            >
+
+            <select id="categoryFilter" class="filter-select">
+
+                <option value="all">All Categories</option>
+
+                <option value="in-use">Categories in Use</option>
+
+                <option value="empty">Categories without Products</option>
+
+            </select>
+
         </div>
-    </section>
 
-    <!-- STORAGE GUIDELINES -->
-    <section class="panel">
-        <div class="panel-heading">
-            <h2>🌡️ Storage Guidelines</h2>
+    </div>
+
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>CATEGORY ID</th>
+
+                    <th>IMAGE</th>
+
+                    <th>CATEGORY NAME</th>
+
+                    <th>MIN TEMP</th>
+
+                    <th>MAX TEMP</th>
+
+                    <th>NEAR EXPIRY DAYS</th>
+
+                    <th>PRODUCTS</th>
+
+                    <th>ACTIONS</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="categoryTable">
+
+                <tr>
+
+                    <td colspan="8" class="empty">
+                        Loading categories...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     CATEGORY DETAILS
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>📂 Category Information</h2>
+
+            <p class="panel-description">
+                Understand how Fresh First organizes different products.
+            </p>
+
         </div>
 
-        <div class="guideline-grid">
-            <div class="guideline-card">
-                <h3>🥛 Dairy</h3>
-                <p>Keep dairy products refrigerated and maintain the category's configured temperature range.</p>
-            </div>
+    </div>
 
-            <div class="guideline-card">
+
+    <div class="category-card-grid">
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/apple.png"
+                alt="Fruits"
+            >
+
+            <div class="category-card-content">
+
                 <h3>🍎 Fruits</h3>
-                <p>Store fruits according to their freshness and temperature requirements.</p>
+
+                <p>
+                    Stores fruits such as apples, bananas, oranges,
+                    grapes, mangoes and strawberries.
+                </p>
+
             </div>
 
-            <div class="guideline-card">
-                <h3>🥕 Vegetables</h3>
-                <p>Maintain suitable storage conditions to preserve freshness and quality.</p>
-            </div>
-
-            <div class="guideline-card">
-                <h3>🍞 Bakery</h3>
-                <p>Store bakery products in clean, dry conditions and monitor expiry dates.</p>
-            </div>
         </div>
-    </section>
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/carrot.png"
+                alt="Vegetables"
+            >
+
+            <div class="category-card-content">
+
+                <h3>🥕 Vegetables</h3>
+
+                <p>
+                    Stores vegetables such as carrots, potatoes,
+                    tomatoes, onions and other fresh vegetables.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/milk.png"
+                alt="Dairy"
+            >
+
+            <div class="category-card-content">
+
+                <h3>🥛 Dairy</h3>
+
+                <p>
+                    Stores milk, curd, paneer, butter, cheese,
+                    yogurt and other dairy products.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/bread.png"
+                alt="Bakery"
+            >
+
+            <div class="category-card-content">
+
+                <h3>🍞 Bakery</h3>
+
+                <p>
+                    Stores bread, buns, cakes, biscuits,
+                    cookies and other bakery products.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/egg.png"
+                alt="Eggs"
+            >
+
+            <div class="category-card-content">
+
+                <h3>🥚 Eggs</h3>
+
+                <p>
+                    Stores fresh eggs and other egg products
+                    with appropriate storage conditions.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="category-card">
+
+            <img
+                src="images/categories/orange-juice.png"
+                alt="Fresh Juices"
+            >
+
+            <div class="category-card-content">
+
+                <h3>🧃 Fresh Juices</h3>
+
+                <p>
+                    Stores orange juice, apple juice, mango juice
+                    and other fresh beverages.
+                </p>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     STORAGE GUIDELINES
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>🌡️ Storage Guidelines</h2>
+
+            <p class="panel-description">
+                Maintain the required temperature for product categories.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="guideline-grid">
+
+
+        <div class="guideline-card">
+
+            <h3>🥛 Dairy Products</h3>
+
+            <p>
+                Keep dairy products refrigerated. Follow the
+                minimum and maximum temperatures configured
+                for the Dairy category.
+            </p>
+
+        </div>
+
+
+        <div class="guideline-card">
+
+            <h3>🍎 Fruits</h3>
+
+            <p>
+                Store fruits according to their freshness
+                requirements and check expiry dates regularly.
+            </p>
+
+        </div>
+
+
+        <div class="guideline-card">
+
+            <h3>🥕 Vegetables</h3>
+
+            <p>
+                Maintain suitable storage conditions to
+                preserve vegetable freshness and quality.
+            </p>
+
+        </div>
+
+
+        <div class="guideline-card">
+
+            <h3>🍞 Bakery Products</h3>
+
+            <p>
+                Store bakery products in clean and dry
+                conditions and monitor expiry dates.
+            </p>
+
+        </div>
+
+
+        <div class="guideline-card">
+
+            <h3>🥚 Eggs</h3>
+
+            <p>
+                Keep eggs under suitable storage conditions
+                and inspect their freshness regularly.
+            </p>
+
+        </div>
+
+
+        <div class="guideline-card">
+
+            <h3>🧃 Fresh Juices</h3>
+
+            <p>
+                Keep fresh juices under suitable refrigeration
+                and monitor their expiry dates.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     DATABASE INFORMATION
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>🗄️ Category Database Information</h2>
+
+            <p class="panel-description">
+                Fields maintained in the Fresh First categories table.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="database-info">
+
+        <h3>Categories Table Fields</h3>
+
+
+        <div class="database-fields">
+
+
+            <div class="database-field">
+
+                <strong>category_id</strong>
+
+                <span>Unique category identification number.</span>
+
+            </div>
+
+
+            <div class="database-field">
+
+                <strong>category_name</strong>
+
+                <span>Name of the product category.</span>
+
+            </div>
+
+
+            <div class="database-field">
+
+                <strong>image_path</strong>
+
+                <span>Location of the category image.</span>
+
+            </div>
+
+
+            <div class="database-field">
+
+                <strong>min_storage_temp</strong>
+
+                <span>Minimum allowed storage temperature.</span>
+
+            </div>
+
+
+            <div class="database-field">
+
+                <strong>max_storage_temp</strong>
+
+                <span>Maximum allowed storage temperature.</span>
+
+            </div>
+
+
+            <div class="database-field">
+
+                <strong>near_expiry_days</strong>
+
+                <span>Number of days before the expiry warning.</span>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     RECENT ACTIVITY
+========================================= -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h2>📋 Recent Category Activity</h2>
+
+            <p class="panel-description">
+                Category-related activity information.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="activity-list" id="categoryActivity">
+
+
+        <div class="activity-item">
+
+            <div class="activity-icon">🏷️</div>
+
+            <div>
+
+                <h4>Category Management</h4>
+
+                <p>
+                    Category information is managed through
+                    the Fresh First system.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="activity-item">
+
+            <div class="activity-icon">🌡️</div>
+
+            <div>
+
+                <h4>Storage Guidelines</h4>
+
+                <p>
+                    Storage temperature requirements are
+                    maintained for each category.
+                </p>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     DATABASE NOTICE
+========================================= -->
+
+<div class="notice">
+
+    <strong>Database connection information</strong>
+
+    <p>
+        Category records are connected to the Fresh First
+        categories table. The current backend supports
+        category listing and adding. Image saving,
+        custom near-expiry updates, editing and deleting
+        require corresponding backend API support.
+    </p>
+
+</div>
+
 
 </main>
 
-<script>
-const STORAGE_KEY = "freshFirstCategories";
-const PRODUCT_KEY = "freshFirstProducts";
 
-const defaultCategories = [
-    {
-        id: 1,
-        name: "Bakery",
-        minTemp: 15,
-        maxTemp: 25,
-        expiryDays: 2
-    },
-    {
-        id: 2,
-        name: "Dairy",
-        minTemp: 2,
-        maxTemp: 8,
-        expiryDays: 3
-    },
-    {
-        id: 3,
-        name: "Fruits",
-        minTemp: 4,
-        maxTemp: 12,
-        expiryDays: 3
-    },
-    {
-        id: 4,
-        name: "Vegetables",
-        minTemp: 4,
-        maxTemp: 12,
-        expiryDays: 3
-    }
-];
+<!-- =========================================
+     JAVASCRIPT
+========================================= -->
 
-let categories = [];
-let products = [];
-let editingId = null;
-
-/* LOAD CATEGORIES */
-function loadCategories() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (saved === null) {
-            categories = defaultCategories;
-            saveCategories();
-        } else {
-            categories = JSON.parse(saved);
-            if (!Array.isArray(categories)) {
-                categories = defaultCategories;
-            }
-        }
-    } catch (error) {
-        categories = defaultCategories;
-    }
-}
-
-/* SAVE CATEGORIES */
-function saveCategories() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(categories));
-}
-
-/* LOAD PRODUCTS */
-function loadProducts() {
-    try {
-        products = JSON.parse(localStorage.getItem(PRODUCT_KEY) || "[]");
-
-        if (!Array.isArray(products)) {
-            products = [];
-        }
-    } catch (error) {
-        products = [];
-    }
-}
-
-/* USER INFORMATION */
-function loadUser() {
-    let user = {};
-
-    try {
-        user = JSON.parse(localStorage.getItem("user") || "{}");
-    } catch (error) {}
-
-    const name = user.full_name ||
-        user.username ||
-        localStorage.getItem("username") ||
-        "Administrator";
-
-    const role = user.role ||
-        localStorage.getItem("role") ||
-        "ADMIN";
-
-    document.getElementById("profileName").textContent = name;
-    document.getElementById("profileRole").textContent = role;
-    document.getElementById("dropdownName").textContent = name;
-    document.getElementById("dropdownRole").textContent = role;
-    document.getElementById("avatar").textContent =
-        name.charAt(0).toUpperCase();
-}
-
-/* PROFILE DROPDOWN */
-document.getElementById("profileTrigger").addEventListener("click", function() {
-    document.getElementById("profileDropdown").classList.toggle("show");
-});
-
-document.addEventListener("click", function(event) {
-    const container = document.getElementById("profileContainer");
-
-    if (!container.contains(event.target)) {
-        document.getElementById("profileDropdown").classList.remove("show");
-    }
-});
-
-/* LOGOUT */
-function logout() {
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-    window.location.href = "login.html";
-}
-
-/* ESCAPE HTML */
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-/* GET CATEGORY NAME */
-function getCategoryName(category) {
-    return category.name || category.category_name || "";
-}
-
-/* GET PRODUCT COUNT */
-function getProductCount(categoryName) {
-    return products.filter(product =>
-        String(product.category || "").toLowerCase() ===
-        String(categoryName).toLowerCase()
-    ).length;
-}
-
-/* UPDATE SUMMARY */
-function updateSummary() {
-    document.getElementById("totalCategories").textContent =
-        categories.length;
-
-    document.getElementById("categoriesInUse").textContent =
-        categories.filter(category =>
-            getProductCount(getCategoryName(category)) > 0
-        ).length;
-
-    document.getElementById("guidelines").textContent =
-        categories.length;
-}
-
-/* DISPLAY CATEGORIES */
-function displayCategories(list = categories) {
-    const tbody = document.getElementById("categoryTable");
-    tbody.innerHTML = "";
-
-    if (list.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" class="empty">No categories found.</td>
-            </tr>
-        `;
-        updateSummary();
-        return;
-    }
-
-    list.forEach(category => {
-        const name = getCategoryName(category);
-        const min = category.minTemp ?? category.min_storage_temp ?? 0;
-        const max = category.maxTemp ?? category.max_storage_temp ?? 0;
-        const expiry = category.expiryDays ?? category.near_expiry_days ?? 0;
-        const count = getProductCount(name);
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td><strong>${escapeHTML(name)}</strong></td>
-            <td>${escapeHTML(min)} °C</td>
-            <td>${escapeHTML(max)} °C</td>
-            <td>${escapeHTML(expiry)} days</td>
-            <td>${count}</td>
-            <td>
-                <button class="action-btn edit-btn"
-                    onclick="editCategory(${Number(category.id ?? category.category_id)})">
-                    Edit
-                </button>
-                <button class="action-btn delete-btn"
-                    onclick="deleteCategory(${Number(category.id ?? category.category_id)})">
-                    Delete
-                </button>
-            </td>
-        `;
-
-        tbody.appendChild(row);
-    });
-
-    updateSummary();
-}
-
-/* ADD OR UPDATE CATEGORY */
-document.getElementById("categoryForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("categoryName").value.trim();
-    const minTemp = Number(document.getElementById("minTemp").value);
-    const maxTemp = Number(document.getElementById("maxTemp").value);
-    const expiryDays = Number(document.getElementById("expiryDays").value);
-
-    if (!name) {
-        alert("Please enter a category name.");
-        return;
-    }
-
-    if (minTemp > maxTemp) {
-        alert("Minimum temperature cannot be greater than maximum temperature.");
-        return;
-    }
-
-    if (expiryDays < 0) {
-        alert("Near expiry days cannot be negative.");
-        return;
-    }
-
-    const duplicate = categories.some(category =>
-        getCategoryName(category).toLowerCase() === name.toLowerCase() &&
-        Number(category.id ?? category.category_id) !== editingId
-    );
-
-    if (duplicate) {
-        alert("This category already exists.");
-        return;
-    }
-
-    if (editingId !== null) {
-        categories = categories.map(category => {
-            const id = Number(category.id ?? category.category_id);
-
-            if (id === editingId) {
-                return {
-                    ...category,
-                    id: editingId,
-                    name,
-                    minTemp,
-                    maxTemp,
-                    expiryDays
-                };
-            }
-
-            return category;
-        });
-
-        alert("Category updated successfully!");
-    } else {
-        categories.push({
-            id: Date.now(),
-            name,
-            minTemp,
-            maxTemp,
-            expiryDays
-        });
-
-        alert("Category added successfully!");
-    }
-
-    saveCategories();
-    resetForm();
-    displayCategories();
-});
-
-/* EDIT CATEGORY */
-function editCategory(id) {
-    const category = categories.find(item =>
-        Number(item.id ?? item.category_id) === Number(id)
-    );
-
-    if (!category) return;
-
-    editingId = Number(id);
-
-    document.getElementById("categoryName").value =
-        getCategoryName(category);
-
-    document.getElementById("minTemp").value =
-        category.minTemp ?? category.min_storage_temp ?? "";
-
-    document.getElementById("maxTemp").value =
-        category.maxTemp ?? category.max_storage_temp ?? "";
-
-    document.getElementById("expiryDays").value =
-        category.expiryDays ?? category.near_expiry_days ?? "";
-
-    document.getElementById("formTitle").textContent =
-        "✏️ Edit Category";
-
-    document.getElementById("saveButton").textContent =
-        "Update Category";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-/* DELETE CATEGORY */
-function deleteCategory(id) {
-    const category = categories.find(item =>
-        Number(item.id ?? item.category_id) === Number(id)
-    );
-
-    if (!category) return;
-
-    const name = getCategoryName(category);
-
-    if (getProductCount(name) > 0) {
-        alert("This category has products assigned to it. Remove or reassign those products first.");
-        return;
-    }
-
-    if (confirm("Are you sure you want to delete " + name + "?")) {
-        categories = categories.filter(item =>
-            Number(item.id ?? item.category_id) !== Number(id)
-        );
-
-        saveCategories();
-        displayCategories();
-
-        if (editingId === Number(id)) {
-            resetForm();
-        }
-
-        alert("Category deleted successfully!");
-    }
-}
-
-/* RESET FORM */
-function resetForm() {
-    document.getElementById("categoryForm").reset();
-
-    editingId = null;
-
-    document.getElementById("formTitle").textContent =
-        "➕ Add New Category";
-
-    document.getElementById("saveButton").textContent =
-        "Add Category";
-}
-
-/* SEARCH */
-document.getElementById("searchInput").addEventListener("input", function() {
-    const value = this.value.toLowerCase();
-
-    const filtered = categories.filter(category =>
-        getCategoryName(category).toLowerCase().includes(value)
-    );
-
-    displayCategories(filtered);
-});
-
-/* START */
-document.addEventListener("DOMContentLoaded", function() {
-    loadUser();
-    loadCategories();
-    loadProducts();
-    displayCategories();
-});
-</script>
+<script src="js/categories.js"></script>
 
 </body>
 </html>

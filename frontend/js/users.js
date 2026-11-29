@@ -6,6 +6,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const API = "";
+
     let users = [];
 
     const userTable = document.getElementById("userTable");
@@ -13,7 +14,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const searchInput = document.getElementById("search");
     const roleFilter = document.getElementById("roleFilter");
 
-    // Escape HTML
+    // =====================================
+    // COMMON FUNCTIONS
+    // =====================================
+
+    function getElement(id) {
+        return document.getElementById(id);
+    }
+
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -24,12 +32,10 @@ document.addEventListener("DOMContentLoaded", function () {
         })[char]);
     }
 
-    // Normalize role names for filtering and counting
     function normalizeRole(role) {
         return String(role || "").trim().toLowerCase();
     }
 
-    // Get user information from API fields
     function getUserId(user) {
         return user.user_id ?? user.id ?? "-";
     }
@@ -50,26 +56,114 @@ document.addEventListener("DOMContentLoaded", function () {
         return user.created_at ?? user.createdAt ?? "-";
     }
 
-    // Load users from backend
-    async function loadUsers() {
+    function showMessage(message, isError = false) {
+        const messageBox = getElement("userMessage");
 
-        userTable.innerHTML =
-            '<tr><td colspan="6" class="empty">Loading users...</td></tr>';
+        if (messageBox) {
+            messageBox.textContent = message;
+            messageBox.style.color =
+                isError ? "#df5555" : "#36ad75";
+        } else {
+            alert(message);
+        }
+    }
+
+    // =====================================
+    // API REQUEST
+    // =====================================
+
+    async function apiRequest(url, options = {}) {
+
+        const response = await fetch(API + url, {
+            credentials: "include",
+            ...options,
+            headers: {
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error("Invalid response from backend.");
+        }
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.href = "login.html";
+            throw new Error("Login session expired or access denied.");
+        }
+
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    // =====================================
+    // CHECK LOGIN SESSION
+    // =====================================
+
+    async function checkSession() {
 
         try {
 
-            const response = await fetch(API + "/api/users", {
-                method: "GET",
-                credentials: "include"
-            });
+            const data = await apiRequest("/api/me");
 
-            const data = await response.json();
+            const user = data.user;
 
-            if (!response.ok || data.status !== "success") {
-                throw new Error(data.message || "Unable to load users.");
+            localStorage.setItem("user", JSON.stringify(user));
+
+            if (user.username) {
+                localStorage.setItem("username", user.username);
             }
 
-            users = Array.isArray(data.users) ? data.users : [];
+            if (user.role) {
+                localStorage.setItem("role", user.role);
+            }
+
+            const profile = getElement("profileName");
+
+            if (profile) {
+                profile.textContent =
+                    "Welcome, " + (user.full_name || user.username);
+            }
+
+            return true;
+
+        } catch (error) {
+
+            console.error("Session error:", error);
+
+            showMessage(error.message, true);
+
+            return false;
+        }
+    }
+
+    // =====================================
+    // LOAD USERS
+    // =====================================
+
+    async function loadUsers() {
+
+        if (userTable) {
+            userTable.innerHTML =
+                '<tr><td colspan="6">Loading users...</td></tr>';
+        }
+
+        try {
+
+            const data = await apiRequest("/api/users");
+
+            users = Array.isArray(data.users)
+                ? data.users
+                : [];
 
             renderUsers();
 
@@ -77,33 +171,73 @@ document.addEventListener("DOMContentLoaded", function () {
 
             console.error("User loading error:", error);
 
-            userTable.innerHTML =
-                `<tr><td colspan="6" class="empty">
-                    ${escapeHTML(error.message)}
-                </td></tr>`;
+            if (userTable) {
+                userTable.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
+            }
         }
     }
 
-    // Display users in table
+    // =====================================
+    // UPDATE SUMMARY CARDS
+    // =====================================
+
+    function updateSummary() {
+
+        const total = users.length;
+
+        const admins = users.filter(user =>
+            normalizeRole(getRole(user)) === "admin"
+        ).length;
+
+        const managers = users.filter(user =>
+            normalizeRole(getRole(user)) === "manager"
+        ).length;
+
+        const staff = users.filter(user =>
+            normalizeRole(getRole(user)) === "staff"
+        ).length;
+
+        if (getElement("totalUsers")) {
+            getElement("totalUsers").textContent = total;
+        }
+
+        if (getElement("adminCount")) {
+            getElement("adminCount").textContent = admins;
+        }
+
+        if (getElement("managerCount")) {
+            getElement("managerCount").textContent = managers;
+        }
+
+        if (getElement("staffCount")) {
+            getElement("staffCount").textContent = staff;
+        }
+    }
+
+    // =====================================
+    // DISPLAY USERS
+    // =====================================
+
     function renderUsers() {
 
-        const search = searchInput.value.trim().toLowerCase();
-        const selectedRole = normalizeRole(roleFilter.value);
+        if (!userTable) return;
 
-        // Summary cards
-        document.getElementById("totalUsers").textContent = users.length;
+        updateSummary();
 
-        document.getElementById("adminCount").textContent =
-            users.filter(user =>
-                normalizeRole(getRole(user)) === "admin"
-            ).length;
+        const search = searchInput
+            ? searchInput.value.trim().toLowerCase()
+            : "";
 
-        document.getElementById("staffCount").textContent =
-            users.filter(user =>
-                normalizeRole(getRole(user)) === "staff"
-            ).length;
+        const selectedRole = roleFilter
+            ? normalizeRole(roleFilter.value)
+            : "";
 
-        // Search and filter
         const filteredUsers = users.filter(user => {
 
             const name = getFullName(user).toLowerCase();
@@ -111,7 +245,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const role = normalizeRole(getRole(user));
 
             const matchesSearch =
-                name.includes(search) || username.includes(search);
+                name.includes(search) ||
+                username.includes(search);
 
             const matchesRole =
                 !selectedRole || role === selectedRole;
@@ -121,8 +256,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (filteredUsers.length === 0) {
 
-            userTable.innerHTML =
-                '<tr><td colspan="6" class="empty">No users found.</td></tr>';
+            userTable.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty">
+                        No users found.
+                    </td>
+                </tr>
+            `;
 
             return;
         }
@@ -132,14 +272,27 @@ document.addEventListener("DOMContentLoaded", function () {
             return `
                 <tr>
                     <td>${escapeHTML(getUserId(user))}</td>
-                    <td>${escapeHTML(getFullName(user))}</td>
-                    <td>${escapeHTML(getUsername(user))}</td>
+
+                    <td>
+                        <strong>
+                            ${escapeHTML(getFullName(user))}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(getUsername(user))}
+                    </td>
+
                     <td>
                         <span class="role">
                             ${escapeHTML(getRole(user))}
                         </span>
                     </td>
-                    <td>${escapeHTML(getCreatedDate(user))}</td>
+
+                    <td>
+                        ${escapeHTML(getCreatedDate(user))}
+                    </td>
+
                     <td class="actions">—</td>
                 </tr>
             `;
@@ -147,68 +300,81 @@ document.addEventListener("DOMContentLoaded", function () {
         }).join("");
     }
 
-    // Open Add User modal
+    // =====================================
+    // OPEN ADD USER MODAL
+    // =====================================
+
     window.openAdd = function () {
 
-        document.getElementById("modalTitle").textContent = "Add User";
+        if (!userModal) return;
 
-        document.getElementById("editId").value = "";
-        document.getElementById("fullName").value = "";
-        document.getElementById("usernameInput").value = "";
-        document.getElementById("passwordInput").value = "";
-        document.getElementById("userRole").value = "Staff";
+        getElement("modalTitle").textContent = "Add User";
+
+        getElement("editId").value = "";
+        getElement("fullName").value = "";
+        getElement("usernameInput").value = "";
+        getElement("passwordInput").value = "";
+        getElement("userRole").value = "Staff";
 
         userModal.style.display = "flex";
     };
 
-    // Close modal
+    // =====================================
+    // CLOSE MODAL
+    // =====================================
+
     window.closeModal = function () {
-        userModal.style.display = "none";
+
+        if (userModal) {
+            userModal.style.display = "none";
+        }
     };
 
-    // Add new user
+    // =====================================
+    // ADD USER
+    // =====================================
+
     window.saveUser = async function () {
 
         const fullName =
-            document.getElementById("fullName").value.trim();
+            getElement("fullName")?.value.trim();
 
         const username =
-            document.getElementById("usernameInput").value.trim();
+            getElement("usernameInput")?.value.trim();
+
+        const password =
+            getElement("passwordInput")?.value;
 
         const role =
-            document.getElementById("userRole").value;
+            getElement("userRole")?.value;
 
-        if (!fullName || !username || !role) {
-            alert("Please fill in all required user details.");
+        if (!fullName || !username || !password || !role) {
+            showMessage("Please fill in all required fields.", true);
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage("Password must contain at least 6 characters.", true);
             return;
         }
 
         const userData = {
             full_name: fullName,
             username: username,
+            password: password,
             role: role
         };
 
         try {
 
-            const response = await fetch(API + "/api/users", {
+            await apiRequest("/api/users", {
                 method: "POST",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
                 body: JSON.stringify(userData)
             });
 
-            const data = await response.json();
+            showMessage("User added successfully!");
 
-            if (!response.ok || data.status !== "success") {
-                throw new Error(data.message || "Unable to add user.");
-            }
-
-            alert("User added successfully!");
-
-            userModal.style.display = "none";
+            closeModal();
 
             await loadUsers();
 
@@ -216,11 +382,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
             console.error("User adding error:", error);
 
-            alert("Unable to add user: " + error.message);
+            showMessage(error.message, true);
         }
     };
 
-    // Logout
+    // =====================================
+    // SEARCH USERS
+    // =====================================
+
+    if (searchInput) {
+        searchInput.addEventListener("input", renderUsers);
+    }
+
+    // =====================================
+    // FILTER USERS BY ROLE
+    // =====================================
+
+    if (roleFilter) {
+        roleFilter.addEventListener("change", renderUsers);
+    }
+
+    // =====================================
+    // CLOSE MODAL OUTSIDE CLICK
+    // =====================================
+
+    if (userModal) {
+
+        userModal.addEventListener("click", function (event) {
+
+            if (event.target === userModal) {
+                closeModal();
+            }
+
+        });
+    }
+
+    // =====================================
+    // LOGOUT
+    // =====================================
+
     window.logout = async function () {
 
         try {
@@ -242,18 +442,19 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = "login.html";
     };
 
-    // Search and role filter
-    searchInput.addEventListener("input", renderUsers);
-    roleFilter.addEventListener("change", renderUsers);
+    // =====================================
+    // INITIALIZE PAGE
+    // =====================================
 
-    // Close modal when clicking outside
-    userModal.addEventListener("click", function (event) {
-        if (event.target === userModal) {
-            userModal.style.display = "none";
-        }
-    });
+    async function initializeUsers() {
 
-    // Initial load
-    loadUsers();
+        const loggedIn = await checkSession();
+
+        if (!loggedIn) return;
+
+        await loadUsers();
+    }
+
+    initializeUsers();
 
 });

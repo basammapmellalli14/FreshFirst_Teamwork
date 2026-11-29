@@ -459,29 +459,30 @@ th {
     }
 }
 
+/* KEEP FULL SIDEBAR VISIBLE */
 @media(max-width:800px) {
     .sidebar {
-        width: 75px;
-        padding: 20px 10px;
+        width: 250px;
+        padding: 25px 18px;
     }
 
     .logo {
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .logo-text,
     .sidebar-menu a .menu-text,
     .sidebar-logout .menu-text {
-        display: none;
+        display: block;
     }
 
     .sidebar-menu a,
     .sidebar-logout a {
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .main {
-        margin-left: 75px;
+        margin-left: 250px;
         padding: 20px;
     }
 }

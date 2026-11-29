@@ -1,4 +1,9 @@
 
+// =====================================
+// FRESH FIRST - LOGIN
+// Backend Integration
+// =====================================
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const loginForm = document.getElementById("loginForm");
@@ -7,6 +12,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const loginButton = document.getElementById("loginButton");
     const errorMessage = document.getElementById("errorMessage");
     const successMessage = document.getElementById("successMessage");
+
+    const API = "";
+
+    // ---------------------------------
+    // MESSAGE FUNCTIONS
+    // ---------------------------------
 
     function showError(message) {
         errorMessage.textContent = message;
@@ -25,11 +36,25 @@ document.addEventListener("DOMContentLoaded", function () {
         successMessage.style.display = "none";
     }
 
+    // ---------------------------------
+    // SAFE JSON RESPONSE
+    // ---------------------------------
+
+    async function getResponseData(response) {
+        try {
+            return await response.json();
+        } catch (error) {
+            return {};
+        }
+    }
+
+    // ---------------------------------
+    // LOGIN FORM
+    // ---------------------------------
+
     loginForm.addEventListener("submit", async function (event) {
 
-        // Prevent normal HTML form submission
         event.preventDefault();
-
         hideMessages();
 
         const username = usernameInput.value.trim();
@@ -45,7 +70,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            const response = await fetch("/api/login", {
+            // STEP 1: SEND LOGIN REQUEST
+
+            const response = await fetch(API + "/api/login", {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -58,41 +85,48 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
             });
 
-            const data = await response.json().catch(() => ({}));
+            const data = await getResponseData(response);
 
             if (!response.ok || data.status !== "success") {
-
-                if (response.status === 401) {
-                    throw new Error("Invalid username or password.");
-                }
-
-                if (response.status === 404) {
-                    throw new Error("Login API not found. Check Flask server.");
-                }
-
-                if (response.status === 405) {
-                    throw new Error(
-                        "Login request method not allowed. Check Flask route."
-                    );
-                }
-
                 throw new Error(
-                    data.message || data.error || "Login failed."
+                    data.message || "Login failed. Please try again."
                 );
             }
 
-            const user = data.user || data;
+            // STEP 2: VERIFY FLASK SESSION
 
-            // Save returned login details
-            localStorage.setItem("user", JSON.stringify(user));
-            localStorage.setItem(
-                "username",
-                user.username || username
-            );
+            const userResponse = await fetch(API + "/api/me", {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
 
-            if (user.role) {
-                localStorage.setItem("role", user.role);
+            const userData = await getResponseData(userResponse);
+
+            if (!userResponse.ok || userData.status !== "success") {
+                throw new Error(
+                    userData.message ||
+                    "Login successful, but session verification failed."
+                );
             }
+
+            // STEP 3: GET AUTHENTICATED USER
+
+            const user = userData.user || data.user;
+
+            if (!user || !user.username) {
+                throw new Error("Unable to retrieve logged-in user details.");
+            }
+
+            // STEP 4: SAVE DISPLAY INFORMATION
+
+            localStorage.setItem("user", JSON.stringify(user));
+            localStorage.setItem("username", user.username);
+            localStorage.setItem("role", user.role || "");
+
+            // STEP 5: OPEN DASHBOARD
 
             showSuccess("Login successful! Opening dashboard...");
 
@@ -100,8 +134,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (error) {
 
-            console.error("Login Error:", error);
-            showError(error.message || "Unable to connect to server.");
+            console.error("Fresh First Login Error:", error);
+
+            showError(
+                error.message ||
+                "Unable to connect to the backend. Please check the server."
+            );
 
         } finally {
 
@@ -110,6 +148,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
     });
+
+    // ---------------------------------
+    // CLEAR ERRORS WHEN TYPING
+    // ---------------------------------
 
     usernameInput.addEventListener("input", hideMessages);
     passwordInput.addEventListener("input", hideMessages);

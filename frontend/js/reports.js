@@ -1,389 +1,384 @@
 
 // =====================================
-// FRESH FIRST - REPORTS PAGE
+// FRESH FIRST - REPORTS & ANALYTICS
 // =====================================
 
-let stockRecords = [];
-
-// LOAD REPORTS
 document.addEventListener("DOMContentLoaded", function () {
-    loadReports();
-});
 
-// FETCH REPORT DATA
-async function fetchReport(type) {
-    const response = await fetch(
-        `/api/reports?type=${type}`,
-        { credentials: "include" }
-    );
+    let products = [];
+    let verifications = [];
+    let actions = [];
 
-    const data = await response.json();
+    const API = "";
 
-    if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "Unable to load report.");
+    function updateText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
     }
 
-    return data.records || [];
-}
-
-// LOAD ALL REPORTS
-async function loadReports() {
-    const table = document.getElementById("stockReport");
-    const info = document.getElementById("reportInfo");
-
-    try {
-        const results = await Promise.allSettled([
-            fetchReport("stock"),
-            fetchReport("verification"),
-            fetchReport("actions")
-        ]);
-
-        if (results[0].status === "rejected") {
-            throw results[0].reason;
-        }
-
-        stockRecords = results[0].value;
-
-        displayStockReport(stockRecords);
-        updateStockSummary(stockRecords);
-
-        if (results[1].status === "fulfilled") {
-            updateVerificationSummary(results[1].value);
-        }
-
-        if (results[2].status === "fulfilled") {
-            updateActionSummary(results[2].value);
-        }
-
-        if (info) {
-            info.textContent =
-                "Reports successfully loaded from the Fresh First database.";
-        }
-
-    } catch (error) {
-        console.error("Reports loading error:", error);
-
-        if (table) {
-            table.innerHTML =
-                '<tr><td colspan="6">Unable to load stock report. Please check your connection and login.</td></tr>';
-        }
-
-        if (info) {
-            info.textContent = "Unable to load reports: " + error.message;
-        }
-    }
-}
-
-// CONVERT DATABASE PRODUCT TO REPORT FORMAT
-function prepareProduct(record) {
-    return {
-        name: record.product_name || "",
-        category: record.category_name || "",
-        quantity: Number(record.quantity) || 0,
-        unit: record.unit || "",
-        expiryDate: record.expiry_date
-            ? String(record.expiry_date).substring(0, 10)
-            : "",
-        temperature: record.storage_temperature
-    };
-}
-
-// PRODUCT STATUS - SAME RULES AS STOCK PAGE
-function getStatus(product) {
-    if (!product.expiryDate) {
-        return "WARNING";
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const expiry = new Date(product.expiryDate + "T00:00:00");
-    const days = Math.round((expiry - today) / 86400000);
-
-    if (days < 0) {
-        return "UNSAFE";
-    }
-
-    const limits = {
-        Bakery: 2,
-        Dairy: 3,
-        Fruits: 3,
-        Vegetables: 3
-    };
-
-    if (days <= (limits[product.category] ?? 3)) {
-        return "WARNING";
-    }
-
-    const ranges = {
-        Bakery: [15, 25],
-        Dairy: [2, 8],
-        Fruits: [4, 12],
-        Vegetables: [4, 12]
-    };
-
-    const range = ranges[product.category];
-
-    if (
-        range &&
-        product.temperature !== "" &&
-        product.temperature !== null &&
-        product.temperature !== undefined
-    ) {
-        const temperature = Number(product.temperature);
-
-        if (
-            temperature < range[0] ||
-            temperature > range[1]
-        ) {
-            return "WARNING";
-        }
-    }
-
-    return "SAFE";
-}
-
-// CALCULATE DAYS LEFT
-function getDaysLeft(expiryDate) {
-    if (!expiryDate) return null;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const expiry = new Date(expiryDate + "T00:00:00");
-
-    return Math.round((expiry - today) / 86400000);
-}
-
-// SAFE HTML TEXT
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (char) {
-        return {
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
-            "'": "&#39;"
-        }[char];
-    });
-}
-
-// DISPLAY STOCK TABLE
-function displayStockReport(records) {
-    const table = document.getElementById("stockReport");
-
-    if (!table) return;
-
-    if (!records.length) {
-        table.innerHTML =
-            '<tr><td colspan="6">No products found.</td></tr>';
-        return;
+            "'": "&#039;"
+        })[char]);
     }
 
-    table.innerHTML = records.map(function (record) {
-        const product = prepareProduct(record);
-        const status = getStatus(product);
+    // Check login session
+    async function checkSession() {
+        try {
+            const response = await fetch(API + "/api/me", {
+                credentials: "include"
+            });
 
-        const statusClass =
-            status === "SAFE" ? "safe" :
-            status === "WARNING" ? "warning" : "unsafe";
+            if (!response.ok) {
+                window.location.href = "login.html";
+                return false;
+            }
 
-        const quantity =
-            product.quantity + " " + escapeHTML(product.unit);
+            const data = await response.json();
 
-        const temperature =
-            product.temperature === null ||
-            product.temperature === undefined ||
-            product.temperature === ""
-                ? "-"
-                : escapeHTML(product.temperature) + " °C";
+            if (data.status !== "success" || !data.user) {
+                window.location.href = "login.html";
+                return false;
+            }
 
-        return `
-            <tr>
-                <td><strong>${escapeHTML(product.name)}</strong></td>
-                <td>${escapeHTML(product.category)}</td>
-                <td>${quantity}</td>
-                <td>${escapeHTML(product.expiryDate || "-")}</td>
-                <td>${temperature}</td>
-                <td>
-                    <span class="status ${statusClass}">
-                        ${status}
-                    </span>
-                </td>
-            </tr>
-        `;
-    }).join("");
-}
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-// UPDATE STOCK SUMMARY AND DONUT CHART
-function updateStockSummary(records) {
-    let totalQuantity = 0;
-    let nearExpiry = 0;
-    let expired = 0;
+            const profile = document.getElementById("profileName");
 
-    let safe = 0;
-    let warning = 0;
-    let unsafe = 0;
+            if (profile) {
+                profile.textContent =
+                    "Welcome, " +
+                    (data.user.full_name || data.user.username);
+            }
 
-    records.forEach(function (record) {
-        const product = prepareProduct(record);
-        const status = getStatus(product);
-        const days = getDaysLeft(product.expiryDate);
+            return true;
 
-        totalQuantity += product.quantity;
+        } catch (error) {
+            console.error(error);
+            showMessage("Unable to connect to the backend.");
+            return false;
+        }
+    }
 
-        if (days !== null && days < 0) {
-            expired++;
-        } else if (
-            days !== null &&
-            days <= ({
-                Bakery: 2,
-                Dairy: 3,
-                Fruits: 3,
-                Vegetables: 3
-            }[product.category] ?? 3)
-        ) {
-            nearExpiry++;
+    function showMessage(message) {
+        updateText("reportInfo", message);
+    }
+
+    // Fetch backend data
+    async function fetchData(url) {
+        const response = await fetch(API + url, {
+            credentials: "include"
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.href = "login.html";
+            throw new Error("Login session expired.");
         }
 
-        if (status === "SAFE") safe++;
-        else if (status === "WARNING") warning++;
-        else unsafe++;
-    });
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load data.");
+        }
 
-    setText("totalProducts", records.length);
-    setText("totalQuantity", totalQuantity);
-    setText("nearExpiry", nearExpiry);
-    setText("expired", expired);
-
-    setText("healthTotal", records.length);
-    setText("safeCount", safe);
-    setText("warningCount", warning);
-    setText("unsafeCount", unsafe);
-
-    const total = records.length || 1;
-    const safeDegrees = safe / total * 360;
-    const warningDegrees = (safe + warning) / total * 360;
-
-    const donut = document.getElementById("donut");
-
-    if (donut) {
-        donut.style.background = `
-            conic-gradient(
-                #36ad75 0deg ${safeDegrees}deg,
-                #e6aa35 ${safeDegrees}deg ${warningDegrees}deg,
-                #df5555 ${warningDegrees}deg 360deg
-            )
-        `;
-    }
-}
-
-// UPDATE VERIFICATION SUMMARY
-function updateVerificationSummary(records) {
-    let safe = 0;
-    let warning = 0;
-    let unsafe = 0;
-
-    records.forEach(function (record) {
-        const status = String(record.status || "").toUpperCase();
-
-        if (status === "SAFE") safe++;
-        else if (status === "WARNING") warning++;
-        else if (status === "UNSAFE") unsafe++;
-    });
-
-    setText("totalVerifications", records.length);
-    setText("safeVerifications", safe);
-    setText("warningVerifications", warning);
-    setText("unsafeVerifications", unsafe);
-}
-
-// UPDATE ACTION SUMMARY
-function updateActionSummary(records) {
-    let pending = 0;
-    let progress = 0;
-    let completed = 0;
-
-    records.forEach(function (record) {
-        const status = String(record.status || "").toUpperCase();
-
-        if (status === "PENDING") pending++;
-        else if (
-            status === "IN PROGRESS" ||
-            status === "IN_PROGRESS"
-        ) progress++;
-        else if (status === "COMPLETED") completed++;
-    });
-
-    setText("totalActions", records.length);
-    setText("pendingActions", pending);
-    setText("progressActions", progress);
-    setText("completedActions", completed);
-}
-
-// UPDATE PAGE TEXT
-function setText(id, value) {
-    const element = document.getElementById(id);
-
-    if (element) {
-        element.textContent = value;
-    }
-}
-
-// DOWNLOAD STOCK REPORT AS CSV
-function exportStock() {
-    if (!stockRecords.length) {
-        alert("No stock records available to download.");
-        return;
+        return data;
     }
 
-    const headings = [
-        "Product",
-        "Category",
-        "Quantity",
-        "Unit",
-        "Expiry Date",
-        "Storage Temperature",
-        "Status"
-    ];
+    // Load report information
+    async function loadReports() {
+        showMessage("Loading reports...");
 
-    const rows = stockRecords.map(function (record) {
-        const product = prepareProduct(record);
+        try {
+            const [productData, verificationData, actionData] =
+                await Promise.all([
+                    fetchData("/api/products"),
+                    fetchData("/api/verifications"),
+                    fetchData("/api/actions")
+                ]);
 
-        return [
-            product.name,
-            product.category,
+            products = productData.products || [];
+            verifications = verificationData.verifications || [];
+            actions = actionData.actions || [];
+
+            renderReports();
+
+        } catch (error) {
+            console.error("Report error:", error);
+            showMessage(error.message);
+        }
+    }
+
+    // Calculate expiry days
+    function daysLeft(date) {
+        if (!date) return null;
+
+        const expiry = new Date(
+            String(date).substring(0, 10) + "T00:00:00"
+        );
+
+        if (Number.isNaN(expiry.getTime())) return null;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        return Math.ceil((expiry - today) / 86400000);
+    }
+
+    // Get product health
+    function getStatus(product) {
+        const priority = String(product.priority || "").toUpperCase();
+
+        if (priority === "CRITICAL") return "UNSAFE";
+
+        if (
+            priority === "HIGH" ||
+            priority === "MEDIUM" ||
+            priority === "INSPECTION"
+        ) return "WARNING";
+
+        if (priority === "LOW") return "SAFE";
+
+        const days = daysLeft(product.expiry_date);
+
+        if (days !== null && days < 0) return "UNSAFE";
+        if (days !== null && days <= 3) return "WARNING";
+
+        return "SAFE";
+    }
+
+    function getVerificationStatus(item) {
+        return String(
+            item.status ||
+            item.verification_status ||
+            item.result ||
+            ""
+        ).toUpperCase();
+    }
+
+    function getActionStatus(item) {
+        return String(
+            item.status ||
+            item.action_status ||
+            ""
+        ).toUpperCase().replace(/[\s-]+/g, "_");
+    }
+
+    // Display report summaries
+    function renderReports() {
+        let safe = 0;
+        let warning = 0;
+        let unsafe = 0;
+        let quantity = 0;
+        let nearExpiry = 0;
+        let expired = 0;
+
+        products.forEach(product => {
+            const status = getStatus(product);
+
+            if (status === "SAFE") safe++;
+            else if (status === "WARNING") warning++;
+            else unsafe++;
+
+            quantity += Number(product.quantity) || 0;
+
+            const days = daysLeft(product.expiry_date);
+
+            if (days !== null && days < 0) expired++;
+            else if (days !== null && days <= 3) nearExpiry++;
+        });
+
+        // Main summary
+        updateText("totalProducts", products.length);
+        updateText("totalQuantity", quantity);
+        updateText("nearExpiry", nearExpiry);
+        updateText("expired", expired);
+
+        // Health summary
+        updateText("safeCount", safe);
+        updateText("warningCount", warning);
+        updateText("unsafeCount", unsafe);
+        updateText("healthTotal", products.length);
+
+        // Donut chart
+        const total = products.length || 1;
+        const green = safe / total * 100;
+        const yellow = warning / total * 100;
+
+        const donut = document.getElementById("donut");
+
+        if (donut) {
+            donut.style.background = `conic-gradient(
+                #36ad75 0% ${green}%,
+                #e6aa35 ${green}% ${green + yellow}%,
+                #df5555 ${green + yellow}% 100%
+            )`;
+        }
+
+        // Verification summary
+        const verificationStatuses =
+            verifications.map(getVerificationStatus);
+
+        updateText("totalVerifications", verifications.length);
+
+        updateText(
+            "safeVerifications",
+            verificationStatuses.filter(s => s === "SAFE").length
+        );
+
+        updateText(
+            "warningVerifications",
+            verificationStatuses.filter(s => s === "WARNING").length
+        );
+
+        updateText(
+            "unsafeVerifications",
+            verificationStatuses.filter(s => s === "UNSAFE").length
+        );
+
+        // Action summary
+        const actionStatuses = actions.map(getActionStatus);
+
+        updateText("totalActions", actions.length);
+
+        updateText(
+            "pendingActions",
+            actionStatuses.filter(s => s === "PENDING").length
+        );
+
+        updateText(
+            "progressActions",
+            actionStatuses.filter(
+                s => s === "IN_PROGRESS" || s === "INPROGRESS"
+            ).length
+        );
+
+        updateText(
+            "completedActions",
+            actionStatuses.filter(
+                s => s === "DONE" || s === "COMPLETED"
+            ).length
+        );
+
+        // Report product table
+        const table = document.getElementById("stockReport");
+
+        if (table) {
+            if (products.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="6">No products available.</td></tr>';
+            } else {
+                table.innerHTML = products.map(product => {
+                    const status = getStatus(product);
+
+                    return `
+                        <tr>
+                            <td><strong>${escapeHTML(product.product_name)}</strong></td>
+                            <td>${escapeHTML(product.category_name)}</td>
+                            <td>${escapeHTML(product.quantity)} ${escapeHTML(product.unit)}</td>
+                            <td>${escapeHTML(product.expiry_date)}</td>
+                            <td>
+                                ${product.storage_temperature != null
+                                    ? escapeHTML(product.storage_temperature) + " °C"
+                                    : "Not specified"}
+                            </td>
+                            <td>
+                                <span class="status ${status.toLowerCase()}">
+                                    ${status}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        showMessage("Reports loaded successfully.");
+    }
+
+    // Export report as CSV
+    window.exportStock = function () {
+        if (!products.length) {
+            alert("No products available to export.");
+            return;
+        }
+
+        const headers = [
+            "Product",
+            "Category",
+            "Quantity",
+            "Unit",
+            "Purchase Date",
+            "Expiry Date",
+            "Storage Temperature",
+            "Status"
+        ];
+
+        const rows = products.map(product => [
+            product.product_name,
+            product.category_name,
             product.quantity,
             product.unit,
-            product.expiryDate,
-            product.temperature ?? "",
+            product.purchase_date,
+            product.expiry_date,
+            product.storage_temperature,
             getStatus(product)
-        ];
-    });
+        ]);
 
-    function csvValue(value) {
-        return '"' + String(value ?? "").replace(/"/g, '""') + '"';
+        const csv = [headers, ...rows].map(row =>
+            row.map(value =>
+                '"' + String(value ?? "").replace(/"/g, '""') + '"'
+            ).join(",")
+        ).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "FreshFirst_Reports.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    };
+
+    // Logout
+    window.logout = async function () {
+        try {
+            await fetch(API + "/api/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+
+        localStorage.removeItem("user");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+
+        window.location.href = "login.html";
+    };
+
+    // Start page
+    async function initialize() {
+        const loggedIn = await checkSession();
+
+        if (loggedIn) {
+            await loadReports();
+        }
     }
 
-    const csv = [
-        headings,
-        ...rows
-    ].map(row => row.map(csvValue).join(",")).join("\r\n");
+    initialize();
 
-    const blob = new Blob(
-        ["\uFEFF" + csv],
-        { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "FreshFirst_Stock_Report.csv";
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-}
+});

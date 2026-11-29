@@ -92,7 +92,7 @@ body {
     text-align: left;
 }
 
-/* MAIN CONTENT */
+/* MAIN */
 .main {
     margin-left: 250px;
     padding: 28px 32px;
@@ -120,7 +120,7 @@ body {
     font-size: 14px;
 }
 
-/* DASHBOARD-STYLE PROFILE */
+/* PROFILE */
 .profile-container {
     position: relative;
 }
@@ -207,7 +207,7 @@ body {
     background: #f5f1fc;
 }
 
-/* SUMMARY CARDS */
+/* SUMMARY */
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -235,37 +235,15 @@ body {
     font-weight: 800;
 }
 
-.critical-card {
-    border-left-color: #dc2626;
-}
+.critical-card { border-left-color: #dc2626; }
+.high-card { border-left-color: #ea580c; }
+.medium-card { border-left-color: #d97706; }
+.inspection-card { border-left-color: #7045c2; }
 
-.high-card {
-    border-left-color: #ea580c;
-}
-
-.medium-card {
-    border-left-color: #d97706;
-}
-
-.inspection-card {
-    border-left-color: #7045c2;
-}
-
-.critical-card .number {
-    color: #dc2626;
-}
-
-.high-card .number {
-    color: #ea580c;
-}
-
-.medium-card .number {
-    color: #d97706;
-}
-
-.inspection-card .number {
-    color: #7045c2;
-}
+.critical-card .number { color: #dc2626; }
+.high-card .number { color: #ea580c; }
+.medium-card .number { color: #d97706; }
+.inspection-card .number { color: #7045c2; }
 
 /* PANEL */
 .panel {
@@ -332,6 +310,34 @@ body {
 
 .refresh-btn:hover {
     background: #5933a4;
+}
+
+.refresh-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* LOAD MESSAGE */
+.load-message {
+    display: none;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.load-message.show {
+    display: block;
+}
+
+.load-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.load-message.info {
+    background: #f3e8ff;
+    color: #6b21a8;
 }
 
 /* TABLE */
@@ -418,38 +424,12 @@ tbody tr:hover {
 
 @media (max-width: 800px) {
     .sidebar {
-        width: 75px;
-        padding: 20px 9px;
-    }
-
-    .logo {
-        font-size: 0;
-        text-align: center;
-    }
-
-    .logo::before {
-        content: "🥬";
-        font-size: 27px;
-    }
-
-    .logo-subtitle {
-        display: none;
-    }
-
-    .sidebar-nav a,
-    .sidebar-logout a {
-        font-size: 0;
-        text-align: center;
-        padding: 14px 5px;
-    }
-
-    .sidebar-nav a::first-letter,
-    .sidebar-logout a::first-letter {
-        font-size: 18px;
+        width: 250px;
+        padding: 25px 18px 18px;
     }
 
     .main {
-        margin-left: 75px;
+        margin-left: 250px;
         padding: 20px 15px;
     }
 
@@ -497,7 +477,7 @@ tbody tr:hover {
         <a href="stock.html">📦 Stock Management</a>
         <a href="categories.html">📂 Categories</a>
         <a href="verification.html">🔍 Verification</a>
-        <a href="priority.html" class="active">⚠️ Priority Management</a>
+        <a href="priority.html" class="active">⚠️ Priority</a>
         <a href="actions.html">📝 Actions</a>
         <a href="reports.html">📊 Reports</a>
         <a href="history.html">📜 History</a>
@@ -506,12 +486,12 @@ tbody tr:hover {
     </nav>
 
     <div class="sidebar-logout">
-        <a href="#" onclick="logout(event)">🚪 Logout</a>
+        <a href="#" id="sidebarLogout">🚪 Logout</a>
     </div>
 
 </aside>
 
-<!-- MAIN CONTENT -->
+<!-- MAIN -->
 <main class="main">
 
     <div class="topbar">
@@ -521,7 +501,6 @@ tbody tr:hover {
             <p>Monitor products that require attention.</p>
         </div>
 
-        <!-- DASHBOARD-STYLE PROFILE CARD -->
         <div class="profile-container">
 
             <div class="user-info"
@@ -534,28 +513,26 @@ tbody tr:hover {
 
                 <div class="profile-details">
                     <span class="profile-name" id="userName">
-                        Project Administrator
+                        Loading user...
                     </span>
 
                     <span class="profile-role" id="userRole">
-                        ADMIN
+                        USER
                     </span>
                 </div>
 
                 <span class="profile-arrow">▼</span>
-
             </div>
 
             <div class="profile-menu" id="profileMenu">
                 <a href="settings.html">⚙️ Settings</a>
-                <a href="#" onclick="logout(event)">🚪 Logout</a>
+                <a href="#" id="profileLogout">🚪 Logout</a>
             </div>
 
         </div>
-
     </div>
 
-    <!-- SUMMARY CARDS -->
+    <!-- SUMMARY -->
     <section class="summary-grid">
 
         <div class="summary-card critical-card">
@@ -592,10 +569,10 @@ tbody tr:hover {
                     type="text"
                     id="searchInput"
                     placeholder="Search product..."
-                    oninput="displayProducts()"
+                    autocomplete="off"
                 >
 
-                <select id="priorityFilter" onchange="displayProducts()">
+                <select id="priorityFilter">
                     <option value="ALL">All Priorities</option>
                     <option value="CRITICAL">Critical</option>
                     <option value="HIGH">High</option>
@@ -604,12 +581,14 @@ tbody tr:hover {
                     <option value="LOW">Low</option>
                 </select>
 
-                <button class="refresh-btn" onclick="loadProducts()">
+                <button class="refresh-btn" id="refreshButton">
                     ↻ Refresh
                 </button>
 
             </div>
         </div>
+
+        <div id="loadMessage" class="load-message"></div>
 
         <div class="table-wrapper">
 
@@ -642,35 +621,109 @@ tbody tr:hover {
 </main>
 
 <script>
+"use strict";
 
-/* LOAD DATA */
-function getStoredArray(key) {
-    try {
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(data) ? data : [];
-    } catch (error) {
-        console.error("Unable to read " + key, error);
-        return [];
-    }
-}
+/* =====================================
+   FRESH FIRST - PRIORITY MANAGEMENT
+   Uses live backend API data
+===================================== */
 
 let products = [];
 let categories = [];
 
-/* USER NAME AND ROLE */
-function loadUser() {
+/* DOM ELEMENTS */
+const priorityTable = document.getElementById("priorityTable");
+const searchInput = document.getElementById("searchInput");
+const priorityFilter = document.getElementById("priorityFilter");
+const refreshButton = document.getElementById("refreshButton");
+const loadMessage = document.getElementById("loadMessage");
+
+/* API REQUEST */
+async function apiRequest(url, options = {}) {
+
+    const response = await fetch(url, {
+        ...options,
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    let data = {};
+
     try {
-        const user =
-            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
-            JSON.parse(localStorage.getItem("user") || "null");
+        data = await response.json();
+    } catch (error) {
+        data = {};
+    }
 
-        const name = user
-            ? (user.full_name || user.name || user.username || "Project Administrator")
-            : "Project Administrator";
+    if (response.status === 401) {
+        window.location.href = "login.html";
+        throw new Error("Your session has expired. Please log in again.");
+    }
 
-        const role = user
-            ? (user.role || "ADMIN").toUpperCase()
-            : "ADMIN";
+    if (!response.ok) {
+        throw new Error(
+            data.message ||
+            data.error ||
+            "Unable to load data from the server."
+        );
+    }
+
+    if (data.status === "error") {
+        throw new Error(data.message || "The server returned an error.");
+    }
+
+    return data;
+}
+
+/* EXTRACT ARRAY FROM API RESPONSE */
+function extractArray(data, possibleKeys) {
+
+    if (Array.isArray(data)) {
+        return data;
+    }
+
+    for (const key of possibleKeys) {
+        if (Array.isArray(data[key])) {
+            return data[key];
+        }
+    }
+
+    return [];
+}
+
+/* SHOW MESSAGE */
+function showMessage(message, type = "info") {
+
+    loadMessage.textContent = message;
+    loadMessage.className = "load-message show " + type;
+}
+
+/* HIDE MESSAGE */
+function hideMessage() {
+
+    loadMessage.textContent = "";
+    loadMessage.className = "load-message";
+}
+
+/* USER PROFILE */
+async function loadUser() {
+
+    try {
+
+        const data = await apiRequest("/api/me");
+
+        const user = data.user || data;
+
+        const name =
+            user.full_name ||
+            user.name ||
+            user.username ||
+            "Project User";
+
+        const role = String(user.role || "USER").toUpperCase();
 
         document.getElementById("userName").textContent = name;
         document.getElementById("userRole").textContent = role;
@@ -679,31 +732,60 @@ function loadUser() {
             name.trim().charAt(0).toUpperCase() || "P";
 
     } catch (error) {
-        document.getElementById("userName").textContent = "Project Administrator";
-        document.getElementById("userRole").textContent = "ADMIN";
-        document.getElementById("profileAvatar").textContent = "P";
+
+        console.error("Unable to load profile:", error);
+
+        const storedUser =
+            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
+            JSON.parse(localStorage.getItem("user") || "null");
+
+        if (storedUser) {
+
+            const name =
+                storedUser.full_name ||
+                storedUser.name ||
+                storedUser.username ||
+                "Project User";
+
+            document.getElementById("userName").textContent = name;
+
+            document.getElementById("userRole").textContent =
+                String(storedUser.role || "USER").toUpperCase();
+
+            document.getElementById("profileAvatar").textContent =
+                name.trim().charAt(0).toUpperCase() || "P";
+
+        } else {
+
+            document.getElementById("userName").textContent = "Project User";
+            document.getElementById("userRole").textContent = "USER";
+            document.getElementById("profileAvatar").textContent = "P";
+        }
     }
 }
 
 /* PROFILE DROPDOWN */
 function setupProfileMenu() {
+
     const trigger = document.getElementById("profileTrigger");
     const menu = document.getElementById("profileMenu");
 
     if (!trigger || !menu) return;
 
     function toggleMenu() {
-        menu.classList.toggle("show");
+
+        const isOpen = menu.classList.toggle("show");
 
         trigger.setAttribute(
             "aria-expanded",
-            menu.classList.contains("show") ? "true" : "false"
+            isOpen ? "true" : "false"
         );
     }
 
     trigger.addEventListener("click", toggleMenu);
 
     trigger.addEventListener("keydown", function(event) {
+
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             toggleMenu();
@@ -711,103 +793,136 @@ function setupProfileMenu() {
     });
 
     document.addEventListener("click", function(event) {
+
         if (!trigger.contains(event.target) && !menu.contains(event.target)) {
+
             menu.classList.remove("show");
             trigger.setAttribute("aria-expanded", "false");
         }
     });
 }
 
-/* ACTIVE PRODUCTS */
-function isActive(product) {
-    if (product.is_active === undefined || product.is_active === null) {
-        return true;
-    }
-
-    return product.is_active === true ||
-           product.is_active === 1 ||
-           product.is_active === "1";
-}
-
-/* PRODUCT DETAILS */
+/* PRODUCT NAME */
 function getProductName(product) {
-    return product.name ||
-           product.product_name ||
+
+    return product.product_name ||
+           product.name ||
            product.productName ||
            "Unnamed Product";
 }
 
+/* PRODUCT CATEGORY */
 function getProductCategory(product) {
-    return product.category ||
-           product.category_name ||
-           product.categoryName ||
-           "";
+
+    if (product.category_name) {
+        return product.category_name;
+    }
+
+    if (typeof product.category === "string") {
+        return product.category;
+    }
+
+    if (product.categoryName) {
+        return product.categoryName;
+    }
+
+    const category = categories.find(item =>
+        Number(item.category_id) === Number(product.category_id)
+    );
+
+    return category ? category.category_name : "—";
 }
 
+/* PRODUCT QUANTITY */
 function getProductQuantity(product) {
+
     return product.quantity ??
            product.stock_quantity ??
            product.stock ??
            0;
 }
 
+/* PRODUCT TEMPERATURE */
 function getProductTemperature(product) {
-    return product.temp ??
+
+    return product.storage_temperature ??
            product.temperature ??
-           product.storage_temperature ??
-           product.storage_temp ??
+           product.temp ??
            null;
 }
 
+/* PRODUCT EXPIRY */
 function getExpiryDate(product) {
-    return product.expiry ||
+
+    return product.expiry_date ||
            product.expiryDate ||
-           product.expiry_date ||
+           product.expiry ||
            "";
 }
 
 /* FIND CATEGORY */
 function findCategory(product) {
-    const categoryName = String(
-        getProductCategory(product)
-    ).toLowerCase();
 
-    return categories.find(category => {
-        const name = category.category_name || category.name || "";
-        return String(name).toLowerCase() === categoryName;
-    }) || {};
+    return categories.find(category =>
+        Number(category.category_id) === Number(product.category_id)
+    ) || categories.find(category =>
+        String(category.category_name || "").toLowerCase() ===
+        String(getProductCategory(product)).toLowerCase()
+    ) || {};
 }
 
-/* CALCULATE PRIORITY */
+/* DATE-ONLY PARSER */
+function parseDateOnly(value) {
+
+    if (!value) return null;
+
+    const text = String(value).substring(0, 10);
+    const parts = text.split("-");
+
+    if (parts.length !== 3) return null;
+
+    const year = Number(parts[0]);
+    const month = Number(parts[1]) - 1;
+    const day = Number(parts[2]);
+
+    const date = new Date(year, month, day);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/* CALCULATE PRIORITY
+   Matches the existing backend priority rules:
+   Expired = CRITICAL
+   Missing temperature = INSPECTION
+   Unsafe temperature = HIGH
+   Near expiry = MEDIUM
+   Otherwise = LOW
+*/
 function calculatePriority(product) {
 
     const category = findCategory(product);
     const expiry = getExpiryDate(product);
     const temperature = getProductTemperature(product);
 
-    const minValue = category.minTemp ?? category.min_storage_temp;
-    const maxValue = category.maxTemp ?? category.max_storage_temp;
-
-    const minTemp = Number(minValue);
-    const maxTemp = Number(maxValue);
+    const minTemp = Number(category.min_storage_temp);
+    const maxTemp = Number(category.max_storage_temp);
 
     const nearExpiryDays = Number(
-        category.expiryDays ??
-        category.near_expiry_days ??
-        3
+        category.near_expiry_days ?? 3
     );
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     if (expiry) {
-        const expiryDate = new Date(expiry);
-        expiryDate.setHours(0, 0, 0, 0);
 
-        if (!isNaN(expiryDate.getTime())) {
+        const expiryDate = parseDateOnly(expiry);
+
+        if (expiryDate) {
 
             const difference = Math.ceil(
-                (expiryDate - today) / (1000 * 60 * 60 * 24)
+                (expiryDate.getTime() - today.getTime()) /
+                (1000 * 60 * 60 * 24)
             );
 
             if (difference < 0) {
@@ -817,17 +932,15 @@ function calculatePriority(product) {
                 };
             }
 
-            if (difference === 0) {
-                return {
-                    level: "CRITICAL",
-                    reason: "Expires today"
-                };
-            }
-
-            if (difference <= nearExpiryDays) {
+            if (
+                difference >= 0 &&
+                difference <= nearExpiryDays
+            ) {
                 return {
                     level: "MEDIUM",
-                    reason: "Near expiry"
+                    reason: difference === 0
+                        ? "Expires today"
+                        : "Near expiry"
                 };
             }
         }
@@ -835,8 +948,8 @@ function calculatePriority(product) {
 
     if (
         temperature === null ||
-        temperature === "" ||
-        temperature === undefined
+        temperature === undefined ||
+        temperature === ""
     ) {
         return {
             level: "INSPECTION",
@@ -847,12 +960,13 @@ function calculatePriority(product) {
     const currentTemp = Number(temperature);
 
     if (
-        minValue !== undefined &&
-        maxValue !== undefined &&
-        !Number.isNaN(currentTemp) &&
-        !Number.isNaN(minTemp) &&
-        !Number.isNaN(maxTemp) &&
-        (currentTemp < minTemp || currentTemp > maxTemp)
+        Number.isFinite(currentTemp) &&
+        Number.isFinite(minTemp) &&
+        Number.isFinite(maxTemp) &&
+        (
+            currentTemp < minTemp ||
+            currentTemp > maxTemp
+        )
     ) {
         return {
             level: "HIGH",
@@ -866,24 +980,69 @@ function calculatePriority(product) {
     };
 }
 
-/* LOAD PRODUCTS */
-function loadProducts() {
+/* LOAD PRODUCTS AND CATEGORIES */
+async function loadProducts() {
 
-    products = getStoredArray("freshFirstProducts")
-        .filter(isActive);
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
 
-    categories = getStoredArray("freshFirstCategories");
+    priorityTable.innerHTML = `
+        <tr>
+            <td colspan="7" class="empty-message">
+                Loading products...
+            </td>
+        </tr>
+    `;
 
-    updateSummary();
-    displayProducts();
+    hideMessage();
+
+    try {
+
+        const [productData, categoryData] = await Promise.all([
+            apiRequest("/api/products"),
+            apiRequest("/api/categories")
+        ]);
+
+        products = extractArray(productData, ["products", "data"]);
+        categories = extractArray(categoryData, ["categories", "data"]);
+
+        updateSummary();
+        displayProducts();
+
+        if (products.length === 0) {
+            showMessage("No products are available in the stock database.", "info");
+        }
+
+    } catch (error) {
+
+        console.error("Priority page loading error:", error);
+
+        products = [];
+        categories = [];
+
+        updateSummary();
+
+        priorityTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-message">
+                    Unable to load priority data. Please refresh the page.
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message, "error");
+
+    } finally {
+
+        refreshButton.disabled = false;
+        refreshButton.textContent = "↻ Refresh";
+    }
 }
 
 /* SUMMARY COUNTS */
 function updateSummary() {
 
-    const priorities = products.map(product =>
-        calculatePriority(product)
-    );
+    const priorities = products.map(calculatePriority);
 
     document.getElementById("criticalCount").textContent =
         priorities.filter(item => item.level === "CRITICAL").length;
@@ -909,13 +1068,18 @@ function getPriorityBadge(priority) {
         INSPECTION: "badge-inspection"
     };
 
-    return `<span class="priority-badge ${classes[priority] || ""}">
-        ${priority}
-    </span>`;
+    const className = classes[priority] || "badge-low";
+
+    return `
+        <span class="priority-badge ${className}">
+            ${escapeHTML(priority)}
+        </span>
+    `;
 }
 
-/* SAFE HTML */
+/* ESCAPE HTML */
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -925,20 +1089,20 @@ function escapeHTML(value) {
     })[character]);
 }
 
-/* DISPLAY PRIORITY TABLE */
+/* DISPLAY PRODUCTS */
 function displayProducts() {
 
-    const table = document.getElementById("priorityTable");
-
-    const search = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
-    const filter = document.getElementById("priorityFilter").value;
+    const search = searchInput.value.toLowerCase().trim();
+    const filter = priorityFilter.value;
 
     const filtered = products.filter(product => {
 
         const name = getProductName(product).toLowerCase();
-        const category = String(getProductCategory(product)).toLowerCase();
+
+        const category = String(
+            getProductCategory(product)
+        ).toLowerCase();
+
         const priority = calculatePriority(product);
 
         const matchesSearch =
@@ -953,23 +1117,26 @@ function displayProducts() {
     });
 
     if (filtered.length === 0) {
-        table.innerHTML = `
+
+        priorityTable.innerHTML = `
             <tr>
                 <td colspan="7" class="empty-message">
                     No priority items found.
                 </td>
             </tr>
         `;
+
         return;
     }
 
-    table.innerHTML = filtered.map(product => {
+    priorityTable.innerHTML = filtered.map(product => {
 
         const priority = calculatePriority(product);
 
         const name = escapeHTML(getProductName(product));
+
         const category = escapeHTML(
-            getProductCategory(product) || "—"
+            getProductCategory(product)
         );
 
         const quantity = escapeHTML(
@@ -979,19 +1146,24 @@ function displayProducts() {
         const temperature = getProductTemperature(product);
         const expiry = getExpiryDate(product);
 
+        const temperatureText =
+            temperature === null ||
+            temperature === undefined ||
+            temperature === ""
+                ? "Not recorded"
+                : escapeHTML(String(temperature) + " °C");
+
+        const expiryText = expiry
+            ? escapeHTML(String(expiry))
+            : "—";
+
         return `
             <tr>
                 <td><strong>${name}</strong></td>
                 <td>${category}</td>
                 <td>${quantity}</td>
-                <td>
-                    ${
-                        temperature === null || temperature === ""
-                        ? "Not recorded"
-                        : escapeHTML(String(temperature))
-                    }
-                </td>
-                <td>${expiry ? escapeHTML(String(expiry)) : "—"}</td>
+                <td>${temperatureText}</td>
+                <td>${expiryText}</td>
                 <td>${getPriorityBadge(priority.level)}</td>
                 <td>${escapeHTML(priority.reason)}</td>
             </tr>
@@ -1007,19 +1179,21 @@ async function logout(event) {
         event.preventDefault();
     }
 
-    const confirmLogout = confirm("Are you sure you want to logout?");
+    const confirmed = confirm("Are you sure you want to logout?");
 
-    if (!confirmLogout) {
-        return;
-    }
+    if (!confirmed) return;
 
     try {
+
         await fetch("/api/logout", {
             method: "POST",
             credentials: "include"
         });
+
     } catch (error) {
+
         console.error("Logout request failed:", error);
+
     }
 
     localStorage.removeItem("freshFirstUser");
@@ -1030,13 +1204,29 @@ async function logout(event) {
     window.location.href = "login.html";
 }
 
+/* EVENT LISTENERS */
+searchInput.addEventListener("input", displayProducts);
+
+priorityFilter.addEventListener("change", displayProducts);
+
+refreshButton.addEventListener("click", loadProducts);
+
+document.getElementById("sidebarLogout")
+    .addEventListener("click", logout);
+
+document.getElementById("profileLogout")
+    .addEventListener("click", logout);
+
 /* START PAGE */
 document.addEventListener("DOMContentLoaded", function() {
-    loadUser();
-    setupProfileMenu();
-    loadProducts();
-});
 
+    setupProfileMenu();
+
+    loadUser();
+
+    loadProducts();
+
+});
 </script>
 
 </body>
