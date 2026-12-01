@@ -1,542 +1,84 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fresh First - Users</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f5f7ff;
-    color: #1e293b;
-}
-
-/* SIDEBAR - SAME AS DASHBOARD */
-.sidebar {
-    width: 250px;
-    height: 100vh;
-    position: fixed;
-    left: 0;
-    top: 0;
-    padding: 25px 18px;
-    background: linear-gradient(180deg, #5427a8, #352071);
-    color: white;
-    display: flex;
-    flex-direction: column;
-    z-index: 100;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 35px;
-}
-
-.logo-icon {
-    font-size: 35px;
-}
-
-.logo h2 {
-    font-size: 21px;
-}
-
-.logo p {
-    font-size: 11px;
-    opacity: .8;
-    margin-top: 4px;
-}
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-}
-
-.sidebar-menu a,
-.sidebar-logout a {
-    text-decoration: none;
-    color: #eee8ff;
-    padding: 13px 14px;
-    border-radius: 9px;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: .3s;
-}
-
-.sidebar-menu a:hover,
-.sidebar-menu a.active,
-.sidebar-logout a:hover {
-    background: rgba(255,255,255,.2);
-    color: white;
-}
-
-.sidebar-menu a span,
-.sidebar-logout a span:first-child {
-    font-size: 18px;
-}
-
-.sidebar-logout {
-    padding-top: 12px;
-    margin-top: 12px;
-    border-top: 1px solid rgba(255,255,255,.2);
-    flex-shrink: 0;
-}
-
-/* PROFILE DROPDOWN - SAME AS DASHBOARD */
-.profile-container {
-    position: relative;
-    display: inline-block;
-}
-
-.profile-trigger {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    background: #fff;
-    color: #30234c;
-    cursor: pointer;
-    font: inherit;
-    text-align: left;
-}
-
-.profile-trigger:hover,
-.profile-trigger:focus-visible {
-    background: #f8f5ff;
-    outline: 2px solid #c8b5ed;
-}
-
-.profile-chevron {
-    color: #76629c;
-    font-size: 12px;
-    margin-left: 4px;
-}
-
-.profile-dropdown {
-    display: none;
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    width: 230px;
-    padding: 10px;
-    background: #fff;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(35,25,70,.16);
-    z-index: 1000;
-}
-
-.profile-dropdown.show {
-    display: block;
-}
-
-.dropdown-account {
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.dropdown-account strong {
-    color: #30234c;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-}
-
-.dropdown-account span {
-    color: #8990a3;
-    font-size: 11px;
-}
-
-.dropdown-divider {
-    border: 0;
-    border-top: 1px solid #eeeaf4;
-    margin: 6px 0;
-}
-
-.dropdown-logout {
-    width: 100%;
-    border: 0;
-    border-radius: 8px;
-    padding: 11px 10px;
-    background: #fff;
-    color: #dc2626;
-    text-align: left;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.dropdown-logout:hover {
-    background: #fff1f1;
-}
-
-/* MAIN */
-.main {
-    margin-left: 250px;
-    padding: 25px 30px;
-    min-height: 100vh;
-}
-
-/* HEADER - SAME AS DASHBOARD */
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
-.header small {
-    color: #8b80a8;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-.header h1 {
-    font-size: 27px;
-    margin-top: 6px;
-    color: #25203b;
-}
-
-.header p {
-    color: #8990a3;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.avatar {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    background: #6d43c1;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.profile-info h4 {
-    font-size: 13px;
-}
-
-.profile-info p {
-    font-size: 11px;
-    margin-top: 4px;
-}
-
-/* BUTTONS */
-button {
-    border: 0;
-    padding: 10px 16px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.primary {
-    background: #5144a5;
-    color: white;
-}
-
-.primary:hover {
-    background: #40358c;
-}
-
-/* ADD USER BUTTON */
-.page-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 20px;
-}
-
-/* SUMMARY CARDS */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 13px;
-    box-shadow: 0 3px 15px rgba(35,25,70,.04);
-}
-
-.card p {
-    color: #8990a3;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.card h2 {
-    font-size: 28px;
-    margin-top: 12px;
-    color: #25203b;
-}
-
-/* SEARCH AND FILTER */
-.toolbar {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
-}
-
-input,
-select {
-    padding: 11px;
-    border: 1px solid #ddd;
-    border-radius: 7px;
-    font-size: 14px;
-    background: white;
-    outline: none;
-}
-
-input:focus,
-select:focus {
-    border-color: #7045c2;
-}
-
-#search {
-    flex: 1;
-    min-width: 180px;
-}
-
-/* TABLE */
-.tablebox {
-    background: white;
-    border-radius: 13px;
-    padding: 22px;
-    overflow-x: auto;
-    box-shadow: 0 3px 15px rgba(35,25,70,.04);
-}
-
-.tablebox h3 {
-    font-size: 15px;
-    color: #30234c;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-    min-width: 700px;
-}
-
-th,
-td {
-    text-align: left;
-    padding: 14px 10px;
-    border-bottom: 1px solid #eee;
-    font-size: 14px;
-}
-
-th {
-    color: #777;
-    background: #fafaff;
-}
-
-.role {
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    background: #eee9ff;
-    color: #5144a5;
-}
-
-.actions button {
-    padding: 7px 10px;
-    margin: 2px;
-}
-
-.edit {
-    background: #e9e7ff;
-    color: #5144a5;
-}
-
-.delete {
-    background: #ffe8e8;
-    color: #d33;
-}
-
-.empty {
-    text-align: center;
-    color: #888;
-    padding: 30px;
-}
-
-/* MODAL */
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #0008;
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
-    z-index: 300;
-}
-
-.modalbox {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 430px;
-    max-height: 90vh;
-    overflow-y: auto;
-}
-
-.modalbox h2 {
-    margin-bottom: 20px;
-    color: #30234c;
-}
-
-.modalbox label {
-    display: block;
-    margin: 12px 0 6px;
-    font-size: 14px;
-}
-
-.modalbox input,
-.modalbox select {
-    width: 100%;
-}
-
-.modalbuttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.modalbuttons button {
-    flex: 1;
-}
-
-.cancel {
-    background: #eee;
-    color: #333;
-}
-
-.empty {
-    text-align: center;
-    color: #888;
-    padding: 30px;
-}
-
-/* RESPONSIVE - SAME AS DASHBOARD */
-@media(max-width:1100px) {
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* KEEP FULL SIDEBAR VISIBLE */
-@media(max-width:800px) {
-    .sidebar {
-        width: 250px;
-        padding: 25px 18px;
-    }
-
-    .logo {
-        justify-content: flex-start;
-    }
-
-    .logo-text,
-    .sidebar-menu a .menu-text,
-    .sidebar-logout .menu-text {
-        display: block;
-    }
-
-    .sidebar-menu a,
-    .sidebar-logout a {
-        justify-content: flex-start;
-    }
-
-    .main {
-        margin-left: 250px;
-        padding: 20px;
-    }
-}
-
-@media(max-width:550px) {
-    .main {
-        padding: 14px;
-    }
-
-    .header h1 {
-        font-size: 22px;
-    }
-
-    .profile-info {
-        display: none;
-    }
-
-    .stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .card {
-        padding: 14px;
-    }
-
-    .card h2 {
-        font-size: 23px;
-    }
-
-    .header {
-        align-items: flex-start;
-    }
-
-    .toolbar input,
-    .toolbar select {
-        width: 100%;
-    }
-
-    .tablebox {
-        padding: 15px;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7ff;color:#1e293b}
+.sidebar{width:250px;height:100vh;position:fixed;left:0;top:0;padding:25px 18px 18px;background:linear-gradient(180deg,#5427a8,#352071);color:white;display:flex;flex-direction:column;z-index:100;overflow:hidden}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:30px;flex-shrink:0}
+.logo-icon{font-size:35px}
+.logo h2{font-size:21px}
+.logo p{font-size:11px;opacity:.8;margin-top:4px}
+.sidebar-menu{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto}
+.sidebar-menu a{text-decoration:none;color:#eee8ff;padding:13px 14px;border-radius:9px;font-size:14px;display:flex;gap:12px;align-items:center;transition:.2s}
+.sidebar-menu a span:first-child{font-size:18px}
+.sidebar-menu a:hover,.sidebar-menu a.active{background:rgba(255,255,255,.2);color:white}
+.sidebar-logout{margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,.18);flex-shrink:0}
+.logout{width:100%;border:none;background:rgba(255,255,255,.15);color:white;padding:13px 14px;border-radius:9px;cursor:pointer;text-align:left;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+.logout:hover{background:rgba(255,255,255,.27)}
+.main{margin-left:250px;padding:28px 32px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}
+.header small{color:#8b80a8;font-size:11px;font-weight:bold;letter-spacing:1px}
+.header h1{font-size:27px;margin-top:6px;color:#25203b}
+.header p{font-size:13px;color:#8990a3;margin-top:6px}
+.profile-container{position:relative}
+.profile-trigger{display:flex;align-items:center;gap:12px;background:white;border:1px solid #eeeaf5;padding:9px 13px;border-radius:12px;cursor:pointer;box-shadow:0 3px 15px rgba(35,25,70,.04);text-align:left}
+.avatar{width:43px;height:43px;border-radius:50%;background:#6d43c1;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px}
+.profile-info h4{font-size:13px;color:#25203b}
+.profile-info p{font-size:11px;color:#8990a3;margin-top:4px}
+.profile-chevron{color:#7045c2;font-size:12px}
+.profile-dropdown{display:none;position:absolute;right:0;top:calc(100% + 10px);width:210px;background:white;border-radius:10px;box-shadow:0 8px 25px rgba(35,25,70,.15);padding:10px;z-index:200}
+.profile-dropdown.show{display:block}
+.dropdown-account{padding:10px;border-bottom:1px solid #eeeaf5;margin-bottom:5px}
+.dropdown-account strong{display:block;font-size:13px;color:#352071}
+.dropdown-account span{font-size:11px;color:#8990a3}
+.dropdown-logout{width:100%;border:none;background:white;color:#dc2626;padding:11px;border-radius:7px;text-align:left;cursor:pointer;font-size:13px}
+.dropdown-logout:hover{background:#fff1f1}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
+.summary-card{background:white;padding:21px;border-radius:13px;box-shadow:0 3px 15px rgba(35,25,70,.04);border-left:4px solid #7045c2}
+.summary-card.green{border-left-color:#22c55e}
+.summary-card.orange{border-left-color:#f59e0b}
+.summary-card p{font-size:12px;color:#8990a3;font-weight:bold}
+.summary-card h2{font-size:28px;margin-top:12px;color:#352071}
+.panel{background:white;padding:24px;border-radius:13px;box-shadow:0 3px 15px rgba(35,25,70,.04);margin-bottom:23px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.panel-heading h2{font-size:20px;color:#352071}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{padding:11px 12px;border:1px solid #ddd7eb;border-radius:8px;font-size:13px;outline:none;background:white}
+.filters input:focus,.filters select:focus{border-color:#7045c2}
+.btn{border:none;padding:11px 18px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:13px}
+.btn-primary{background:#7045c2;color:white}
+.btn-primary:hover{background:#5427a8}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-secondary{background:#eee9f7;color:#5427a8}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th{background:#f7f4fc;color:#65558a;text-align:left;padding:14px 12px;font-size:12px}
+td{padding:14px 12px;border-bottom:1px solid #f0edf5;font-size:13px}
+td strong{color:#352071}
+.role{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:bold;background:#eee9f7;color:#5427a8}
+.empty{text-align:center;padding:30px;color:#898397}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,20,55,.5);z-index:1000;align-items:center;justify-content:center;padding:18px}
+.modal-card{background:white;border-radius:14px;width:100%;max-width:440px;padding:24px;box-shadow:0 18px 40px rgba(35,25,70,.2)}
+.modal-card h3{font-size:18px;color:#352071;margin-bottom:18px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;font-size:12px;font-weight:bold;color:#51466a;margin-bottom:7px}
+.form-group input,.form-group select{width:100%;padding:11px 12px;border:1px solid #ddd7eb;border-radius:8px;font-size:13px;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:#7045c2}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+@media(max-width:950px){.summary{grid-template-columns:1fr}}
+@media(max-width:800px){.sidebar{width:75px;padding:20px 10px}.logo{justify-content:center}.logo-text,.menu-text,.logout-text{display:none}.sidebar-menu a,.logout{justify-content:center;padding:13px 6px}.main{margin-left:75px;padding:20px}}
+@media(max-width:550px){.main{padding:14px}.profile-info{display:none}.header h1{font-size:22px}.filters,.filters input,.filters select{width:100%}}
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar">
-
     <div class="logo">
         <div class="logo-icon">🥬</div>
-
         <div class="logo-text">
             <h2>Fresh First</h2>
             <p>Perishable Stock System</p>
@@ -544,313 +86,126 @@ th {
     </div>
 
     <nav class="sidebar-menu">
-
-        <a href="dashboard.html">
-            <span>📊</span>
-            <span class="menu-text">Dashboard</span>
-        </a>
-
-        <a href="stock.html">
-            <span>📦</span>
-            <span class="menu-text">Stock Management</span>
-        </a>
-
-        <a href="categories.html">
-            <span>🏷️</span>
-            <span class="menu-text">Categories</span>
-        </a>
-
-        <a href="verification.html">
-            <span>🔍</span>
-            <span class="menu-text">Verification</span>
-        </a>
-
-        <a href="priority.html">
-            <span>⚠️</span>
-            <span class="menu-text">Priority</span>
-        </a>
-
-        <a href="actions.html">
-            <span>✅</span>
-            <span class="menu-text">Actions</span>
-        </a>
-
-        <a href="reports.html">
-            <span>📈</span>
-            <span class="menu-text">Reports</span>
-        </a>
-
-        <a href="history.html">
-            <span>📋</span>
-            <span class="menu-text">History</span>
-        </a>
-
-        <a href="users.html" class="active">
-            <span>👥</span>
-            <span class="menu-text">Users</span>
-        </a>
-
-        <a href="settings.html">
-            <span>⚙️</span>
-            <span class="menu-text">Settings</span>
-        </a>
-
+        <a href="dashboard.html"><span>📊</span><span class="menu-text">Dashboard</span></a>
+        <a href="stock.html"><span>📦</span><span class="menu-text">Stock Management</span></a>
+        <a href="categories.html"><span>🏷️</span><span class="menu-text">Categories</span></a>
+        <a href="verification.html"><span>🔍</span><span class="menu-text">Verification</span></a>
+        <a href="priority.html"><span>⚠️</span><span class="menu-text">Priority</span></a>
+        <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
+        <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
+        <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
+        <a href="users.html" class="active"><span>👥</span><span class="menu-text">Users</span></a>
+        <a href="settings.html"><span>⚙️</span><span class="menu-text">Settings</span></a>
     </nav>
 
     <div class="sidebar-logout">
-        <a href="#" onclick="logoutUsersPage(); return false;">
-            <span>🚪</span>
-            <span class="menu-text">Logout</span>
-        </a>
+        <button type="button" class="logout" id="sidebarLogout">
+            <span>🚪</span><span class="logout-text">Logout</span>
+        </button>
     </div>
-
 </aside>
 
-<!-- MAIN -->
 <main class="main">
-
-    <!-- HEADER -->
     <header class="header">
-
         <div>
-            <small>PERISHABLE STOCK MANAGEMENT</small>
+            <small>ADMINISTRATION</small>
             <h1>User Management</h1>
-            <p>Manage system users and their roles.</p>
+            <p>View and manage Fresh First system accounts and roles.</p>
         </div>
 
-        <!-- PROFILE DROPDOWN -->
         <div class="profile-container" id="profileContainer">
-
-            <button type="button"
-                    class="profile-trigger"
-                    id="profileTrigger"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                    aria-controls="profileDropdown"
-                    onclick="toggleUsersProfileMenu(event)">
-
+            <button type="button" class="profile-trigger" id="profileTrigger" aria-expanded="false">
                 <div class="avatar" id="avatar">A</div>
-
                 <div class="profile-info">
-                    <h4 id="profileName">Project Administrator</h4>
-                    <p id="profileRole">ADMIN</p>
+                    <h4 id="profileName">Loading...</h4>
+                    <p id="profileRole">USER</p>
                 </div>
-
                 <span class="profile-chevron">▼</span>
-
             </button>
-
-            <div class="profile-dropdown" id="profileDropdown" role="menu">
-
+            <div class="profile-dropdown" id="profileDropdown">
                 <div class="dropdown-account">
-                    <strong id="dropdownName">Project Administrator</strong>
-                    <span id="dropdownRole">ADMIN</span>
+                    <strong id="dropdownName">User</strong>
+                    <span id="dropdownRole">USER</span>
                 </div>
-
-                <hr class="dropdown-divider">
-
-                <button type="button"
-                        class="dropdown-logout"
-                        role="menuitem"
-                        onclick="logoutUsersPage()">
-                    🚪 Logout
-                </button>
-
+                <button type="button" class="dropdown-logout" id="profileLogout">🚪 Logout</button>
             </div>
-
         </div>
-
     </header>
 
-    <!-- ADD USER BUTTON -->
-    <div class="page-actions">
-        <button class="primary" onclick="openAdd()">+ Add User</button>
-    </div>
-
-    <!-- SUMMARY CARDS -->
-    <section class="stats">
-
-        <div class="card">
-            <p>TOTAL USERS</p>
-            <h2 id="totalUsers">0</h2>
-        </div>
-
-        <div class="card">
-            <p>ADMINISTRATORS</p>
-            <h2 id="adminCount">0</h2>
-        </div>
-
-        <div class="card">
-            <p>STAFF MEMBERS</p>
-            <h2 id="staffCount">0</h2>
-        </div>
-
+    <section class="summary">
+        <div class="summary-card"><p>TOTAL USERS</p><h2 id="totalUsers">0</h2></div>
+        <div class="summary-card green"><p>ADMINISTRATORS</p><h2 id="adminCount">0</h2></div>
+        <div class="summary-card orange"><p>STAFF MEMBERS</p><h2 id="staffCount">0</h2></div>
     </section>
 
-    <!-- SEARCH AND FILTER -->
-    <div class="toolbar">
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>👥 System Users</h2>
+            <div class="filters">
+                <input type="search" id="search" placeholder="Search name or username...">
+                <select id="roleFilter">
+                    <option value="">All Roles</option>
+                    <option value="ADMIN">Admin</option>
+                    <option value="MANAGER">Manager</option>
+                    <option value="STAFF">Staff</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="addUserButton">+ Add User</button>
+            </div>
+        </div>
 
-        <input
-            id="search"
-            placeholder="Search by name or username..."
-        >
-
-        <select id="roleFilter">
-            <option value="">All Roles</option>
-            <option value="Admin">Admin</option>
-            <option value="Store Manager">Manager</option>
-            <option value="Staff">Staff</option>
-        </select>
-
-    </div>
-
-    <!-- USERS TABLE -->
-    <section class="tablebox">
-
-        <h3>System Users</h3>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>User ID</th>
-                    <th>Full Name</th>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Created Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody id="userTable">
-                <tr>
-                    <td colspan="6" class="empty">Loading users...</td>
-                </tr>
-            </tbody>
-        </table>
-
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>FULL NAME</th>
+                        <th>USERNAME</th>
+                        <th>ROLE</th>
+                        <th>CREATED</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable">
+                    <tr><td colspan="6" class="empty">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
     </section>
-
 </main>
 
-<!-- ADD / EDIT USER MODAL -->
-<div class="modal" id="userModal">
-
-    <div class="modalbox">
-
-        <h2 id="modalTitle">Add User</h2>
-
+<div class="modal-overlay" id="userModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <h3 id="modalTitle">Add User</h3>
         <input type="hidden" id="editId">
-
-        <label>Full Name</label>
-        <input id="fullName" placeholder="Enter full name">
-
-        <label>Username</label>
-        <input id="usernameInput" placeholder="Enter username">
-
-        <label>Password</label>
-        <input
-            id="passwordInput"
-            type="password"
-            placeholder="Enter password"
-        >
-
-        <label>Role</label>
-        <select id="userRole">
-            <option value="Admin">Admin</option>
-            <option value="Store Manager">Store Manager</option>
-            <option value="Staff">Staff</option>
-        </select>
-
-        <div class="modalbuttons">
-            <button class="cancel" onclick="closeModal()">Cancel</button>
-            <button class="primary" onclick="saveUser()">Save User</button>
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter full name" maxlength="100" required>
         </div>
-
+        <div class="form-group">
+            <label for="usernameInput">Username</label>
+            <input type="text" id="usernameInput" placeholder="Enter username" maxlength="50" required>
+        </div>
+        <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" placeholder="Minimum 6 characters" required>
+        </div>
+        <div class="form-group">
+            <label for="userRole">Role</label>
+            <select id="userRole">
+                <option value="STAFF">Staff</option>
+                <option value="MANAGER">Manager</option>
+                <option value="ADMIN">Admin</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelUserButton">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveUserButton">Save User</button>
+        </div>
     </div>
-
 </div>
 
-<!-- USERS JAVASCRIPT -->
 <script src="js/users.js"></script>
-
-<!-- PROFILE AND LOGOUT -->
-<script>
-function loadUsersProfile() {
-
-    let user = null;
-
-    try {
-        user = JSON.parse(localStorage.getItem("freshFirstUser")) ||
-               JSON.parse(localStorage.getItem("user"));
-    } catch (error) {
-        user = null;
-    }
-
-    const name = user
-        ? (user.full_name || user.name || user.username || "Project Administrator")
-        : "Project Administrator";
-
-    const role = user
-        ? (user.role || "ADMIN").toUpperCase()
-        : "ADMIN";
-
-    document.getElementById("profileName").textContent = name;
-    document.getElementById("profileRole").textContent = role;
-    document.getElementById("dropdownName").textContent = name;
-    document.getElementById("dropdownRole").textContent = role;
-    document.getElementById("avatar").textContent =
-        name.charAt(0).toUpperCase();
-}
-
-function toggleUsersProfileMenu(event) {
-
-    event.stopPropagation();
-
-    const dropdown = document.getElementById("profileDropdown");
-    const trigger = document.getElementById("profileTrigger");
-
-    dropdown.classList.toggle("show");
-
-    trigger.setAttribute(
-        "aria-expanded",
-        dropdown.classList.contains("show") ? "true" : "false"
-    );
-}
-
-document.addEventListener("click", function(event) {
-
-    const container = document.getElementById("profileContainer");
-    const dropdown = document.getElementById("profileDropdown");
-    const trigger = document.getElementById("profileTrigger");
-
-    if (container && !container.contains(event.target)) {
-        dropdown.classList.remove("show");
-        trigger.setAttribute("aria-expanded", "false");
-    }
-});
-
-function logoutUsersPage() {
-
-    fetch("/api/logout", {
-        method: "POST",
-        credentials: "include"
-    })
-    .catch(function(error) {
-        console.log("Logout request:", error);
-    })
-    .finally(function() {
-
-        localStorage.removeItem("freshFirstUser");
-        localStorage.removeItem("user");
-        localStorage.removeItem("username");
-        localStorage.removeItem("role");
-
-        window.location.href = "login.html";
-    });
-}
-
-loadUsersProfile();
-</script>
-
 </body>
 </html>

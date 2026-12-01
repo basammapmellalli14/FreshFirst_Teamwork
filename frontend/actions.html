@@ -553,7 +553,27 @@ tbody tr:hover {
 }
 
 @media(max-width: 800px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 10px;
+    }
+
+    .logo,
+    .logo-subtitle,
+    .menu-text {
+        display: none;
+    }
+
+    .sidebar-nav a,
+    .sidebar-logout a {
+        justify-content: center;
+        padding: 13px 6px;
+        font-size: 18px;
+    }
+
     .main {
+        margin-left: 75px;
+        width: calc(100% - 75px);
         padding: 20px;
     }
 }
@@ -615,21 +635,23 @@ tbody tr:hover {
 
     <nav class="sidebar-nav">
 
-        <a href="dashboard.html">📊 Dashboard</a>
-        <a href="stock.html">📦 Stock Management</a>
-        <a href="categories.html">🏷️ Categories</a>
-        <a href="verification.html">🔍 Verification</a>
-        <a href="priority.html">⚠️ Priority</a>
-        <a href="actions.html" class="active">✅ Actions</a>
-        <a href="reports.html">📈 Reports</a>
-        <a href="history.html">📋 History</a>
-        <a href="users.html">👥 Users</a>
-        <a href="settings.html">⚙️ Settings</a>
+        <a href="dashboard.html" title="Dashboard"><span>📊</span> <span class="menu-text">Dashboard</span></a>
+        <a href="stock.html" title="Stock Management"><span>📦</span> <span class="menu-text">Stock Management</span></a>
+        <a href="categories.html" title="Categories"><span>🏷️</span> <span class="menu-text">Categories</span></a>
+        <a href="verification.html" title="Verification"><span>🔍</span> <span class="menu-text">Verification</span></a>
+        <a href="priority.html" title="Priority"><span>⚠️</span> <span class="menu-text">Priority</span></a>
+        <a href="actions.html" class="active" title="Actions"><span>✅</span> <span class="menu-text">Actions</span></a>
+        <a href="reports.html" title="Reports"><span>📈</span> <span class="menu-text">Reports</span></a>
+        <a href="history.html" title="History"><span>📋</span> <span class="menu-text">History</span></a>
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
+        <a href="users.html" title="Users"><span>👥</span> <span class="menu-text">Users</span></a>
+        <a href="settings.html" title="Settings"><span>⚙️</span> <span class="menu-text">Settings</span></a>
 
     </nav>
 
     <div class="sidebar-logout">
-        <a href="#" onclick="logout(event)">🚪 Logout</a>
+        <a href="#" id="sidebarLogout" title="Logout"><span>🚪</span> <span class="menu-text">Logout</span></a>
     </div>
 
 </aside>
@@ -670,7 +692,7 @@ tbody tr:hover {
 
             <div class="profile-menu" id="profileMenu">
                 <a href="settings.html">⚙️ Settings</a>
-                <a href="#" onclick="logout(event)">🚪 Logout</a>
+                <a href="#" id="profileLogout">🚪 Logout</a>
             </div>
 
         </div>
@@ -722,8 +744,10 @@ tbody tr:hover {
                     <label for="productName">Product Name *</label>
                     <input id="productName"
                            type="text"
-                           placeholder="Enter product name"
+                           list="productSuggestions"
+                           placeholder="Select or enter product name"
                            required>
+                    <datalist id="productSuggestions"></datalist>
                 </div>
 
                 <div class="form-group">
@@ -745,8 +769,10 @@ tbody tr:hover {
 
                     <select id="priority" required>
                         <option value="">Select priority</option>
+                        <option value="CRITICAL">Critical</option>
                         <option value="HIGH">High</option>
                         <option value="MEDIUM">Medium</option>
+                        <option value="INSPECTION">Inspection</option>
                         <option value="LOW">Low</option>
                     </select>
                 </div>
@@ -835,8 +861,10 @@ tbody tr:hover {
 
             <select id="priorityFilter">
                 <option value="ALL">All Priorities</option>
+                <option value="CRITICAL">Critical</option>
                 <option value="HIGH">High</option>
                 <option value="MEDIUM">Medium</option>
+                <option value="INSPECTION">Inspection</option>
                 <option value="LOW">Low</option>
             </select>
 
@@ -853,13 +881,14 @@ tbody tr:hover {
                         <th>Priority</th>
                         <th>Assigned To</th>
                         <th>Status</th>
+                        <th>Completed At</th>
                         <th>Manage</th>
                     </tr>
                 </thead>
 
                 <tbody id="actionTable">
                     <tr>
-                        <td colspan="7" class="empty">Loading actions...</td>
+                        <td colspan="8" class="empty">Loading actions...</td>
                     </tr>
                 </tbody>
             </table>
@@ -870,617 +899,7 @@ tbody tr:hover {
 
 </main>
 
-<script>
-"use strict";
-
-let actions = [];
-let messageTimer = null;
-
-const form = document.getElementById("actionForm");
-const table = document.getElementById("actionTable");
-const messageBox = document.getElementById("message");
-
-/* SHOW MESSAGE */
-function showMessage(text, type = "info") {
-
-    messageBox.textContent = text;
-    messageBox.className = "message " + type;
-
-    if (messageTimer) {
-        clearTimeout(messageTimer);
-    }
-
-    messageTimer = setTimeout(() => {
-        messageBox.textContent = "";
-        messageBox.className = "message";
-    }, 4500);
-}
-
-/* API REQUEST */
-async function apiRequest(url, options = {}) {
-
-    const response = await fetch(url, {
-        ...options,
-        credentials: "include",
-        headers: {
-            ...(options.body ? {
-                "Content-Type": "application/json"
-            } : {}),
-            ...(options.headers || {})
-        }
-    });
-
-    let data = {};
-
-    try {
-        data = await response.json();
-    } catch (error) {
-        throw new Error("The server returned an invalid response.");
-    }
-
-    if (response.status === 401) {
-        showMessage(
-            "Your login session has expired. Please login again.",
-            "error"
-        );
-        throw new Error("Please login again.");
-    }
-
-    if (!response.ok || data.status === "error") {
-        throw new Error(
-            data.message || "Request failed. Please try again."
-        );
-    }
-
-    return data;
-}
-
-/* LOAD PROFILE */
-function loadProfile() {
-
-    try {
-
-        const user =
-            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
-            JSON.parse(localStorage.getItem("user") || "null");
-
-        const name = user
-            ? (
-                user.full_name ||
-                user.name ||
-                user.username ||
-                "User"
-            )
-            : "User";
-
-        const role = user && user.role
-            ? user.role.toUpperCase()
-            : "USER";
-
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileRole").textContent = role;
-
-        document.getElementById("profileAvatar").textContent =
-            name.trim().charAt(0).toUpperCase() || "U";
-
-    } catch (error) {
-
-        document.getElementById("profileName").textContent = "User";
-        document.getElementById("profileRole").textContent = "USER";
-        document.getElementById("profileAvatar").textContent = "U";
-
-    }
-}
-
-/* PROFILE DROPDOWN */
-function setupProfileMenu() {
-
-    const trigger = document.getElementById("profileTrigger");
-    const menu = document.getElementById("profileMenu");
-
-    function toggleMenu() {
-
-        menu.classList.toggle("show");
-
-        trigger.setAttribute(
-            "aria-expanded",
-            menu.classList.contains("show") ? "true" : "false"
-        );
-    }
-
-    trigger.addEventListener("click", toggleMenu);
-
-    trigger.addEventListener("keydown", function(event) {
-
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleMenu();
-        }
-
-    });
-
-    document.addEventListener("click", function(event) {
-
-        if (!trigger.contains(event.target) &&
-            !menu.contains(event.target)) {
-
-            menu.classList.remove("show");
-            trigger.setAttribute("aria-expanded", "false");
-
-        }
-
-    });
-}
-
-/* LOGOUT */
-async function logout(event) {
-
-    if (event) {
-        event.preventDefault();
-    }
-
-    if (!confirm("Are you sure you want to logout?")) {
-        return;
-    }
-
-    try {
-
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-
-    } catch (error) {
-
-        console.error("Logout request failed:", error);
-
-    }
-
-    localStorage.removeItem("freshFirstUser");
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-
-    window.location.href = "login.html";
-}
-
-/* NORMALIZE DATABASE ACTION */
-function normalizeAction(item) {
-
-    return {
-        id: item.action_id,
-        product: item.product_name || "Unknown product",
-        type: item.action_type || item.suggested_action || "Action",
-        priority: String(item.priority || "LOW").toUpperCase(),
-        assignedTo: item.assigned_name || "Not assigned",
-        status: String(
-            item.status || item.action_status || "PENDING"
-        ).toUpperCase(),
-        description: item.description || ""
-    };
-}
-
-/* LOAD ACTIONS FROM DATABASE */
-async function loadActions() {
-
-    table.innerHTML = `
-        <tr>
-            <td colspan="7" class="empty">Loading actions...</td>
-        </tr>
-    `;
-
-    try {
-
-        const data = await apiRequest("/api/actions");
-
-        const records = Array.isArray(data.actions)
-            ? data.actions
-            : [];
-
-        actions = records.map(normalizeAction);
-
-        updateSummary();
-        renderActions();
-
-    } catch (error) {
-
-        console.error("Could not load actions:", error);
-
-        actions = [];
-        updateSummary();
-
-        table.innerHTML = "";
-
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 7;
-        cell.className = "empty";
-        cell.textContent = error.message || "Unable to load actions.";
-
-        row.appendChild(cell);
-        table.appendChild(row);
-
-        if (!error.message.includes("login again")) {
-            showMessage(
-                error.message || "Unable to load actions.",
-                "error"
-            );
-        }
-    }
-}
-
-/* LOAD USERS FOR ASSIGNMENT */
-async function loadStaffUsers() {
-
-    const select = document.getElementById("assignedTo");
-    const note = document.getElementById("assignmentNote");
-
-    select.innerHTML = '<option value="">Loading staff list...</option>';
-
-    try {
-
-        const data = await apiRequest("/api/users");
-
-        const users = Array.isArray(data.users)
-            ? data.users
-            : [];
-
-        select.innerHTML = '<option value="">Not assigned</option>';
-
-        users.forEach(user => {
-
-            const option = document.createElement("option");
-
-            option.value = user.user_id;
-
-            option.textContent =
-                (user.full_name || user.username || "User") +
-                " (" + (user.role || "USER") + ")";
-
-            select.appendChild(option);
-
-        });
-
-        note.textContent = users.length
-            ? "Select a user. The database will store their user ID."
-            : "No users were returned by the server.";
-
-    } catch (error) {
-
-        console.warn("Staff list could not be loaded:", error);
-
-        select.innerHTML = '<option value="">Not assigned</option>';
-
-        note.textContent =
-            "Staff list is available to administrators only. You can create an unassigned action.";
-    }
-}
-
-/* STATUS LABEL */
-function getStatusLabel(status) {
-
-    if (status === "IN_PROGRESS") return "In Progress";
-    if (status === "DONE") return "Completed";
-
-    return "Pending";
-}
-
-/* STATUS CLASS */
-function getStatusClass(status) {
-
-    if (status === "IN_PROGRESS") return "progress";
-    if (status === "DONE") return "done";
-
-    return "pending";
-}
-
-/* SUMMARY COUNTS */
-function updateSummary() {
-
-    document.getElementById("totalCount").textContent =
-        actions.length;
-
-    document.getElementById("pendingCount").textContent =
-        actions.filter(a => a.status === "PENDING").length;
-
-    document.getElementById("progressCount").textContent =
-        actions.filter(a => a.status === "IN_PROGRESS").length;
-
-    document.getElementById("doneCount").textContent =
-        actions.filter(a => a.status === "DONE").length;
-}
-
-/* DISPLAY ACTIONS */
-function renderActions() {
-
-    const search = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
-    const status = document.getElementById("statusFilter").value;
-    const priority = document.getElementById("priorityFilter").value;
-
-    const filtered = actions.filter(action => {
-
-        const matchesSearch =
-            String(action.product).toLowerCase().includes(search) ||
-            String(action.type).toLowerCase().includes(search) ||
-            String(action.description).toLowerCase().includes(search) ||
-            String(action.assignedTo).toLowerCase().includes(search);
-
-        return matchesSearch &&
-            (status === "ALL" || action.status === status) &&
-            (priority === "ALL" || action.priority === priority);
-    });
-
-    table.innerHTML = "";
-
-    if (!filtered.length) {
-
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 7;
-        cell.className = "empty";
-
-        cell.textContent = actions.length
-            ? "No actions match your filters."
-            : "No action records found in the database.";
-
-        row.appendChild(cell);
-        table.appendChild(row);
-
-        return;
-    }
-
-    filtered.forEach(action => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-            action.id,
-            action.product,
-            action.type,
-            action.priority,
-            action.assignedTo
-        ];
-
-        values.forEach((value, index) => {
-
-            const cell = document.createElement("td");
-
-            cell.textContent = value ?? "";
-
-            if (index === 3) {
-
-                if (action.priority === "HIGH") {
-                    cell.className = "priority-high";
-                } else if (action.priority === "MEDIUM") {
-                    cell.className = "priority-medium";
-                } else {
-                    cell.className = "priority-low";
-                }
-
-            }
-
-            row.appendChild(cell);
-
-        });
-
-        /* STATUS */
-        const statusCell = document.createElement("td");
-
-        const badge = document.createElement("span");
-
-        badge.className =
-            "status " + getStatusClass(action.status);
-
-        badge.textContent = getStatusLabel(action.status);
-
-        statusCell.appendChild(badge);
-        row.appendChild(statusCell);
-
-        /* UPDATE BUTTON */
-        const manageCell = document.createElement("td");
-
-        const buttons = document.createElement("div");
-        buttons.className = "action-buttons";
-
-        const updateButton = document.createElement("button");
-
-        updateButton.type = "button";
-        updateButton.className = "btn btn-light";
-        updateButton.textContent = "Update";
-
-        updateButton.disabled = action.status === "DONE";
-
-        updateButton.title = action.status === "DONE"
-            ? "This action is already completed"
-            : "Move action to the next status";
-
-        updateButton.addEventListener("click", function() {
-            updateStatus(action.id);
-        });
-
-        buttons.appendChild(updateButton);
-        manageCell.appendChild(buttons);
-        row.appendChild(manageCell);
-
-        table.appendChild(row);
-
-    });
-}
-
-/* CREATE ACTION IN DATABASE */
-form.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    const productName =
-        document.getElementById("productName").value.trim();
-
-    const actionType =
-        document.getElementById("actionType").value;
-
-    const priority =
-        document.getElementById("priority").value;
-
-    const assignedTo =
-        document.getElementById("assignedTo").value;
-
-    const description =
-        document.getElementById("description").value.trim();
-
-    const createButton =
-        document.getElementById("createButton");
-
-    if (!productName || !actionType || !priority || !description) {
-
-        showMessage(
-            "Please fill all required fields.",
-            "error"
-        );
-
-        return;
-    }
-
-    const payload = {
-        product_name: productName,
-        action_type: actionType,
-        priority: priority,
-        description: description
-    };
-
-    if (assignedTo) {
-        payload.assigned_to = Number(assignedTo);
-    }
-
-    createButton.disabled = true;
-    createButton.textContent = "Saving...";
-
-    try {
-
-        const result = await apiRequest("/api/actions", {
-            method: "POST",
-            body: JSON.stringify(payload)
-        });
-
-        form.reset();
-
-        await loadActions();
-
-        showMessage(
-            result.message ||
-            "Action saved successfully to the database.",
-            "success"
-        );
-
-    } catch (error) {
-
-        console.error("Create action failed:", error);
-
-        showMessage(
-            error.message || "Could not create action.",
-            "error"
-        );
-
-    } finally {
-
-        createButton.disabled = false;
-        createButton.textContent = "+ Create Action";
-
-    }
-});
-
-/* UPDATE STATUS IN DATABASE */
-async function updateStatus(actionId) {
-
-    const action = actions.find(
-        item => String(item.id) === String(actionId)
-    );
-
-    if (!action) {
-        showMessage("Action record was not found.", "error");
-        return;
-    }
-
-    let nextStatus;
-
-    if (action.status === "PENDING") {
-        nextStatus = "IN_PROGRESS";
-    } else if (action.status === "IN_PROGRESS") {
-        nextStatus = "DONE";
-    } else {
-        showMessage(
-            "This action is already completed.",
-            "info"
-        );
-        return;
-    }
-
-    const confirmed = confirm(
-        "Change action #" + actionId +
-        " to " + getStatusLabel(nextStatus) + "?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-
-        const result = await apiRequest(
-            "/api/actions/" + encodeURIComponent(actionId),
-            {
-                method: "PUT",
-                body: JSON.stringify({
-                    status: nextStatus
-                })
-            }
-        );
-
-        await loadActions();
-
-        showMessage(
-            result.message || "Action status updated successfully.",
-            "success"
-        );
-
-    } catch (error) {
-
-        console.error("Update action failed:", error);
-
-        showMessage(
-            error.message || "Could not update action status.",
-            "error"
-        );
-
-    }
-}
-
-/* FILTER EVENTS */
-document.getElementById("searchInput")
-    .addEventListener("input", renderActions);
-
-document.getElementById("statusFilter")
-    .addEventListener("change", renderActions);
-
-document.getElementById("priorityFilter")
-    .addEventListener("change", renderActions);
-
-/* REFRESH */
-document.getElementById("refreshButton")
-    .addEventListener("click", loadActions);
-
-/* START PAGE */
-document.addEventListener("DOMContentLoaded", async function() {
-
-    loadProfile();
-    setupProfileMenu();
-
-    await loadActions();
-    await loadStaffUsers();
-
-});
-</script>
+<script src="js/actions.js"></script>
 
 </body>
 </html>

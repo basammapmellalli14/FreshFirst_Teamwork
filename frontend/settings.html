@@ -5,375 +5,66 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fresh First - Settings</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f5f7ff;
-    color: #1e293b;
-}
-
-/* SIDEBAR - SAME AS DASHBOARD */
-.sidebar {
-    width: 250px;
-    height: 100vh;
-    position: fixed;
-    left: 0;
-    top: 0;
-    padding: 25px 18px;
-    background: linear-gradient(180deg, #5427a8, #352071);
-    color: white;
-    display: flex;
-    flex-direction: column;
-    z-index: 100;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 35px;
-}
-
-.logo-icon { font-size: 35px; }
-.logo h2 { font-size: 21px; }
-.logo p { font-size: 11px; opacity: .8; margin-top: 4px; }
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
-
-.sidebar-menu a {
-    text-decoration: none;
-    color: #eee8ff;
-    padding: 13px 14px;
-    border-radius: 9px;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: .3s;
-}
-
-.sidebar-menu a:hover,
-.sidebar-menu a.active {
-    background: rgba(255,255,255,.2);
-    color: white;
-}
-
-.sidebar-menu a span { font-size: 18px; }
-
-.sidebar-menu .logout-link {
-    margin-top: auto;
-    border-top: 1px solid rgba(255,255,255,.2);
-    padding-top: 15px;
-}
-
-/* MAIN */
-.main {
-    margin-left: 250px;
-    padding: 25px 30px;
-}
-
-/* HEADER */
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
-.header small {
-    color: #8b80a8;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-.header h1 {
-    font-size: 27px;
-    margin-top: 6px;
-    color: #25203b;
-}
-
-.header p {
-    color: #8990a3;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.avatar {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    background: #6d43c1;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 17px;
-}
-
-.profile-info h4 { font-size: 13px; }
-.profile-info p { font-size: 11px; margin-top: 4px; }
-
-/* INTRO */
-.intro-card {
-    background: linear-gradient(110deg, #45217f, #8c59ce);
-    color: white;
-    padding: 25px 30px;
-    border-radius: 15px;
-    margin-bottom: 23px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-}
-
-.intro-card h2 {
-    font-size: 21px;
-    margin-bottom: 9px;
-}
-
-.intro-card p {
-    color: #eee5ff;
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.intro-icon { font-size: 55px; }
-
-/* SETTINGS PANELS */
-.settings-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: start;
-}
-
-.panel {
-    background: white;
-    padding: 23px;
-    border-radius: 13px;
-    box-shadow: 0 3px 15px rgba(35,25,70,.04);
-    margin-bottom: 20px;
-}
-
-.panel h3 {
-    font-size: 16px;
-    color: #30234c;
-    margin-bottom: 8px;
-}
-
-.description {
-    color: #8990a3;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 21px;
-}
-
-.field { margin-bottom: 17px; }
-
-label {
-    display: block;
-    font-size: 12px;
-    font-weight: bold;
-    color: #51446f;
-    margin-bottom: 8px;
-}
-
-input, select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #e2deec;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #30234c;
-    background: white;
-    outline: none;
-}
-
-input:focus, select:focus {
-    border-color: #7045c2;
-    box-shadow: 0 0 0 3px #7045c21a;
-}
-
-input:disabled {
-    background: #f5f4f8;
-    color: #888;
-    cursor: not-allowed;
-}
-
-button {
-    border: none;
-    padding: 11px 17px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.primary {
-    background: #5144a5;
-    color: white;
-}
-
-.primary:hover { background: #403487; }
-
-.secondary {
-    background: #eeeaf7;
-    color: #5144a5;
-}
-
-.secondary:hover { background: #e2dcf3; }
-
-.danger {
-    background: #fee2e2;
-    color: #dc2626;
-}
-
-.danger:hover { background: #fecaca; }
-
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-/* NOTIFICATION ROWS */
-.setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 15px 0;
-    border-bottom: 1px solid #f0edf5;
-}
-
-.setting-row:last-child { border-bottom: none; }
-
-.setting-row strong {
-    font-size: 12px;
-    color: #30234c;
-}
-
-.setting-row small {
-    display: block;
-    font-size: 11px;
-    color: #999;
-    margin-top: 5px;
-    line-height: 1.5;
-}
-
-input[type="checkbox"] {
-    width: 19px;
-    height: 19px;
-    accent-color: #7045c2;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-/* NOTICE AND MESSAGE */
-.notice {
-    background: #f0eaff;
-    color: #5144a5;
-    padding: 13px;
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.7;
-    margin-bottom: 17px;
-}
-
-.status-message {
-    display: none;
-    margin-top: 13px;
-    padding: 11px;
-    background: #ecfdf5;
-    color: #15803d;
-    border-radius: 7px;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.status-message.show { display: block; }
-
-.status-message.error {
-    background: #fff1f1;
-    color: #dc2626;
-}
-
-/* FOOTER */
-.footer {
-    text-align: center;
-    color: #a0a4b2;
-    font-size: 11px;
-    padding: 15px 5px;
-}
-
-/* RESPONSIVE */
-@media(max-width:1100px) {
-    .settings-grid { grid-template-columns: 1fr; }
-}
-
-/* KEEP FULL SIDEBAR VISIBLE */
-@media(max-width:800px) {
-    .sidebar {
-        width: 250px;
-        padding: 25px 18px;
-    }
-
-    .logo {
-        justify-content: flex-start;
-    }
-
-    .logo-text,
-    .sidebar-menu a .menu-text {
-        display: block;
-    }
-
-    .sidebar-menu a {
-        justify-content: flex-start;
-    }
-
-    .main {
-        margin-left: 250px;
-        padding: 20px;
-    }
-}
-
-@media(max-width:550px) {
-    .main { padding: 14px; }
-    .header h1 { font-size: 22px; }
-    .profile-info { display: none; }
-    .intro-card { padding: 20px; }
-    .intro-card h2 { font-size: 18px; }
-    .intro-icon { font-size: 40px; }
-    .panel { padding: 17px; }
-    .actions button { flex: 1; }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7ff;color:#1e293b}
+.sidebar{width:250px;height:100vh;position:fixed;left:0;top:0;padding:25px 18px;background:linear-gradient(180deg,#5427a8,#352071);color:white;display:flex;flex-direction:column;z-index:100}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:35px}
+.logo-icon{font-size:35px}
+.logo h2{font-size:21px}
+.logo p{font-size:11px;opacity:.8;margin-top:4px}
+.sidebar-menu{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto}
+.sidebar-menu a,.sidebar-logout a{text-decoration:none;color:#eee8ff;padding:13px 14px;border-radius:9px;font-size:14px;display:flex;align-items:center;gap:12px;transition:.3s}
+.sidebar-menu a:hover,.sidebar-menu a.active,.sidebar-logout a:hover{background:rgba(255,255,255,.2);color:white}
+.sidebar-menu a span,.sidebar-logout a span:first-child{font-size:18px}
+.sidebar-logout{padding-top:12px;margin-top:12px;border-top:1px solid rgba(255,255,255,.2);flex-shrink:0}
+.main{margin-left:250px;padding:25px 30px;min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;gap:15px}
+.header small{color:#8b80a8;font-size:11px;font-weight:bold;letter-spacing:1px}
+.header h1{font-size:27px;margin-top:6px;color:#25203b}
+.header p{color:#8990a3;font-size:13px;margin-top:6px}
+.profile{display:flex;align-items:center;gap:12px}
+.avatar{width:43px;height:43px;border-radius:50%;background:#6d43c1;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px}
+.profile-info h4{font-size:13px}
+.profile-info p{font-size:11px;margin-top:4px}
+.intro-card{background:linear-gradient(110deg,#45217f,#8c59ce);color:white;padding:25px 30px;border-radius:15px;margin-bottom:23px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.intro-card h2{font-size:21px;margin-bottom:9px}
+.intro-card p{color:#eee5ff;font-size:13px;line-height:1.7}
+.intro-icon{font-size:55px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.panel{background:white;padding:23px;border-radius:13px;box-shadow:0 3px 15px rgba(35,25,70,.04);margin-bottom:20px}
+.panel h3{font-size:16px;color:#30234c;margin-bottom:8px}
+.description{color:#8990a3;font-size:12px;line-height:1.6;margin-bottom:21px}
+.field{margin-bottom:17px}
+label{display:block;font-size:12px;font-weight:bold;color:#51446f;margin-bottom:8px}
+input,select{width:100%;padding:12px;border:1px solid #e2deec;border-radius:8px;font-size:13px;color:#30234c;background:white;outline:none}
+input:focus,select:focus{border-color:#7045c2;box-shadow:0 0 0 3px #7045c21a}
+input:disabled{background:#f5f4f8;color:#888;cursor:not-allowed}
+button{border:none;padding:11px 17px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;transition:.2s}
+.primary{background:#5144a5;color:white}
+.primary:hover{background:#403487}
+.secondary{background:#eeeaf7;color:#5144a5}
+.secondary:hover{background:#e2dcf3}
+.danger{background:#fee2e2;color:#dc2626}
+.danger:hover{background:#fecaca}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #f0edf5}
+.setting-row:last-child{border-bottom:none}
+.setting-row strong{font-size:12px;color:#30234c}
+.setting-row small{display:block;font-size:11px;color:#999;margin-top:5px;line-height:1.5}
+input[type=checkbox]{width:19px;height:19px;accent-color:#7045c2;cursor:pointer;flex-shrink:0}
+.notice{background:#f0eaff;color:#5144a5;padding:13px;border-radius:8px;font-size:12px;line-height:1.7;margin-bottom:17px}
+.status-message{display:none;margin-top:13px;padding:11px;background:#ecfdf5;color:#15803d;border-radius:7px;font-size:12px;line-height:1.5}
+.status-message.show{display:block}
+.status-message.error{background:#fff1f1;color:#dc2626}
+.footer{text-align:center;color:#a0a4b2;font-size:11px;padding:15px 5px}
+@media(max-width:1100px){.settings-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.sidebar{width:75px;padding:20px 10px}.logo{justify-content:center}.logo-text,.menu-text{display:none}.sidebar-menu a,.sidebar-logout a{justify-content:center;padding:13px 6px}.main{margin-left:75px;padding:20px}}
+@media(max-width:550px){.main{padding:14px}.header h1{font-size:22px}.profile-info{display:none}.intro-card{padding:20px}.intro-card h2{font-size:18px}.intro-icon{font-size:40px}.panel{padding:17px}.actions button{flex:1}}
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar">
     <div class="logo">
         <div class="logo-icon">🥬</div>
@@ -392,25 +83,24 @@ input[type="checkbox"] {
         <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
         <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
         <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
         <a href="users.html"><span>👥</span><span class="menu-text">Users</span></a>
         <a href="settings.html" class="active"><span>⚙️</span><span class="menu-text">Settings</span></a>
-
-        <a href="#" class="logout-link" onclick="logout(event)">
-            <span>🚪</span><span class="menu-text">Logout</span>
-        </a>
     </nav>
+
+    <div class="sidebar-logout">
+        <a href="#" id="settingsLogout"><span>🚪</span><span class="menu-text">Logout</span></a>
+    </div>
 </aside>
 
-<!-- MAIN -->
 <main class="main">
-
     <header class="header">
         <div>
             <small>PERISHABLE STOCK MANAGEMENT</small>
             <h1>Settings</h1>
             <p>Manage your profile and application preferences.</p>
         </div>
-
         <div class="profile">
             <div class="avatar" id="avatar">U</div>
             <div class="profile-info">
@@ -420,95 +110,65 @@ input[type="checkbox"] {
         </div>
     </header>
 
-    <!-- INTRO -->
     <section class="intro-card">
         <div>
             <h2>Application Settings ⚙️</h2>
-            <p>
-                Manage your account information, customize your application,
-                control notifications and export your application preferences.
-            </p>
+            <p>Manage your account information, customize your application, control notifications and export your application preferences.</p>
         </div>
         <div class="intro-icon">🌿</div>
     </section>
 
     <section class="settings-grid">
-
-        <!-- PROFILE -->
         <div class="panel">
             <h3>👤 Profile Settings</h3>
             <p class="description">View your current Fresh First account information.</p>
-
             <div class="field">
-                <label>Full Name</label>
-                <input type="text" id="fullName" placeholder="Full name" disabled>
+                <label for="fullName">Full Name</label>
+                <input id="fullName" placeholder="Full name" disabled>
             </div>
-
             <div class="field">
-                <label>Username</label>
-                <input type="text" id="username" placeholder="Username" disabled>
+                <label for="username">Username</label>
+                <input id="username" placeholder="Username" disabled>
             </div>
-
             <div class="field">
-                <label>Role</label>
-                <input type="text" id="role" placeholder="Role" disabled>
+                <label for="role">Role</label>
+                <input id="role" placeholder="Role" disabled>
             </div>
-
-            <div class="notice">
-                Account details are managed by your administrator.
-                Contact the administrator if your profile information needs updating.
-            </div>
+            <div class="notice">Account details are managed by your administrator. Contact the administrator if your profile information needs updating.</div>
         </div>
 
-        <!-- PASSWORD -->
         <div class="panel">
-            <h3>🔐 Change Password</h3>
-            <p class="description">Password changes require backend support.</p>
-
+            <h3>🌡️ System Threshold Settings</h3>
+            <p class="description">Configure backend threshold defaults (Admin only).</p>
             <div class="field">
-                <label>Current Password</label>
-                <input type="password" id="currentPassword"
-                       placeholder="Enter current password"
-                       autocomplete="current-password">
+                <label for="expiryThreshold">Near Expiry Threshold (Days)</label>
+                <input type="number" id="expiryThreshold" min="0" max="365" step="1" placeholder="Example: 3">
             </div>
-
             <div class="field">
-                <label>New Password</label>
-                <input type="password" id="newPassword"
-                       placeholder="Enter new password"
-                       autocomplete="new-password">
+                <label for="criticalThreshold">Critical Threshold (Days)</label>
+                <input type="number" id="criticalThreshold" min="0" max="365" step="1" placeholder="Example: 0">
             </div>
-
             <div class="field">
-                <label>Confirm New Password</label>
-                <input type="password" id="confirmPassword"
-                       placeholder="Confirm new password"
-                       autocomplete="new-password">
+                <label for="defaultTemperature">Default Storage Temperature (°C)</label>
+                <input type="number" id="defaultTemperature" min="-50" max="100" step="0.1" placeholder="Example: 4">
             </div>
-
-            <button class="primary" onclick="requestPasswordChange()">
-                Change Password
-            </button>
-
-            <div class="status-message" id="passwordMessage"></div>
+            <button class="primary" id="saveSystemSettingsButton">Save System Settings</button>
+            <div class="status-message" id="systemSettingsMessage"></div>
         </div>
 
-        <!-- PREFERENCES -->
         <div class="panel">
             <h3>⚙️ Application Preferences</h3>
             <p class="description">Customize your Fresh First application view.</p>
-
             <div class="field">
-                <label>Date Format</label>
+                <label for="dateFormat">Date Format</label>
                 <select id="dateFormat">
                     <option value="DD/MM/YYYY">DD/MM/YYYY</option>
                     <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                 </select>
             </div>
-
             <div class="field">
-                <label>Default Stock View</label>
+                <label for="stockView">Default Stock View</label>
                 <select id="stockView">
                     <option value="all">All Products</option>
                     <option value="safe">Safe Products</option>
@@ -516,284 +176,47 @@ input[type="checkbox"] {
                     <option value="unsafe">Unsafe Products</option>
                 </select>
             </div>
-
             <div class="actions">
-                <button class="primary" onclick="savePreferences()">Save Preferences</button>
-                <button class="secondary" onclick="resetPreferences()">Reset</button>
+                <button class="primary" id="savePreferencesButton">Save Preferences</button>
+                <button class="secondary" id="resetPreferencesButton">Reset</button>
             </div>
-
             <div class="status-message" id="preferenceMessage"></div>
         </div>
 
-        <!-- NOTIFICATIONS -->
         <div class="panel">
             <h3>🔔 Notification Settings</h3>
             <p class="description">Choose which alerts you want to display.</p>
-
             <div class="setting-row">
-                <div>
-                    <strong>Expiry Alerts</strong>
-                    <small>Products nearing their expiry date.</small>
-                </div>
+                <div><strong>Expiry Alerts</strong><small>Products nearing their expiry date.</small></div>
                 <input type="checkbox" id="expiryAlert">
             </div>
-
             <div class="setting-row">
-                <div>
-                    <strong>Temperature Alerts</strong>
-                    <small>Storage temperature outside allowed limits.</small>
-                </div>
+                <div><strong>Temperature Alerts</strong><small>Storage temperature outside allowed limits.</small></div>
                 <input type="checkbox" id="temperatureAlert">
             </div>
-
             <div class="setting-row">
-                <div>
-                    <strong>Priority Alerts</strong>
-                    <small>Products requiring immediate attention.</small>
-                </div>
+                <div><strong>Priority Alerts</strong><small>Products requiring immediate attention.</small></div>
                 <input type="checkbox" id="priorityAlert">
             </div>
-
             <br>
-
-            <button class="primary" onclick="saveNotifications()">
-                Save Notifications
-            </button>
-
+            <button class="primary" id="saveNotificationsButton">Save Notifications</button>
             <div class="status-message" id="notificationMessage"></div>
         </div>
-
     </section>
 
-    <!-- DATA MANAGEMENT -->
     <section class="panel">
         <h3>📁 Data Management</h3>
         <p class="description">Export a backup of browser-stored application data.</p>
-
-        <div class="notice">
-            This export includes only data stored in this browser.
-            It does not export your complete MySQL database.
-            Do not clear browser data to delete actual inventory records.
-        </div>
-
+        <div class="notice">This export includes only data stored in this browser. It does not export your complete MySQL database. Do not clear browser data to delete actual inventory records.</div>
         <div class="actions">
-            <button class="primary" onclick="exportData()">
-                📥 Export Application Data
-            </button>
+            <button class="primary" id="exportDataButton">📥 Export Application Data</button>
         </div>
-
         <div class="status-message" id="dataMessage"></div>
     </section>
 
-    <footer class="footer">
-        Fresh First – Perishable Stock Management and Verification System
-    </footer>
-
+    <footer class="footer">Fresh First – Perishable Stock Management and Verification System</footer>
 </main>
 
-<script>
-const SETTINGS_KEY = "freshFirstSettings";
-
-function getUser() {
-    try {
-        return JSON.parse(localStorage.getItem("user") || "{}");
-    } catch (error) {
-        return {};
-    }
-}
-
-function getSettings() {
-    try {
-        return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-    } catch (error) {
-        return {};
-    }
-}
-
-function showMessage(id, message, isError = false) {
-    const element = document.getElementById(id);
-
-    element.textContent = message;
-    element.classList.add("show");
-    element.classList.toggle("error", isError);
-
-    setTimeout(() => {
-        element.classList.remove("show");
-    }, 4000);
-}
-
-function loadSettings() {
-    const user = getUser();
-
-    const fullName = user.fullName || user.full_name || "";
-    const username = user.username || localStorage.getItem("username") || "";
-    const role = user.role || localStorage.getItem("role") || "Not available";
-
-    document.getElementById("fullName").value = fullName;
-    document.getElementById("username").value = username;
-    document.getElementById("role").value = role;
-
-    document.getElementById("profileName").textContent =
-        fullName || username || "User";
-
-    document.getElementById("profileRole").textContent =
-        String(role).toUpperCase();
-
-    document.getElementById("avatar").textContent =
-        (fullName || username || "U").charAt(0).toUpperCase();
-
-    const settings = getSettings();
-
-    document.getElementById("dateFormat").value =
-        settings.dateFormat || "DD/MM/YYYY";
-
-    document.getElementById("stockView").value =
-        settings.stockView || "all";
-
-    document.getElementById("expiryAlert").checked =
-        settings.expiryAlert !== false;
-
-    document.getElementById("temperatureAlert").checked =
-        settings.temperatureAlert !== false;
-
-    document.getElementById("priorityAlert").checked =
-        settings.priorityAlert !== false;
-}
-
-function savePreferences() {
-    const settings = getSettings();
-
-    settings.dateFormat = document.getElementById("dateFormat").value;
-    settings.stockView = document.getElementById("stockView").value;
-
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-
-    showMessage("preferenceMessage", "Preferences saved successfully.");
-}
-
-function resetPreferences() {
-    if (!confirm("Reset application preferences to default?")) {
-        return;
-    }
-
-    const settings = getSettings();
-
-    settings.dateFormat = "DD/MM/YYYY";
-    settings.stockView = "all";
-
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-
-    document.getElementById("dateFormat").value = "DD/MM/YYYY";
-    document.getElementById("stockView").value = "all";
-
-    showMessage("preferenceMessage", "Preferences reset successfully.");
-}
-
-function saveNotifications() {
-    const settings = getSettings();
-
-    settings.expiryAlert = document.getElementById("expiryAlert").checked;
-    settings.temperatureAlert = document.getElementById("temperatureAlert").checked;
-    settings.priorityAlert = document.getElementById("priorityAlert").checked;
-
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-
-    showMessage("notificationMessage", "Notification settings saved.");
-}
-
-function requestPasswordChange() {
-    const current = document.getElementById("currentPassword").value;
-    const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-
-    if (!current || !newPassword || !confirmPassword) {
-        showMessage("passwordMessage", "Please fill in all password fields.", true);
-        return;
-    }
-
-    if (newPassword.length < 8) {
-        showMessage("passwordMessage", "New password must contain at least 8 characters.", true);
-        return;
-    }
-
-    if (newPassword !== confirmPassword) {
-        showMessage("passwordMessage", "New password and confirmation do not match.", true);
-        return;
-    }
-
-    showMessage(
-        "passwordMessage",
-        "Password change is not connected yet. Backend support is required.",
-        true
-    );
-}
-
-function exportData() {
-    const keys = [
-        "freshFirstProducts",
-        "freshFirstCategories",
-        "freshFirstVerifications",
-        "freshFirstActions",
-        "freshFirstHistory",
-        "freshFirstUsers",
-        SETTINGS_KEY
-    ];
-
-    const data = {};
-
-    keys.forEach(key => {
-        const value = localStorage.getItem(key);
-
-        if (value !== null) {
-            try {
-                data[key] = JSON.parse(value);
-            } catch (error) {
-                data[key] = value;
-            }
-        }
-    });
-
-    const file = new Blob(
-        [JSON.stringify(data, null, 4)],
-        { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "FreshFirst_Backup.json";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    showMessage("dataMessage", "Application backup downloaded.");
-}
-
-async function logout(event) {
-    if (event) event.preventDefault();
-
-    try {
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-    } catch (error) {
-        console.error("Logout request failed:", error);
-    }
-
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-
-    window.location.href = "login.html";
-}
-
-document.addEventListener("DOMContentLoaded", loadSettings);
-</script>
-
+<script src="js/settings.js"></script>
 </body>
 </html>

@@ -1,24 +1,20 @@
 
 // =============================================
 // FRESH FIRST - STOCK MANAGEMENT
-// Frontend connected to Flask API
 // =============================================
 
 document.addEventListener("DOMContentLoaded", () => {
-
     const API = "";
+    const $ = id => document.getElementById(id);
 
     let products = [];
     let categories = [];
     let editingProductId = null;
 
-    const $ = id => document.getElementById(id);
-
     const form = $("productForm");
     const table = $("productTable");
     const categorySelect = $("category");
     const saveButton = $("saveButton");
-
     const TABLE_COLUMNS = 10;
 
     // =============================================
@@ -37,7 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showMessage(message, error = false) {
         const box = $("stockMessage");
-
         if (!box) return;
 
         box.textContent = message;
@@ -64,9 +59,12 @@ document.addEventListener("DOMContentLoaded", () => {
             throw new Error("The server returned an invalid response.");
         }
 
-        if (response.status === 401) {
-            window.location.href = "login.html";
-            throw new Error("Please login again.");
+        if (response.status === 401 || response.status === 403) {
+            if (response.status === 401) {
+                window.location.href = "login.html";
+            }
+
+            throw new Error(data.message || "You are not authorized.");
         }
 
         if (!response.ok || data.status !== "success") {
@@ -79,7 +77,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function formatDate(value) {
         if (!value) return "—";
 
-        const date = new Date(String(value).substring(0, 10) + "T00:00:00");
+        const date = new Date(
+            String(value).substring(0, 10) + "T00:00:00"
+        );
 
         if (Number.isNaN(date.getTime())) return "—";
 
@@ -97,9 +97,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const amount = Number(value);
 
-        if (!Number.isFinite(amount)) return "—";
-
-        return "₹" + amount.toFixed(2);
+        return Number.isFinite(amount)
+            ? "₹" + amount.toFixed(2)
+            : "—";
     }
 
     // =============================================
@@ -113,27 +113,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const name = user.full_name || user.username || "User";
         const role = user.role || "";
 
-        if ($("profileName")) {
-            $("profileName").textContent = name;
-        }
-
-        if ($("profileRole")) {
-            $("profileRole").textContent = role;
-        }
-
-        if ($("avatar")) {
-            $("avatar").textContent = name.charAt(0).toUpperCase();
-        }
-
-        if ($("dropdownName")) {
-            $("dropdownName").textContent = name;
-        }
-
-        if ($("dropdownRole")) {
-            $("dropdownRole").textContent = role;
-        }
+        if ($("profileName")) $("profileName").textContent = name;
+        if ($("profileRole")) $("profileRole").textContent = role;
+        if ($("avatar")) $("avatar").textContent = name.charAt(0).toUpperCase();
+        if ($("dropdownName")) $("dropdownName").textContent = name;
+        if ($("dropdownRole")) $("dropdownRole").textContent = role;
 
         localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("freshFirstUser", JSON.stringify(user));
         localStorage.setItem("username", user.username || "");
         localStorage.setItem("role", role);
 
@@ -142,14 +129,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.toggleProfileMenu = function(event) {
         event?.stopPropagation();
-        $("profileDropdown")?.classList.toggle("show");
+
+        const dropdown = $("profileDropdown");
+        const trigger = $("profileTrigger");
+
+        if (!dropdown || !trigger) return;
+
+        const isOpen = dropdown.classList.toggle("show");
+        trigger.setAttribute("aria-expanded", String(isOpen));
     };
 
     document.addEventListener("click", event => {
-        const wrapper = document.querySelector(".profile-wrapper");
+        const container = $("profileContainer");
+        const dropdown = $("profileDropdown");
+        const trigger = $("profileTrigger");
 
-        if (wrapper && !wrapper.contains(event.target)) {
-            $("profileDropdown")?.classList.remove("show");
+        if (container && !container.contains(event.target)) {
+            dropdown?.classList.remove("show");
+            trigger?.setAttribute("aria-expanded", "false");
         }
     });
 
@@ -164,87 +161,55 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Logout error:", error);
         }
 
-        localStorage.removeItem("user");
-        localStorage.removeItem("username");
-        localStorage.removeItem("role");
+        [
+            "user",
+            "freshFirstUser",
+            "username",
+            "role"
+        ].forEach(key => localStorage.removeItem(key));
 
         window.location.href = "login.html";
     };
 
     // =============================================
     // PRODUCT IMAGES
-    // Uses images saved inside frontend/images/products
+    // Images: frontend/images/products/
     // =============================================
 
+    const DEFAULT_FALLBACK_IMAGE =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%23f0eafa'/%3E%3Ctext x='50%25' y='54%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%A5%AC%3C/text%3E%3C/svg%3E";
+
     const productImageNames = [
-    // FRUITS
-    "apple",
-    "banana",
-    "chikoo",
-    "coconut",
-    "dragonfruit",
-    "grapes",
-    "guava",
-    "jackfruit",
-    "kiwi",
-    "lemon",
-    "mango",
-    "orange",
-    "papaya",
-    "pineapple",
-    "pomegranate",
-    "strawberry",
-    "sweetlime",
-    "watermelon",
+        "apple", "banana", "chikoo", "coconut",
+        "dragonfruit", "drogonfruit", "grapes", "guava", "jackfruit",
+        "kiwi", "lemon", "mango", "orange", "papaya",
+        "pineapple", "pomegranate", "strawberry",
+        "sweetlime", "watermelon",
 
-    // VEGETABLES
-    "beans",
-    "beetroot",
-    "brinjal",
-    "broccoli",
-    "cabbage",
-    "capsicum",
-    "carrot",
-    "cauliflower",
-    "cucumber",
-    "mushroom",
-    "onion",
-    "peas",
-    "potato",
-    "pumpkin",
-    "radish",
-    "spinach",
-    "sweetcorn",
-    "tomato",
+        "beans", "beetroot", "brinjal", "broccoli",
+        "cabbage", "capsicum", "carrot", "cauliflower",
+        "cucumber", "mushroom", "onion", "peas",
+        "potato", "pumpkin", "radish", "spinach",
+        "sweetcorn", "tomato",
 
-    // DAIRY PRODUCTS
-    "butter",
-    "buttermilk",
-    "cheese",
-    "cream",
-    "curd",
-    "ghee",
-    "milk",
-    "paneer",
-    "yogurt",
+        "butter", "buttermilk", "cheese", "cream",
+        "curd", "ghee", "milk", "paneer", "yogurt",
 
-    // BAKERY PRODUCTS
-    "bread",
-    "bun",
-    "biscuit",
-    "cake",
-    "croissant",
-    "donut",
-
-];
+        "bread", "bun", "biscuit", "cake",
+        "croissant", "donut"
+    ];
 
     function findProductImageName(productName) {
         const name = String(productName || "")
             .toLowerCase()
             .replace(/[^a-z0-9]/g, "");
 
+        if (name.includes("dragonfruit")) {
+            return "drogonfruit";
+        }
+
         return productImageNames.find(item =>
-            name === item || name.startsWith(item)
+            name === item || name.includes(item)
         ) || null;
     }
 
@@ -254,7 +219,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const imageName = findProductImageName(productName);
 
         if (!imageName) {
-            img.src = "images/freshfirst-logo.png";
+            img.onerror = null;
+            img.src = DEFAULT_FALLBACK_IMAGE;
             return;
         }
 
@@ -264,12 +230,12 @@ document.addEventListener("DOMContentLoaded", () => {
         function tryNextImage() {
             if (index >= extensions.length) {
                 img.onerror = null;
-                img.src = "images/freshfirst-logo.png";
+                img.src = DEFAULT_FALLBACK_IMAGE;
                 return;
             }
 
-            img.src = `images/products/${imageName}.${extensions[index]}`;
-            index++;
+            img.src =
+                `images/products/${imageName}.${extensions[index++]}`;
         }
 
         img.onerror = tryNextImage;
@@ -282,9 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const imageText = $("productImageText");
 
         if (!name) {
-            if (preview) {
-                preview.src = "images/freshfirst-logo.png";
-            }
+            if (preview) preview.src = DEFAULT_FALLBACK_IMAGE;
 
             if (imageText) {
                 imageText.textContent =
@@ -294,9 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (imageText) {
-            imageText.textContent = `Image for ${name}`;
-        }
+        if (imageText) imageText.textContent = `Image for ${name}`;
 
         setProductImage(preview, name);
     }
@@ -312,6 +274,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         categories = data.categories || [];
 
+        const categoryFilter = $("categoryFilter");
+
         if (categorySelect) {
             const previousValue = categorySelect.value;
 
@@ -320,39 +284,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
             categories.forEach(category => {
                 const option = document.createElement("option");
-
                 option.value = category.category_name;
                 option.textContent = category.category_name;
-
                 categorySelect.appendChild(option);
             });
 
             categorySelect.value = previousValue;
         }
 
-        const categoryFilter = $("categoryFilter");
-
         if (categoryFilter) {
-            const previousFilter = categoryFilter.value;
+            const previousValue = categoryFilter.value;
 
             categoryFilter.innerHTML =
                 '<option value="">All Categories</option>';
 
             categories.forEach(category => {
                 const option = document.createElement("option");
-
                 option.value = category.category_name;
                 option.textContent = category.category_name;
-
                 categoryFilter.appendChild(option);
             });
 
-            categoryFilter.value = previousFilter;
+            categoryFilter.value = previousValue;
         }
     }
 
     // =============================================
-    // PRODUCT PRIORITY AND STATUS
+    // PRIORITY AND STATUS
     // =============================================
 
     function getPriority(product) {
@@ -366,9 +324,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (priority === "HIGH") return "Warning";
         if (priority === "MEDIUM") return "Near Expiry";
         if (priority === "INSPECTION") return "Inspection";
-        if (priority === "LOW") return "Safe";
 
-        return "Inspection";
+        return "Safe";
     }
 
     function getStatusClass(status) {
@@ -388,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =============================================
-    // PRODUCT PRICE AND STOCK VALUE
+    // PRICE AND STOCK VALUE
     // =============================================
 
     function getUnitPrice(product) {
@@ -399,7 +356,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const price = Number(value);
-
         return Number.isFinite(price) ? price : null;
     }
 
@@ -429,9 +385,19 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
         }
 
-        const data = await apiRequest("/api/products");
-
-        products = data.products || [];
+        try {
+            const data = await apiRequest("/api/products");
+            products = data.products || [];
+        } catch (error) {
+            console.warn("/api/products failed, falling back to /api/priority:", error.message);
+            const fallbackData = await apiRequest("/api/priority");
+            products = fallbackData.products || [];
+            showMessage(
+                "Loaded via /api/priority fallback because /api/products failed (" +
+                error.message + ").",
+                true
+            );
+        }
 
         renderProducts();
         updateSummary();
@@ -460,53 +426,36 @@ document.addEventListener("DOMContentLoaded", () => {
             const priority = getPriority(product);
             const unitPrice = getUnitPrice(product);
             const stockValue = getStockValue(product);
+            const productId = Number(product.product_id);
 
             const temperature =
                 product.storage_temperature == null
                     ? "Not specified"
                     : `${escapeHTML(product.storage_temperature)} °C`;
 
-            const productId = Number(product.product_id);
-
             return `
                 <tr>
                     <td>
                         <div class="product-cell">
                             <img
-                                src="images/freshfirst-logo.png"
+                                src="${DEFAULT_FALLBACK_IMAGE}"
                                 alt="${escapeHTML(product.product_name)}"
-                                data-product-image="${escapeHTML(product.product_name)}"
-                            >
-                            <strong>
-                                ${escapeHTML(product.product_name)}
-                            </strong>
+                                data-product-image="${escapeHTML(product.product_name)}">
+                            <strong>${escapeHTML(product.product_name)}</strong>
                         </div>
                     </td>
 
-                    <td>
-                        ${escapeHTML(product.category_name || "—")}
-                    </td>
+                    <td>${escapeHTML(product.category_name || "—")}</td>
 
                     <td>
                         ${escapeHTML(product.quantity ?? "—")}
                         ${escapeHTML(product.unit || "")}
                     </td>
 
-                    <td class="price">
-                        ${formatMoney(unitPrice)}
-                    </td>
-
-                    <td class="price">
-                        ${formatMoney(stockValue)}
-                    </td>
-
-                    <td>
-                        ${formatDate(product.expiry_date)}
-                    </td>
-
-                    <td>
-                        ${temperature}
-                    </td>
+                    <td class="price">${formatMoney(unitPrice)}</td>
+                    <td class="price">${formatMoney(stockValue)}</td>
+                    <td>${formatDate(product.expiry_date)}</td>
+                    <td>${temperature}</td>
 
                     <td>
                         <span class="status ${getPriorityClass(priority)}">
@@ -515,22 +464,27 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        <span class="status active">
-                            Active
+                        <span class="status ${getStatusClass(status)}">
+                            ${escapeHTML(status)}
                         </span>
                     </td>
 
                     <td>
-                        <button
-                            type="button"
+                        <button type="button"
+                            class="action-btn view-btn"
+                            data-action="view"
+                            data-id="${productId}">
+                            View
+                        </button>
+
+                        <button type="button"
                             class="action-btn edit-btn"
                             data-action="edit"
                             data-id="${productId}">
                             Edit
                         </button>
 
-                        <button
-                            type="button"
+                        <button type="button"
                             class="action-btn archive-btn"
                             data-action="archive"
                             data-id="${productId}">
@@ -557,18 +511,10 @@ document.addEventListener("DOMContentLoaded", () => {
             getStatus(product) === "Safe"
         ).length;
 
-        const attention = total - safe;
-
-        if ($("totalCount")) {
-            $("totalCount").textContent = total;
-        }
-
-        if ($("safeCount")) {
-            $("safeCount").textContent = safe;
-        }
-
+        if ($("totalCount")) $("totalCount").textContent = total;
+        if ($("safeCount")) $("safeCount").textContent = safe;
         if ($("attentionCount")) {
-            $("attentionCount").textContent = attention;
+            $("attentionCount").textContent = total - safe;
         }
     }
 
@@ -577,23 +523,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // =============================================
 
     function applyFilters() {
-        const search = $("searchInput")?.value
-            .toLowerCase()
-            .trim() || "";
-
+        const search = $("searchInput")?.value.toLowerCase().trim() || "";
         const selectedCategory = $("categoryFilter")?.value || "";
         const selectedPriority = $("priorityFilter")?.value || "";
         const selectedStatus = $("statusFilter")?.value || "active";
 
-        // Current GET /api/products provides the products
-        // available to this page. Archived product retrieval
-        // requires a separate backend endpoint.
         if (selectedStatus === "archived") {
             table.innerHTML = `
                 <tr>
                     <td colspan="${TABLE_COLUMNS}" class="empty">
-                        Archived product listing is not available through
-                        the current backend API.
+                        Archived products require backend API support.
                     </td>
                 </tr>
             `;
@@ -603,20 +542,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const filtered = products.filter(product => {
             const name = String(product.product_name || "").toLowerCase();
             const category = String(product.category_name || "").toLowerCase();
-            const priority = getPriority(product);
 
-            const matchesSearch =
-                name.includes(search) || category.includes(search);
-
-            const matchesCategory =
-                !selectedCategory ||
-                product.category_name === selectedCategory;
-
-            const matchesPriority =
-                !selectedPriority ||
-                priority === selectedPriority;
-
-            return matchesSearch && matchesCategory && matchesPriority;
+            return (
+                (!search || name.includes(search) || category.includes(search)) &&
+                (!selectedCategory ||
+                    product.category_name === selectedCategory) &&
+                (!selectedPriority ||
+                    getPriority(product) === selectedPriority)
+            );
         });
 
         renderProducts(filtered);
@@ -625,7 +558,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("searchInput")?.addEventListener("input", applyFilters);
     $("categoryFilter")?.addEventListener("change", applyFilters);
     $("priorityFilter")?.addEventListener("change", applyFilters);
-
     $("statusFilter")?.addEventListener("change", applyFilters);
 
     // =============================================
@@ -634,7 +566,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.resetForm = function() {
         form?.reset();
-
         editingProductId = null;
 
         if ($("formTitle")) {
@@ -657,16 +588,16 @@ document.addEventListener("DOMContentLoaded", () => {
     form?.addEventListener("submit", async event => {
         event.preventDefault();
 
-        const productName = $("productName")?.value.trim();
-        const category = categorySelect?.value;
-        const quantityText = $("quantity")?.value.trim();
+        const productName = $("productName").value.trim();
+        const category = categorySelect.value;
+        const quantityText = $("quantity").value.trim();
         const quantity = Number(quantityText);
-        const unit = $("unit")?.value;
+        const unit = $("unit").value;
 
-        const unitPriceText = $("unitPrice")?.value.trim();
-        const purchaseDate = $("purchaseDate")?.value || null;
-        const expiryDate = $("expiryDate")?.value;
-        const temperatureText = $("temperature")?.value.trim();
+        const unitPriceText = $("unitPrice").value.trim();
+        const purchaseDate = $("purchaseDate").value || null;
+        const expiryDate = $("expiryDate").value;
+        const temperatureText = $("temperature").value.trim();
 
         if (!productName || !category || !quantityText || !unit || !expiryDate) {
             showMessage("Please fill all required fields.", true);
@@ -683,8 +614,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (unitPriceText !== "") {
             unitPrice = Number(unitPriceText);
 
-            if (!Number.isFinite(unitPrice) || unitPrice < 0) {
-                showMessage("Enter a valid unit price.", true);
+            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+                showMessage("Unit price must be greater than 0.", true);
                 return;
             }
         }
@@ -699,11 +630,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (temperatureText !== "") {
             temperature = Number(temperatureText);
 
-            if (
-                !Number.isFinite(temperature) ||
-                temperature < -50 ||
-                temperature > 100
-            ) {
+            if (!Number.isFinite(temperature) ||
+                temperature < -50 || temperature > 100) {
                 showMessage(
                     "Enter a valid temperature between -50 and 100.",
                     true
@@ -712,15 +640,16 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        // Field names match Flask parse_product_data() in backend/app.py
         const payload = {
-            productName,
-            category,
-            quantity,
-            unit,
-            unitPrice,
-            purchaseDate,
-            expiryDate,
-            temperature
+            productName: productName,
+            category: category,
+            quantity: quantity,
+            unit: unit,
+            unitPrice: unitPrice,
+            purchaseDate: purchaseDate,
+            expiryDate: expiryDate,
+            storageTemperature: temperature
         };
 
         const editing = editingProductId !== null;
@@ -747,12 +676,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 $("formTitle").textContent = "➕ Add New Product";
             }
 
-            if (saveButton) {
-                saveButton.textContent = "Add Product";
-            }
+            if (saveButton) saveButton.textContent = "Add Product";
 
             updateImagePreview();
-
             await loadProducts();
 
             showMessage(
@@ -766,9 +692,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage(error.message, true);
 
         } finally {
-            if (saveButton) {
-                saveButton.disabled = false;
-            }
+            if (saveButton) saveButton.disabled = false;
         }
     });
 
@@ -778,7 +702,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     table?.addEventListener("click", async event => {
         const button = event.target.closest("button[data-action]");
-
         if (!button) return;
 
         const id = Number(button.dataset.id);
@@ -793,6 +716,43 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (action === "view") {
+            const modal = $("productDetailModal");
+            const content = $("detailContent");
+            const title = $("detailTitle");
+            if (!modal || !content) return;
+
+            const unitPrice = getUnitPrice(product);
+            const stockValue = getStockValue(product);
+            const status = getStatus(product);
+            const priority = getPriority(product);
+            const tempText = product.storage_temperature == null
+                ? "Not specified"
+                : `${product.storage_temperature} °C`;
+            const rangeText =
+                product.min_storage_temp != null && product.max_storage_temp != null
+                    ? `${product.min_storage_temp} °C to ${product.max_storage_temp} °C`
+                    : "Not specified";
+
+            if (title) title.textContent = product.product_name || "Product Details";
+
+            content.innerHTML = `
+                <div class="detail-item"><small>Product ID</small><strong>#${escapeHTML(product.product_id)}</strong></div>
+                <div class="detail-item"><small>Category</small><strong>${escapeHTML(product.category_name || "—")}</strong></div>
+                <div class="detail-item"><small>Quantity</small><strong>${escapeHTML(product.quantity ?? "—")} ${escapeHTML(product.unit || "")}</strong></div>
+                <div class="detail-item"><small>Unit Price</small><strong>${formatMoney(unitPrice)}</strong></div>
+                <div class="detail-item"><small>Stock Value</small><strong>${formatMoney(stockValue)}</strong></div>
+                <div class="detail-item"><small>Purchase Date</small><strong>${formatDate(product.purchase_date)}</strong></div>
+                <div class="detail-item"><small>Expiry Date</small><strong>${formatDate(product.expiry_date)}</strong></div>
+                <div class="detail-item"><small>Storage Temperature</small><strong>${escapeHTML(tempText)}</strong></div>
+                <div class="detail-item"><small>Allowed Range</small><strong>${escapeHTML(rangeText)}</strong></div>
+                <div class="detail-item"><small>Priority / Status</small><strong>${escapeHTML(priority)} (${escapeHTML(status)})</strong></div>
+            `;
+
+            modal.classList.add("show");
+            return;
+        }
+
         if (action === "edit") {
             editingProductId = id;
 
@@ -800,16 +760,11 @@ document.addEventListener("DOMContentLoaded", () => {
             $("category").value = product.category_name || "";
             $("quantity").value = product.quantity ?? "";
             $("unit").value = product.unit || "";
-
-            $("unitPrice").value =
-                product.unit_price ?? product.unitPrice ?? "";
-
+            $("unitPrice").value = product.unit_price ?? "";
             $("purchaseDate").value =
                 String(product.purchase_date || "").substring(0, 10);
-
             $("expiryDate").value =
                 String(product.expiry_date || "").substring(0, 10);
-
             $("temperature").value =
                 product.storage_temperature ?? "";
 
@@ -822,7 +777,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             updateImagePreview();
-
             showMessage("");
 
             form?.scrollIntoView({
@@ -834,11 +788,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (action === "archive") {
-            const confirmed = confirm(
+            if (!confirm(
                 `Are you sure you want to archive ${product.product_name}?`
-            );
-
-            if (!confirmed) return;
+            )) return;
 
             button.disabled = true;
 
@@ -848,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 await loadProducts();
-
+                applyFilters();
                 showMessage("Product archived successfully!");
 
             } catch (error) {
@@ -862,7 +814,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =============================================
-    // INITIALIZE STOCK PAGE
+    // INITIALIZE
     // =============================================
 
     async function initialize() {
@@ -888,10 +840,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Functions available for other frontend scripts
+    $("closeDetailModal")?.addEventListener("click", () => {
+        $("productDetailModal")?.classList.remove("show");
+    });
+
+    $("productDetailModal")?.addEventListener("click", event => {
+        if (event.target === $("productDetailModal")) {
+            $("productDetailModal").classList.remove("show");
+        }
+    });
+
     window.loadStockProducts = loadProducts;
     window.loadStockCategories = loadCategories;
 
     initialize();
-
 });

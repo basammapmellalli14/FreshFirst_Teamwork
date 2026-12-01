@@ -6,18 +6,21 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const loginForm = document.getElementById("loginForm");
-    const usernameInput = document.getElementById("username");
-    const passwordInput = document.getElementById("password");
-    const loginButton = document.getElementById("loginButton");
-    const errorMessage = document.getElementById("errorMessage");
-    const successMessage = document.getElementById("successMessage");
+    const $ = id => document.getElementById(id);
+
+    const loginForm = $("loginForm");
+    const usernameInput = $("username");
+    const passwordInput = $("password");
+    const togglePasswordButton = $("togglePassword");
+    const loginButton = $("loginButton");
+    const errorMessage = $("errorMessage");
+    const successMessage = $("successMessage");
 
     const API = "";
 
-    // ---------------------------------
+    // =====================================
     // MESSAGE FUNCTIONS
-    // ---------------------------------
+    // =====================================
 
     function showError(message) {
         errorMessage.textContent = message;
@@ -36,21 +39,17 @@ document.addEventListener("DOMContentLoaded", function () {
         successMessage.style.display = "none";
     }
 
-    // ---------------------------------
-    // SAFE JSON RESPONSE
-    // ---------------------------------
+    // =====================================
+    // API RESPONSE
+    // =====================================
 
     async function getResponseData(response) {
-        try {
-            return await response.json();
-        } catch (error) {
-            return {};
-        }
+        return await response.json().catch(() => ({}));
     }
 
-    // ---------------------------------
+    // =====================================
     // LOGIN FORM
-    // ---------------------------------
+    // =====================================
 
     loginForm.addEventListener("submit", async function (event) {
 
@@ -70,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            // STEP 1: SEND LOGIN REQUEST
+            // STEP 1: LOGIN
 
             const response = await fetch(API + "/api/login", {
                 method: "POST",
@@ -80,8 +79,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
-                    username: username,
-                    password: password
+                    username,
+                    password
                 })
             });
 
@@ -89,11 +88,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!response.ok || data.status !== "success") {
                 throw new Error(
-                    data.message || "Login failed. Please try again."
+                    data.message || "Invalid username or password."
                 );
             }
 
-            // STEP 2: VERIFY FLASK SESSION
+            // STEP 2: VERIFY SESSION
 
             const userResponse = await fetch(API + "/api/me", {
                 method: "GET",
@@ -105,28 +104,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const userData = await getResponseData(userResponse);
 
-            if (!userResponse.ok || userData.status !== "success") {
+            if (!userResponse.ok ||
+                userData.status !== "success" ||
+                !userData.user) {
                 throw new Error(
-                    userData.message ||
                     "Login successful, but session verification failed."
                 );
             }
 
-            // STEP 3: GET AUTHENTICATED USER
+            // STEP 3: SAVE USER DETAILS
 
-            const user = userData.user || data.user;
+            const user = userData.user;
 
-            if (!user || !user.username) {
-                throw new Error("Unable to retrieve logged-in user details.");
+            if (!user.username) {
+                throw new Error("User information is missing.");
             }
 
-            // STEP 4: SAVE DISPLAY INFORMATION
-
             localStorage.setItem("user", JSON.stringify(user));
+            localStorage.setItem("freshFirstUser", JSON.stringify(user));
             localStorage.setItem("username", user.username);
             localStorage.setItem("role", user.role || "");
 
-            // STEP 5: OPEN DASHBOARD
+            // STEP 4: REDIRECT
 
             showSuccess("Login successful! Opening dashboard...");
 
@@ -138,20 +137,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
             showError(
                 error.message ||
-                "Unable to connect to the backend. Please check the server."
+                "Unable to connect to the backend."
             );
 
         } finally {
 
             loginButton.disabled = false;
             loginButton.textContent = "Login";
-
         }
     });
 
-    // ---------------------------------
+    // =====================================
+    // SHOW / HIDE PASSWORD
+    // =====================================
+
+    if (togglePasswordButton && passwordInput) {
+        togglePasswordButton.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+            passwordInput.type = isHidden ? "text" : "password";
+            togglePasswordButton.textContent = isHidden ? "Hide" : "Show";
+            togglePasswordButton.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+            togglePasswordButton.setAttribute("aria-pressed", String(isHidden));
+        });
+    }
+
+    // =====================================
     // CLEAR ERRORS WHEN TYPING
-    // ---------------------------------
+    // =====================================
 
     usernameInput.addEventListener("input", hideMessages);
     passwordInput.addEventListener("input", hideMessages);

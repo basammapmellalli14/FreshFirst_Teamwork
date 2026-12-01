@@ -1,17 +1,18 @@
 
-/* ==================================================
-   FRESH FIRST - DASHBOARD JAVASCRIPT
-   Database Integrated Dashboard
-================================================== */
+// ==================================================
+// FRESH FIRST - DASHBOARD JAVASCRIPT
+// Database Integrated Dashboard
+// ==================================================
 
 let products = [];
+let categories = [];
 let currentFilter = "ALL";
 let currentSlide = 0;
 let slideTimer = null;
 
-/* ==================================================
-   COMMON FUNCTIONS
-================================================== */
+// ==================================================
+// COMMON FUNCTIONS
+// ==================================================
 
 function setText(id, value) {
     const element = document.getElementById(id);
@@ -22,25 +23,20 @@ function setText(id, value) {
 }
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (character) {
-        const map = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return map[character];
-    });
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
 }
 
 function getDaysLeft(expiryDate) {
     if (!expiryDate) return null;
 
-    const expiry = new Date(
-        String(expiryDate).slice(0, 10) + "T00:00:00"
-    );
+    const dateText = String(expiryDate).slice(0, 10);
+    const expiry = new Date(dateText + "T00:00:00");
 
     if (Number.isNaN(expiry.getTime())) return null;
 
@@ -68,9 +64,9 @@ function formatDate(value) {
     });
 }
 
-/* ==================================================
-   USER INFORMATION
-================================================== */
+// ==================================================
+// USER INFORMATION
+// ==================================================
 
 function loadUser(userData = null) {
     let user = userData || {};
@@ -107,9 +103,9 @@ function loadUser(userData = null) {
     setText("avatar", name.charAt(0).toUpperCase());
 }
 
-/* ==================================================
-   PROFILE DROPDOWN
-================================================== */
+// ==================================================
+// PROFILE DROPDOWN
+// ==================================================
 
 function toggleProfileMenu(event) {
     if (event) event.stopPropagation();
@@ -140,11 +136,17 @@ document.addEventListener("click", function (event) {
     }
 });
 
-/* ==================================================
-   LOGOUT
-================================================== */
+// ==================================================
+// LOGOUT
+// ==================================================
 
-async function logout() {
+async function logout(event) {
+    if (event) event.preventDefault();
+
+    if (!confirm("Are you sure you want to logout?")) {
+        return;
+    }
+
     const button = document.querySelector(".dropdown-logout");
 
     if (button) {
@@ -153,15 +155,21 @@ async function logout() {
     }
 
     try {
-        await fetch("/api/logout", {
+        const response = await fetch("/api/logout", {
             method: "POST",
             credentials: "include",
             headers: {
                 "Accept": "application/json"
             }
         });
+
+        if (!response.ok) {
+            console.error("Logout request returned:", response.status);
+        }
+
     } catch (error) {
         console.error("Logout request failed:", error);
+
     } finally {
         localStorage.removeItem("freshFirstUser");
         localStorage.removeItem("user");
@@ -172,9 +180,9 @@ async function logout() {
     }
 }
 
-/* ==================================================
-   IMAGE SLIDER
-================================================== */
+// ==================================================
+// IMAGE SLIDER
+// ==================================================
 
 function showSlide(index) {
     const slides = document.querySelectorAll(".slide");
@@ -184,11 +192,11 @@ function showSlide(index) {
 
     currentSlide = (index + slides.length) % slides.length;
 
-    slides.forEach(function (slide, i) {
+    slides.forEach((slide, i) => {
         slide.classList.toggle("active", i === currentSlide);
     });
 
-    dots.forEach(function (dot, i) {
+    dots.forEach((dot, i) => {
         dot.classList.toggle("active", i === currentSlide);
     });
 }
@@ -198,14 +206,18 @@ function startSlider() {
         clearInterval(slideTimer);
     }
 
-    slideTimer = setInterval(function () {
+    const slides = document.querySelectorAll(".slide");
+
+    if (slides.length <= 1) return;
+
+    slideTimer = setInterval(() => {
         showSlide(currentSlide + 1);
     }, 4000);
 }
 
-/* ==================================================
-   CLASSIFY PRODUCTS
-================================================== */
+// ==================================================
+// CLASSIFY PRODUCTS
+// ==================================================
 
 function prepareProduct(product) {
     const priority = String(
@@ -257,16 +269,16 @@ function prepareProduct(product) {
 
     return {
         ...product,
-        daysLeft: daysLeft,
+        daysLeft,
         dashboardStatus: status,
         attentionReason: reason,
         recommendedAction: action
     };
 }
 
-/* ==================================================
-   LOAD PRODUCTS FROM DATABASE
-================================================== */
+// ==================================================
+// LOAD PRODUCTS FROM DATABASE
+// ==================================================
 
 async function loadProducts() {
     const productList = document.getElementById("productList");
@@ -284,7 +296,7 @@ async function loadProducts() {
         '<p class="loading-message">Checking products that need attention...</p>';
 
     try {
-        const response = await fetch("/api/products", {
+        let response = await fetch("/api/products", {
             method: "GET",
             credentials: "include",
             headers: {
@@ -292,18 +304,30 @@ async function loadProducts() {
             }
         });
 
-        const data = await response.json().catch(function () {
-            return {};
-        });
+        let data = await response.json().catch(() => ({}));
 
         if (response.status === 401 || response.status === 403) {
             window.location.href = "/login.html";
             return;
         }
 
+        // Fallback to /api/priority if /api/products fails due to backend schema mismatch
+        if (!response.ok && response.status >= 500) {
+            console.warn("/api/products returned HTTP " + response.status + "; falling back to /api/priority.");
+            response = await fetch("/api/priority", {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+            data = await response.json().catch(() => ({}));
+        }
+
         if (!response.ok) {
             throw new Error(
                 data.message ||
+                data.error ||
                 "Products API returned HTTP " + response.status
             );
         }
@@ -322,16 +346,14 @@ async function loadProducts() {
         } else if (Array.isArray(data.products)) {
             apiProducts = data.products;
 
-        } else if (
-            data.data &&
-            Array.isArray(data.data.products)
-        ) {
+        } else if (data.data && Array.isArray(data.data.products)) {
             apiProducts = data.data.products;
 
+        } else if (Array.isArray(data.data)) {
+            apiProducts = data.data;
+
         } else {
-            throw new Error(
-                "Invalid products response from backend."
-            );
+            throw new Error("Invalid products response from backend.");
         }
 
         products = apiProducts.map(prepareProduct);
@@ -346,8 +368,6 @@ async function loadProducts() {
             "Fresh First Dashboard: Products loaded successfully.",
             products.length
         );
-
-        console.log("Product records:", products);
 
     } catch (error) {
         console.error("Dashboard API Error:", error);
@@ -373,9 +393,9 @@ async function loadProducts() {
     }
 }
 
-/* ==================================================
-   UPDATE STOCK HEALTH
-================================================== */
+// ==================================================
+// UPDATE STOCK HEALTH
+// ==================================================
 
 function updateHealth() {
     const total = products.length;
@@ -417,6 +437,8 @@ function updateHealth() {
 
     setText("healthNumber", percentage + "%");
 
+    const circle = document.getElementById("healthCircle");
+
     let color = "#22c55e";
     let title = "Healthy Stock 🎉";
     let description = "Your stock is in good condition.";
@@ -447,8 +469,6 @@ function updateHealth() {
         statusText = "🟣 Inspection needed";
     }
 
-    const circle = document.getElementById("healthCircle");
-
     if (circle) {
         const degree = percentage * 3.6;
 
@@ -461,23 +481,21 @@ function updateHealth() {
     setText("healthStatus", statusText);
 }
 
-/* ==================================================
-   FILTER PRODUCTS BY HEALTH
-================================================== */
+// ==================================================
+// FILTER PRODUCTS BY HEALTH
+// ==================================================
 
 function showHealthProducts(status) {
     currentFilter = currentFilter === status
         ? "ALL"
         : status;
 
-    document.querySelectorAll(".health-point").forEach(
-        function (button) {
-            button.classList.toggle(
-                "active",
-                button.dataset.filter === currentFilter
-            );
-        }
-    );
+    document.querySelectorAll(".health-point").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === currentFilter
+        );
+    });
 
     displayProducts();
 
@@ -491,9 +509,9 @@ function showHealthProducts(status) {
     }
 }
 
-/* ==================================================
-   DISPLAY RECENT STOCK PRODUCTS
-================================================== */
+// ==================================================
+// DISPLAY STOCK PRODUCTS
+// ==================================================
 
 function displayProducts() {
     const container = document.getElementById("productList");
@@ -512,9 +530,7 @@ function displayProducts() {
         "productCount",
         visibleProducts.length +
         " products" +
-        (currentFilter !== "ALL"
-            ? " - " + currentFilter
-            : "")
+        (currentFilter !== "ALL" ? " - " + currentFilter : "")
     );
 
     container.innerHTML = "";
@@ -530,7 +546,7 @@ function displayProducts() {
         return;
     }
 
-    visibleProducts.forEach(function (product) {
+    visibleProducts.forEach(product => {
         const status = product.dashboardStatus;
 
         let statusClass = "status-valid";
@@ -558,8 +574,7 @@ function displayProducts() {
         if (product.daysLeft !== null) {
             if (product.daysLeft < 0) {
                 daysText =
-                    Math.abs(product.daysLeft) +
-                    " day(s) overdue";
+                    Math.abs(product.daysLeft) + " day(s) overdue";
 
                 daysClass = "days-danger";
 
@@ -568,14 +583,11 @@ function displayProducts() {
                 daysClass = "days-danger";
 
             } else {
-                daysText =
-                    product.daysLeft +
-                    " day(s) left";
+                daysText = product.daysLeft + " day(s) left";
             }
         }
 
         const row = document.createElement("div");
-
         row.className = "product-row";
 
         row.innerHTML = `
@@ -617,9 +629,9 @@ function displayProducts() {
     });
 }
 
-/* ==================================================
-   PENDING ATTENTION
-================================================== */
+// ==================================================
+// PENDING ATTENTION
+// ==================================================
 
 function displayCritical() {
     const container = document.getElementById("criticalList");
@@ -630,10 +642,7 @@ function displayCritical() {
         p => p.dashboardStatus !== "HEALTHY"
     );
 
-    setText(
-        "attentionCount",
-        attentionProducts.length + " items"
-    );
+    setText("attentionCount", attentionProducts.length + " items");
 
     container.innerHTML = "";
 
@@ -652,14 +661,14 @@ function displayCritical() {
         INSPECTION: 3
     };
 
-    attentionProducts.sort(function (a, b) {
+    attentionProducts.sort((a, b) => {
         return (
             (order[a.dashboardStatus] || 4) -
             (order[b.dashboardStatus] || 4)
         );
     });
 
-    attentionProducts.forEach(function (product) {
+    attentionProducts.forEach(product => {
         const status = product.dashboardStatus;
 
         let icon = "⚠️";
@@ -675,13 +684,9 @@ function displayCritical() {
             icon = "🔍";
             itemClass = "inspection";
             priorityClass += " priority-inspection";
-
-        } else if (status === "ALERT") {
-            icon = "⚠️";
         }
 
         const div = document.createElement("div");
-
         div.className = "critical-item " + itemClass;
 
         div.innerHTML = `
@@ -724,17 +729,48 @@ function displayCritical() {
     });
 }
 
-/* ==================================================
-   CATEGORY OVERVIEW
-================================================== */
+// ==================================================
+// CATEGORY OVERVIEW
+// ==================================================
 
 function updateCategoryOverview() {
+    const grid = document.getElementById("categoryOverviewGrid");
+
+    if (grid && categories.length > 0) {
+        const iconFor = name => {
+            const lower = String(name || "").toLowerCase();
+            if (lower.includes("fruit")) return "🍎";
+            if (lower.includes("veg")) return "🥦";
+            if (lower.includes("dairy") || lower.includes("milk")) return "🥛";
+            if (lower.includes("bakery") || lower.includes("bread")) return "🍞";
+            return "🏷️";
+        };
+
+        grid.innerHTML = categories.map(cat => {
+            const count = products.filter(p =>
+                Number(p.category_id) === Number(cat.category_id) ||
+                String(p.category_name || "").toLowerCase() === String(cat.category_name || "").toLowerCase()
+            ).length;
+
+            return `
+                <div class="category-card">
+                    <div class="category-icon">${iconFor(cat.category_name)}</div>
+                    <div>
+                        <h3>${escapeHTML(cat.category_name)}</h3>
+                        <p><strong>${count}</strong> Product${count === 1 ? "" : "s"}</p>
+                    </div>
+                </div>
+            `;
+        }).join("");
+        return;
+    }
+
     let fruits = 0;
     let vegetables = 0;
     let dairy = 0;
     let other = 0;
 
-    products.forEach(function (product) {
+    products.forEach(product => {
         const category = String(
             product.category_name ||
             product.category ||
@@ -768,9 +804,9 @@ function updateCategoryOverview() {
     setText("otherCategoryCount", other);
 }
 
-/* ==================================================
-   LOW STOCK ALERTS
-================================================== */
+// ==================================================
+// LOW STOCK ALERTS
+// ==================================================
 
 function getStockThreshold(product) {
     const possibleFields = [
@@ -808,7 +844,7 @@ function displayLowStock() {
     const lowStockProducts = [];
     let productsWithoutThreshold = 0;
 
-    products.forEach(function (product) {
+    products.forEach(product => {
         const quantity = Number(product.quantity);
         const threshold = getStockThreshold(product);
 
@@ -857,9 +893,8 @@ function displayLowStock() {
         return;
     }
 
-    lowStockProducts.forEach(function (product) {
+    lowStockProducts.forEach(product => {
         const div = document.createElement("div");
-
         div.className = "low-stock-item";
 
         div.innerHTML = `
@@ -884,9 +919,143 @@ function displayLowStock() {
     });
 }
 
-/* ==================================================
-   VERIFY LOGIN SESSION AND START DASHBOARD
-================================================== */
+// ==================================================
+// LOAD CATEGORIES, VERIFICATIONS, ACTIONS & HISTORY
+// ==================================================
+
+async function fetchJsonSafe(url) {
+    const response = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.status === "error") {
+        throw new Error(data.message || "Request failed (" + response.status + ")");
+    }
+    return data;
+}
+
+async function loadCategoriesOverview() {
+    try {
+        const data = await fetchJsonSafe("/api/categories");
+        categories = Array.isArray(data.categories) ? data.categories : [];
+        updateCategoryOverview();
+    } catch (error) {
+        console.error("Dashboard categories error:", error);
+    }
+}
+
+async function loadVerificationSummary() {
+    const list = document.getElementById("recentVerificationsList");
+    try {
+        const data = await fetchJsonSafe("/api/verifications");
+        const verifications = Array.isArray(data.verifications) ? data.verifications : [];
+
+        const safe = verifications.filter(v => String(v.status || "").toUpperCase() === "SAFE").length;
+        const warning = verifications.filter(v => String(v.status || "").toUpperCase() === "WARNING").length;
+        const unsafe = verifications.filter(v => String(v.status || "").toUpperCase() === "UNSAFE").length;
+
+        setText("dashSafeVerifications", safe);
+        setText("dashWarningVerifications", warning);
+        setText("dashUnsafeVerifications", unsafe);
+        setText("verificationTotalLabel", verifications.length + " checks");
+
+        if (!list) return;
+        if (!verifications.length) {
+            list.innerHTML = '<div class="empty-low-stock">No verification records yet.</div>';
+            return;
+        }
+
+        list.innerHTML = verifications.slice(0, 5).map(v => {
+            const st = String(v.status || "SAFE").toUpperCase();
+            const cls = st === "UNSAFE" ? "critical" : st === "WARNING" ? "" : "inspection";
+            const badgeCls = st === "UNSAFE" ? "priority-medium priority-critical" : "priority-medium";
+            return `
+                <div class="critical-item ${cls}">
+                    <div class="critical-info">
+                        <strong>${escapeHTML(v.product_name || "Product")}</strong>
+                        <p>Temp: ${escapeHTML(v.actual_temperature ?? "—")} °C • By ${escapeHTML(v.verified_by || "Staff")}</p>
+                    </div>
+                    <span class="${badgeCls}">${escapeHTML(st)}</span>
+                </div>
+            `;
+        }).join("");
+    } catch (error) {
+        console.error("Dashboard verifications error:", error);
+        if (list) list.innerHTML = '<p class="error-message">' + escapeHTML(error.message) + '</p>';
+    }
+}
+
+async function loadPendingActions() {
+    const list = document.getElementById("pendingActionsList");
+    try {
+        const data = await fetchJsonSafe("/api/actions");
+        const actions = Array.isArray(data.actions) ? data.actions : [];
+        const pending = actions.filter(a => {
+            const st = String(a.status || a.action_status || "").toUpperCase();
+            return st === "PENDING" || st === "IN_PROGRESS";
+        });
+
+        setText("pendingActionsBadge", pending.length + " open");
+
+        if (!list) return;
+        if (!pending.length) {
+            list.innerHTML = '<div class="empty-attention">✅ No pending actions right now.</div>';
+            return;
+        }
+
+        list.innerHTML = pending.slice(0, 6).map(a => {
+            const pr = String(a.priority || "MEDIUM").toUpperCase();
+            const st = String(a.status || a.action_status || "PENDING").toUpperCase();
+            const itemCls = pr === "CRITICAL" ? "critical" : pr === "INSPECTION" ? "inspection" : "";
+            const badgeCls = pr === "CRITICAL" ? "priority-medium priority-critical" : "priority-medium";
+            return `
+                <div class="critical-item ${itemCls}">
+                    <div class="critical-info">
+                        <strong>${escapeHTML(a.product_name || "Product")} — ${escapeHTML(a.action_type || "Action")}</strong>
+                        <p>${escapeHTML(a.description || "Action required")} (${escapeHTML(st.replace(/_/g, " "))})</p>
+                    </div>
+                    <span class="${badgeCls}">${escapeHTML(pr)}</span>
+                </div>
+            `;
+        }).join("");
+    } catch (error) {
+        console.error("Dashboard actions error:", error);
+        if (list) list.innerHTML = '<p class="error-message">' + escapeHTML(error.message) + '</p>';
+    }
+}
+
+async function loadRecentActivity() {
+    const list = document.getElementById("recentActivityList");
+    try {
+        const data = await fetchJsonSafe("/api/history");
+        const history = Array.isArray(data.history) ? data.history : [];
+        setText("recentActivityCount", history.length + " total events");
+
+        if (!list) return;
+        if (!history.length) {
+            list.innerHTML = '<div class="empty-low-stock">No recent activity recorded.</div>';
+            return;
+        }
+
+        list.innerHTML = history.slice(0, 6).map(h => `
+            <div class="critical-item inspection">
+                <div class="critical-info">
+                    <strong>${escapeHTML(h.activity || "Activity")} — ${escapeHTML(h.product_name || "Product")}</strong>
+                    <p>${escapeHTML(h.details || "")} • By ${escapeHTML(h.user_name || "User")} • ${escapeHTML(h.activity_time || "")}</p>
+                </div>
+            </div>
+        `).join("");
+    } catch (error) {
+        console.error("Dashboard history error:", error);
+        if (list) list.innerHTML = '<p class="error-message">' + escapeHTML(error.message) + '</p>';
+    }
+}
+
+// ==================================================
+// VERIFY LOGIN SESSION AND START DASHBOARD
+// ==================================================
 
 document.addEventListener("DOMContentLoaded", async function () {
     try {
@@ -912,6 +1081,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const user = data.user;
 
+        localStorage.setItem("freshFirstUser", JSON.stringify(user));
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("username", user.username || "");
         localStorage.setItem("role", user.role || "");
@@ -922,6 +1092,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         startSlider();
 
         await loadProducts();
+        await Promise.all([
+            loadCategoriesOverview(),
+            loadVerificationSummary(),
+            loadPendingActions(),
+            loadRecentActivity()
+        ]);
 
         console.log("Fresh First Dashboard started successfully.");
 

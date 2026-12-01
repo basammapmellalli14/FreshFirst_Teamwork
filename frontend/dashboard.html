@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,6 +50,37 @@ body {
     display: flex;
     flex-direction: column;
     gap: 9px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar-logout {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.18);
+    flex-shrink: 0;
+}
+
+.logout-btn {
+    width: 100%;
+    border: none;
+    background: rgba(255,255,255,.15);
+    color: white;
+    padding: 13px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: .2s;
+}
+
+.logout-btn:hover {
+    background: rgba(255,255,255,.27);
 }
 
 .sidebar-menu a {
@@ -836,28 +866,31 @@ body {
     .product-row { grid-template-columns: 1.4fr 1fr 1fr; }
 }
 
-/* KEEP FULL SIDEBAR VISIBLE */
+/* COLLAPSE SIDEBAR ON SMALLER SCREENS */
 @media(max-width:800px) {
     .sidebar {
-        width: 250px;
-        padding: 20px 18px;
+        width: 75px;
+        padding: 20px 10px;
     }
 
     .logo {
-        justify-content: flex-start;
+        justify-content: center;
     }
 
     .logo-text,
-    .sidebar-menu a .menu-text {
-        display: block;
+    .sidebar-menu a .menu-text,
+    .logout-text {
+        display: none;
     }
 
-    .sidebar-menu a {
-        justify-content: flex-start;
+    .sidebar-menu a,
+    .logout-btn {
+        justify-content: center;
+        padding: 13px 6px;
     }
 
     .main {
-        margin-left: 250px;
+        margin-left: 75px;
         padding: 20px;
     }
 
@@ -919,9 +952,17 @@ body {
         <a href="actions.html"><span>✅</span><span class="menu-text">Actions</span></a>
         <a href="reports.html"><span>📈</span><span class="menu-text">Reports</span></a>
         <a href="history.html"><span>📋</span><span class="menu-text">History</span></a>
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
         <a href="users.html"><span>👥</span><span class="menu-text">Users</span></a>
         <a href="settings.html"><span>⚙️</span><span class="menu-text">Settings</span></a>
     </nav>
+
+    <div class="sidebar-logout">
+        <button type="button" class="logout-btn" onclick="logout(event)">
+            <span>🚪</span><span class="menu-text logout-text">Logout</span>
+        </button>
+    </div>
 </aside>
 
 <!-- MAIN -->
@@ -1177,10 +1218,10 @@ body {
 
     </section>
 
-    <!-- NEW: CATEGORY OVERVIEW -->
+    <!-- CATEGORY OVERVIEW -->
     <h2 class="section-title">🏷️ Category Overview</h2>
 
-    <section class="category-grid">
+    <section class="category-grid" id="categoryOverviewGrid">
 
         <div class="category-card">
             <div class="category-icon">🍎</div>
@@ -1214,6 +1255,60 @@ body {
             </div>
         </div>
 
+    </section>
+
+    <!-- VERIFICATION SUMMARY & PENDING ACTIONS -->
+    <section class="content-grid">
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>🔍 Verification Summary</h3>
+                <span id="verificationTotalLabel">0 checks</span>
+            </div>
+
+            <div class="health-counts" style="margin-top:0;padding-top:0;border-top:none;grid-template-columns:repeat(3,1fr);">
+                <div class="health-count">
+                    <strong id="dashSafeVerifications" style="color:#15803d;">0</strong>
+                    <span>Safe</span>
+                </div>
+                <div class="health-count">
+                    <strong id="dashWarningVerifications" style="color:#b45309;">0</strong>
+                    <span>Warning</span>
+                </div>
+                <div class="health-count">
+                    <strong id="dashUnsafeVerifications" style="color:#dc2626;">0</strong>
+                    <span>Unsafe</span>
+                </div>
+            </div>
+
+            <div class="critical-list" id="recentVerificationsList" style="margin-top:16px;max-height:220px;">
+                <p class="loading-message">Loading verification summary...</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>✅ Pending Actions</h3>
+                <span id="pendingActionsBadge">0 pending</span>
+            </div>
+
+            <div class="critical-list" id="pendingActionsList" style="max-height:260px;">
+                <p class="loading-message">Loading pending actions...</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- RECENT ACTIVITY -->
+    <section class="panel" style="margin-bottom:23px;">
+        <div class="panel-heading">
+            <h3>📋 Recent Activity</h3>
+            <span id="recentActivityCount">Latest records</span>
+        </div>
+
+        <div class="critical-list" id="recentActivityList" style="max-height:260px;">
+            <p class="loading-message">Loading recent activity...</p>
+        </div>
     </section>
 
     <!-- NEW: LOW STOCK ALERTS -->

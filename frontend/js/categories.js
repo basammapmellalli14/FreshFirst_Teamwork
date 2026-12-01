@@ -7,8 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const CATEGORY_API = "/api/categories";
     const PRODUCT_API = "/api/products";
+    const PRIORITY_API = "/api/priority";
     const PROFILE_API = "/api/me";
     const LOGOUT_API = "/api/logout";
+    const DEFAULT_CATEGORY_IMAGE =
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Crect width='90' height='90' rx='12' fill='%23f0eafa'/%3E%3Ctext x='50%25' y='54%25' font-size='40' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8F%B7%EF%B8%8F%3C/text%3E%3C/svg%3E";
 
     const categoryForm = document.getElementById("categoryForm");
     const categoryNameInput = document.getElementById("categoryName");
@@ -31,6 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let selectedImage = "";
     let editingCategoryId = null;
     let isLoading = false;
+    let isAdmin = false;
+    let messageTimer = null;
 
     // -----------------------------------------
     // MESSAGE
@@ -66,7 +71,9 @@ document.addEventListener("DOMContentLoaded", () => {
         box.textContent = message;
         box.style.display = "block";
 
-        setTimeout(() => {
+        clearTimeout(messageTimer);
+
+        messageTimer = setTimeout(() => {
             box.style.display = "none";
         }, 3500);
     }
@@ -103,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!response.ok || data.status === "error") {
             throw new Error(
-                data.message || "Something went wrong."
+                data.message || `Request failed (${response.status}).`
             );
         }
 
@@ -126,6 +133,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
+    // IMAGE PATH
+    // -----------------------------------------
+
+    function getCategoryImage(category) {
+
+        const rawImage = String(category.image_path || "").trim();
+
+        const mappedLegacy = {
+            "images/categories/bakery.jpg": "images/products/bread.jpg",
+            "images/categories/dairy.jpg": "images/products/milk.jpg",
+            "images/categories/fruits.jpg": "images/products/apple.jpg",
+            "images/categories/vegetables.jpg": "images/products/tomato.jpg",
+            "images/categories/apple.png": "images/products/apple.jpg",
+            "images/categories/banana.png": "images/products/banana.jpg",
+            "images/categories/orange.png": "images/products/orange.jpg",
+            "images/categories/grapes.png": "images/products/grapes.jpg",
+            "images/categories/mango.png": "images/products/mango.jpg",
+            "images/categories/strawberry.png": "images/products/strawberry.jpg",
+            "images/categories/tomato.png": "images/products/tomato.jpg",
+            "images/categories/potato.png": "images/products/potato.jpg",
+            "images/categories/onion.png": "images/products/onion.jpg",
+            "images/categories/carrot.png": "images/products/carrot.jpg",
+            "images/categories/milk.png": "images/products/milk.jpg",
+            "images/categories/curd.png": "images/products/curd.jpg",
+            "images/categories/bread.png": "images/products/bread.jpg"
+        };
+
+        if (rawImage) {
+            return mappedLegacy[rawImage.toLowerCase()] || rawImage;
+        }
+
+        const name = String(
+            category.category_name || ""
+        ).toLowerCase().trim();
+
+        const defaultImages = {
+            fruit: "images/products/apple.jpg",
+            fruits: "images/products/apple.jpg",
+            apple: "images/products/apple.jpg",
+            vegetable: "images/products/tomato.jpg",
+            vegetables: "images/products/tomato.jpg",
+            dairy: "images/products/milk.jpg",
+            bakery: "images/products/bread.jpg",
+            beverages: "images/products/orange.jpg",
+            "fresh juices": "images/products/orange.jpg"
+        };
+
+        return defaultImages[name] || DEFAULT_CATEGORY_IMAGE;
+    }
+
+    // -----------------------------------------
     // LOAD PROFILE
     // -----------------------------------------
 
@@ -138,6 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const name = user.full_name || user.username || "User";
             const role = user.role || "STAFF";
+
+            isAdmin = String(role).trim().toUpperCase() === "ADMIN";
 
             ["profileName", "dropdownName"].forEach(id => {
                 const element = document.getElementById(id);
@@ -155,15 +215,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 avatar.textContent = name.charAt(0).toUpperCase();
             }
 
-            if (role !== "ADMIN") {
-                if (categoryForm) categoryForm.style.display = "none";
-                showMessage(
-                    "Only administrators can add or edit categories.",
-                    "error"
-                );
+            const formPanel = categoryForm?.closest(".panel");
+            if (formPanel) {
+                formPanel.style.display = isAdmin ? "" : "none";
             }
 
         } catch (error) {
+
+            isAdmin = false;
+
+            if (categoryForm) {
+                categoryForm.style.display = "none";
+            }
+
             console.error("Profile error:", error);
         }
     }
@@ -174,11 +238,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadCategories() {
 
+        if (categoryTable) {
+            categoryTable.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        Loading categories...
+                    </td>
+                </tr>
+            `;
+        }
+
         try {
 
             const data = await apiRequest(CATEGORY_API);
 
-            categories = data.categories || [];
+            categories = Array.isArray(data.categories)
+                ? data.categories
+                : [];
 
             renderCategories();
             updateSummary();
@@ -188,8 +264,13 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Category loading error:", error);
 
             if (categoryTable) {
-                categoryTable.innerHTML =
-                    `<tr><td colspan="8">${escapeHTML(error.message)}</td></tr>`;
+                categoryTable.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty">
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
             }
 
             showMessage(error.message, "error");
@@ -206,14 +287,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const data = await apiRequest(PRODUCT_API);
 
-            products = data.products || [];
+            products = Array.isArray(data.products)
+                ? data.products
+                : [];
 
             renderCategories();
             updateSummary();
 
         } catch (error) {
 
-            console.error("Product loading error:", error);
+            try {
+                const fallbackData = await apiRequest(PRIORITY_API);
+                products = Array.isArray(fallbackData.products)
+                    ? fallbackData.products
+                    : [];
+            } catch {
+                products = [];
+                console.error("Product loading error:", error);
+            }
+
+            renderCategories();
+            updateSummary();
         }
     }
 
@@ -225,38 +319,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return products.filter(product => {
 
-            return Number(product.category_id) ===
-                Number(category.category_id);
+            if (
+                product.category_id !== undefined &&
+                product.category_id !== null
+            ) {
+                return Number(product.category_id) ===
+                    Number(category.category_id);
+            }
+
+            return String(product.category_name || "").toLowerCase() ===
+                String(category.category_name || "").toLowerCase();
 
         }).length;
-    }
-
-    // -----------------------------------------
-    // CATEGORY IMAGE
-    // -----------------------------------------
-
-    function getCategoryImage(category) {
-
-        const image = category.image_path;
-
-        if (image) {
-            return image;
-        }
-
-        const name = String(category.category_name || "").toLowerCase();
-
-        const defaultImages = {
-            fruit: "images/categories/apple.png",
-            fruits: "images/categories/apple.png",
-            vegetable: "images/categories/tomato.png",
-            vegetables: "images/categories/tomato.png",
-            dairy: "images/categories/milk.png",
-            bakery: "images/categories/bread.png",
-            eggs: "images/categories/egg.png",
-            beverages: "images/categories/orange-juice.png"
-        };
-
-        return defaultImages[name] || "images/freshfirst-logo.png";
     }
 
     // -----------------------------------------
@@ -271,13 +345,11 @@ document.addEventListener("DOMContentLoaded", () => {
             getProductCount(category) > 0
         ).length;
 
-        const totalProducts = products.length;
-
         const summary = {
             totalCategories: total,
-            activeCategories: inUse,
-            categoryGuidelines: total,
-            totalCategoryProducts: totalProducts
+            categoriesInUse: inUse,
+            guidelines: total,
+            totalProducts: products.length
         };
 
         Object.entries(summary).forEach(([id, value]) => {
@@ -306,9 +378,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ? categoryFilter.value
             : "all";
 
-        let filtered = categories.filter(category => {
+        const filtered = categories.filter(category => {
 
-            const name = String(category.category_name || "").toLowerCase();
+            const name = String(
+                category.category_name || ""
+            ).toLowerCase();
 
             const matchesSearch = name.includes(search);
             const count = getProductCount(category);
@@ -325,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             categoryTable.innerHTML = `
                 <tr>
-                    <td colspan="8" style="text-align:center;padding:20px;">
+                    <td colspan="8" class="empty">
                         No categories found.
                     </td>
                 </tr>
@@ -341,37 +415,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return `
                 <tr>
-                    <td>${escapeHTML(category.category_id)}</td>
+                    <td>
+                        <span class="id-chip">
+                            ${escapeHTML(category.category_id)}
+                        </span>
+                    </td>
 
                     <td>
                         <img
+                            class="category-thumb"
                             src="${escapeHTML(image)}"
                             alt="${escapeHTML(category.category_name)}"
-                            width="45"
-                            height="45"
-                            style="object-fit:cover;border-radius:8px;"
-                            onerror="this.onerror=null;this.src='images/freshfirst-logo.png';"
+                            onerror="this.onerror=null;this.src='${DEFAULT_CATEGORY_IMAGE}';"
                         >
                     </td>
 
-                    <td>${escapeHTML(category.category_name)}</td>
+                    <td>
+                        <strong>
+                            ${escapeHTML(category.category_name)}
+                        </strong>
+                    </td>
 
-                    <td>${escapeHTML(category.min_storage_temp)}°C</td>
+                    <td>
+                        ${escapeHTML(category.min_storage_temp)}°C
+                    </td>
 
-                    <td>${escapeHTML(category.max_storage_temp)}°C</td>
+                    <td>
+                        ${escapeHTML(category.max_storage_temp)}°C
+                    </td>
 
-                    <td>${escapeHTML(category.near_expiry_days)}</td>
+                    <td>
+                        ${escapeHTML(category.near_expiry_days)}
+                    </td>
 
                     <td>${count}</td>
 
                     <td>
-                        <button
-                            type="button"
-                            class="edit-category-btn"
-                            data-id="${escapeHTML(category.category_id)}"
-                        >
-                            Edit
-                        </button>
+                        ${
+                            isAdmin
+                                ? `<button type="button" class="action-btn edit-btn" data-edit-id="${escapeHTML(category.category_id)}">Edit</button>`
+                                : `<span style="color:#999;font-size:11px;">View only</span>`
+                        }
                     </td>
                 </tr>
             `;
@@ -385,87 +469,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function resetCategoryForm() {
 
-        if (categoryForm) categoryForm.reset();
+        if (categoryForm) {
+            categoryForm.reset();
+        }
 
         editingCategoryId = null;
         selectedImage = "";
 
         if (formTitle) {
-            formTitle.textContent = "Add New Category";
+            formTitle.textContent = "➕ Add New Category";
         }
 
         if (saveButton) {
-            saveButton.textContent = "Save Category";
+            saveButton.textContent = "➕ Add Category";
+            saveButton.disabled = false;
         }
 
         if (imagePreview) {
-            imagePreview.src = "";
-            imagePreview.style.display = "none";
+            imagePreview.src = DEFAULT_CATEGORY_IMAGE;
+            imagePreview.style.display = "block";
+        }
+
+        if (categoryImageInput) {
+            categoryImageInput.value = "";
         }
 
         document.querySelectorAll(".image-item").forEach(item => {
             item.classList.remove("selected");
-        });
-    }
-
-    // -----------------------------------------
-    // EDIT CATEGORY
-    // -----------------------------------------
-
-    function editCategory(categoryId) {
-
-        const category = categories.find(item =>
-            Number(item.category_id) === Number(categoryId)
-        );
-
-        if (!category) {
-            showMessage("Category not found.", "error");
-            return;
-        }
-
-        editingCategoryId = category.category_id;
-
-        if (categoryNameInput) {
-            categoryNameInput.value = category.category_name || "";
-        }
-
-        if (minTempInput) {
-            minTempInput.value = category.min_storage_temp ?? "";
-        }
-
-        if (maxTempInput) {
-            maxTempInput.value = category.max_storage_temp ?? "";
-        }
-
-        if (expiryDaysInput) {
-            expiryDaysInput.value = category.near_expiry_days ?? "";
-        }
-
-        selectedImage = category.image_path || "";
-
-        if (categoryImageInput) {
-            categoryImageInput.value = selectedImage;
-        }
-
-        if (imagePreview) {
-
-            imagePreview.src = selectedImage;
-
-            imagePreview.style.display =
-                selectedImage ? "block" : "none";
-        }
-
-        if (formTitle) {
-            formTitle.textContent = "Edit Category";
-        }
-
-        if (saveButton) {
-            saveButton.textContent = "Update Category";
-        }
-
-        categoryForm?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
         });
     }
 
@@ -477,12 +507,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         event.preventDefault();
 
+        if (!isAdmin) {
+            showMessage(
+                "Only administrators can add categories.",
+                "error"
+            );
+            return;
+        }
+
         if (isLoading) return;
 
         const name = categoryNameInput?.value.trim() || "";
-        const minTemp = Number(minTempInput?.value);
-        const maxTemp = Number(maxTempInput?.value);
-        const expiryDays = Number(expiryDaysInput?.value);
+
+        const minValue = minTempInput?.value.trim() || "";
+        const maxValue = maxTempInput?.value.trim() || "";
+        const expiryValue = expiryDaysInput?.value.trim() || "";
+
+        const minTemp = Number(minValue);
+        const maxTemp = Number(maxValue);
+        const expiryDays = Number(expiryValue);
 
         if (!name) {
             showMessage("Enter category name.", "error");
@@ -490,11 +533,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (
-            minTempInput?.value === "" ||
-            maxTempInput?.value === "" ||
+            minValue === "" ||
+            maxValue === "" ||
             !Number.isFinite(minTemp) ||
             !Number.isFinite(maxTemp) ||
             minTemp < -50 ||
+            minTemp > 100 ||
+            maxTemp < -50 ||
             maxTemp > 100 ||
             minTemp > maxTemp
         ) {
@@ -503,7 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (
-            expiryDaysInput?.value === "" ||
+            expiryValue === "" ||
             !Number.isInteger(expiryDays) ||
             expiryDays < 0
         ) {
@@ -516,9 +561,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const duplicate = categories.some(category => {
 
-            return String(category.category_name).toLowerCase() ===
-                name.toLowerCase() &&
-                Number(category.category_id) !== Number(editingCategoryId);
+            if (editingCategoryId !== null &&
+                Number(category.category_id) === Number(editingCategoryId)) {
+                return false;
+            }
+
+            return String(category.category_name || "").toLowerCase() ===
+                name.toLowerCase();
         });
 
         if (duplicate) {
@@ -534,31 +583,30 @@ document.addEventListener("DOMContentLoaded", () => {
             image_path: selectedImage || null
         };
 
+        const isEditing = editingCategoryId !== null;
         isLoading = true;
 
         if (saveButton) {
             saveButton.disabled = true;
-            saveButton.textContent = "Saving...";
+            saveButton.textContent = isEditing ? "Updating..." : "Saving...";
         }
 
         try {
 
-            const url = editingCategoryId
-                ? `${CATEGORY_API}/${editingCategoryId}`
-                : CATEGORY_API;
-
-            const method = editingCategoryId ? "PUT" : "POST";
-
-            const data = await apiRequest(url, {
-                method,
-                body: JSON.stringify(payload)
-            });
+            const data = await apiRequest(
+                isEditing ? `${CATEGORY_API}/${editingCategoryId}` : CATEGORY_API,
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    body: JSON.stringify(payload)
+                }
+            );
 
             showMessage(
-                data.message || "Category saved successfully!"
+                data.message || (isEditing ? "Category updated successfully!" : "Category added successfully!")
             );
 
             resetCategoryForm();
+
             await loadCategories();
 
         } catch (error) {
@@ -572,9 +620,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (saveButton) {
                 saveButton.disabled = false;
-                saveButton.textContent = editingCategoryId
-                    ? "Update Category"
-                    : "Save Category";
+                saveButton.textContent = editingCategoryId !== null
+                    ? "💾 Update Category"
+                    : "➕ Add Category";
             }
         }
     }
@@ -591,11 +639,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (imagePreview) {
 
-                imagePreview.src = selectedImage;
-                imagePreview.style.display =
-                    selectedImage ? "block" : "none";
+                imagePreview.src =
+                    selectedImage || DEFAULT_CATEGORY_IMAGE;
+
+                imagePreview.style.display = "block";
             }
         });
+
+        if (imagePreview) {
+            imagePreview.addEventListener("error", () => {
+                imagePreview.src = DEFAULT_CATEGORY_IMAGE;
+            });
+        }
     }
 
     // -----------------------------------------
@@ -610,7 +665,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!item) return;
 
-            const image = item.dataset.image ||
+            const image =
+                item.dataset.image ||
                 item.querySelector("img")?.getAttribute("src");
 
             if (!image) return;
@@ -635,27 +691,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -----------------------------------------
-    // TABLE EDIT BUTTON
-    // -----------------------------------------
-
-    if (categoryTable) {
-
-        categoryTable.addEventListener("click", event => {
-
-            const button = event.target.closest(".edit-category-btn");
-
-            if (!button) return;
-
-            editCategory(button.dataset.id);
-        });
-    }
-
-    // -----------------------------------------
     // SEARCH AND FILTER
     // -----------------------------------------
 
     searchInput?.addEventListener("input", renderCategories);
+
     categoryFilter?.addEventListener("change", renderCategories);
+
+    // -----------------------------------------
+    // EDIT CATEGORY CLICK
+    // -----------------------------------------
+
+    categoryTable?.addEventListener("click", event => {
+        const btn = event.target.closest("[data-edit-id]");
+        if (!btn || !isAdmin) return;
+
+        const id = Number(btn.dataset.editId);
+        const category = categories.find(c => Number(c.category_id) === id);
+        if (!category) return;
+
+        editingCategoryId = id;
+        if (categoryNameInput) categoryNameInput.value = category.category_name || "";
+        if (minTempInput) minTempInput.value = category.min_storage_temp ?? "";
+        if (maxTempInput) maxTempInput.value = category.max_storage_temp ?? "";
+        if (expiryDaysInput) expiryDaysInput.value = category.near_expiry_days ?? 3;
+
+        const resolvedImage = getCategoryImage(category);
+        selectedImage = category.image_path || "";
+        if (categoryImageInput) categoryImageInput.value = selectedImage;
+        if (imagePreview) {
+            imagePreview.src = resolvedImage;
+            imagePreview.style.display = "block";
+        }
+
+        if (formTitle) formTitle.textContent = "✏️ Edit Category";
+        if (saveButton) saveButton.textContent = "💾 Update Category";
+
+        categoryForm?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
     // -----------------------------------------
     // FORM SUBMISSION
@@ -679,10 +752,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", event => {
 
-        if (
-            !event.target.closest("#profileContainer") &&
-            !event.target.closest("#profileTrigger")
-        ) {
+        if (!event.target.closest("#profileContainer")) {
             profileDropdown?.classList.remove("show");
         }
     });
@@ -693,7 +763,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function logout() {
 
-        if (!confirm("Are you sure you want to logout?")) return;
+        if (!confirm("Are you sure you want to logout?")) {
+            return;
+        }
 
         try {
 
@@ -702,19 +774,28 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
         } catch (error) {
+
             console.error("Logout error:", error);
+
+        } finally {
+
+            localStorage.removeItem("user");
+            localStorage.removeItem("username");
+            localStorage.removeItem("role");
+            localStorage.removeItem("freshFirstUser");
+
+            window.location.href = "/login.html";
         }
-
-        localStorage.removeItem("user");
-        localStorage.removeItem("username");
-        localStorage.removeItem("role");
-
-        window.location.href = "/login.html";
     }
 
-    document.querySelectorAll(".logout-btn, #logoutBtn").forEach(button => {
-        button.addEventListener("click", logout);
-    });
+    // -----------------------------------------
+    // GLOBAL FUNCTIONS FOR HTML BUTTONS
+    // -----------------------------------------
+
+    window.logout = logout;
+    window.resetForm = resetCategoryForm;
+    window.resetCategoryForm = resetCategoryForm;
+    window.refreshCategories = loadCategories;
 
     // -----------------------------------------
     // INITIALIZE
@@ -726,9 +807,6 @@ document.addEventListener("DOMContentLoaded", () => {
         await loadCategories();
         await loadProducts();
     }
-
-    window.refreshCategories = loadCategories;
-    window.resetCategoryForm = resetCategoryForm;
 
     initialize();
 

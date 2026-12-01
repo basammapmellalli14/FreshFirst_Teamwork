@@ -960,7 +960,9 @@ td strong {
             <span class="menu-text">Settings</span>
         </a>
 
-    </nav>
+            <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
+</nav>
 
     <button class="logout" onclick="logout()">
         🚪 Logout
@@ -1236,7 +1238,7 @@ td strong {
                 <input
                     type="text"
                     id="categoryImage"
-                    placeholder="images/categories/apple.png"
+                    placeholder="images/products/apple.jpg"
                 >
 
                 <small>Image path stored in the project.</small>
@@ -1274,7 +1276,7 @@ td strong {
             <div class="image-preview-box">
 
                 <img
-                    src="images/freshfirst-logo.png"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Crect width='90' height='90' rx='12' fill='%23f0eafa'/%3E%3Ctext x='50%25' y='54%25' font-size='40' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8F%B7%EF%B8%8F%3C/text%3E%3C/svg%3E"
                     alt="Category preview"
                     class="image-preview"
                     id="categoryImagePreview"
@@ -1348,7 +1350,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/apple.png" alt="Apple">
+            <img src="images/products/apple.jpg" alt="Apple">
 
             <p>Apple</p>
 
@@ -1356,7 +1358,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/banana.png" alt="Banana">
+            <img src="images/products/banana.jpg" alt="Banana">
 
             <p>Banana</p>
 
@@ -1364,7 +1366,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/orange.png" alt="Orange">
+            <img src="images/products/orange.jpg" alt="Orange">
 
             <p>Orange</p>
 
@@ -1372,7 +1374,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/grapes.png" alt="Grapes">
+            <img src="images/products/grapes.jpg" alt="Grapes">
 
             <p>Grapes</p>
 
@@ -1380,7 +1382,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/mango.png" alt="Mango">
+            <img src="images/products/mango.jpg" alt="Mango">
 
             <p>Mango</p>
 
@@ -1388,7 +1390,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/strawberry.png" alt="Strawberry">
+            <img src="images/products/strawberry.jpg" alt="Strawberry">
 
             <p>Strawberry</p>
 
@@ -1396,7 +1398,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/tomato.png" alt="Tomato">
+            <img src="images/products/tomato.jpg" alt="Tomato">
 
             <p>Tomato</p>
 
@@ -1404,7 +1406,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/potato.png" alt="Potato">
+            <img src="images/products/potato.jpg" alt="Potato">
 
             <p>Potato</p>
 
@@ -1412,7 +1414,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/onion.png" alt="Onion">
+            <img src="images/products/onion.jpg" alt="Onion">
 
             <p>Onion</p>
 
@@ -1420,7 +1422,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/carrot.png" alt="Carrot">
+            <img src="images/products/carrot.jpg" alt="Carrot">
 
             <p>Carrot</p>
 
@@ -1428,7 +1430,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/milk.png" alt="Milk">
+            <img src="images/products/milk.jpg" alt="Milk">
 
             <p>Milk</p>
 
@@ -1436,7 +1438,7 @@ td strong {
 
         <div class="image-item">
 
-            <img src="images/categories/curd.png" alt="Curd">
+            <img src="images/products/curd.jpg" alt="Curd">
 
             <p>Curd</p>
 
@@ -1565,7 +1567,7 @@ td strong {
         <div class="category-card">
 
             <img
-                src="images/categories/apple.png"
+                src="images/products/apple.jpg"
                 alt="Fruits"
             >
 
@@ -1586,7 +1588,7 @@ td strong {
         <div class="category-card">
 
             <img
-                src="images/categories/carrot.png"
+                src="images/products/carrot.jpg"
                 alt="Vegetables"
             >
 
@@ -1607,7 +1609,7 @@ td strong {
         <div class="category-card">
 
             <img
-                src="images/categories/milk.png"
+                src="images/products/milk.jpg"
                 alt="Dairy"
             >
 
@@ -1628,7 +1630,7 @@ td strong {
         <div class="category-card">
 
             <img
-                src="images/categories/bread.png"
+                src="images/products/bread.jpg"
                 alt="Bakery"
             >
 
@@ -1639,48 +1641,6 @@ td strong {
                 <p>
                     Stores bread, buns, cakes, biscuits,
                     cookies and other bakery products.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="category-card">
-
-            <img
-                src="images/categories/egg.png"
-                alt="Eggs"
-            >
-
-            <div class="category-card-content">
-
-                <h3>🥚 Eggs</h3>
-
-                <p>
-                    Stores fresh eggs and other egg products
-                    with appropriate storage conditions.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="category-card">
-
-            <img
-                src="images/categories/orange-juice.png"
-                alt="Fresh Juices"
-            >
-
-            <div class="category-card-content">
-
-                <h3>🧃 Fresh Juices</h3>
-
-                <p>
-                    Stores orange juice, apple juice, mango juice
-                    and other fresh beverages.
                 </p>
 
             </div>
@@ -1960,10 +1920,9 @@ td strong {
 
     <p>
         Category records are connected to the Fresh First
-        categories table. The current backend supports
-        category listing and adding. Image saving,
-        custom near-expiry updates, editing and deleting
-        require corresponding backend API support.
+        categories table. The backend supports category listing,
+        adding and editing (Admin only). Category deletion requires
+        backend API support.
     </p>
 
 </div>

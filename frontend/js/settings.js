@@ -6,43 +6,43 @@
 const SETTINGS_KEY = "freshFirstSettings";
 const API = "";
 
+const $ = id => document.getElementById(id);
+
 // =====================================
 // COMMON FUNCTIONS
 // =====================================
 
-function getElement(id) {
-    return document.getElementById(id);
-}
-
 function getSettings() {
     try {
-        return JSON.parse(
-            localStorage.getItem(SETTINGS_KEY) || "{}"
-        );
+        return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     } catch (error) {
+        console.error("Settings error:", error);
         return {};
     }
 }
 
 function storeSettings(settings) {
-    localStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(settings)
-    );
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
 function showMessage(id, message, isError = false) {
-    const element = getElement(id);
-
+    const element = $(id);
     if (!element) return;
 
     element.textContent = message;
     element.classList.add("show");
     element.classList.toggle("error", isError);
 
-    setTimeout(() => {
+    clearTimeout(element.messageTimer);
+    element.messageTimer = setTimeout(() => {
         element.classList.remove("show");
     }, 4000);
+}
+
+function normalizeRole(role) {
+    const value = String(role || "").trim().toLowerCase();
+    if (value === "manager") return "Store Manager";
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : "Not available";
 }
 
 // =====================================
@@ -50,45 +50,34 @@ function showMessage(id, message, isError = false) {
 // =====================================
 
 async function checkSettingsSession() {
-
     try {
         const response = await fetch(API + "/api/me", {
-            method: "GET",
             credentials: "include"
         });
 
-        if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
             window.location.href = "login.html";
             return false;
         }
 
-        const data = await response.json();
+        if (!response.ok) throw new Error("Unable to verify login session.");
 
+        const data = await response.json();
         if (data.status !== "success" || !data.user) {
             window.location.href = "login.html";
             return false;
         }
 
-        localStorage.setItem(
-            "user",
-            JSON.stringify(data.user)
-        );
+        localStorage.setItem("user", JSON.stringify(data.user));
+        localStorage.setItem("freshFirstUser", JSON.stringify(data.user));
 
-        if (data.user.username) {
-            localStorage.setItem("username", data.user.username);
-        }
-
-        if (data.user.role) {
-            localStorage.setItem("role", data.user.role);
-        }
+        if (data.user.username) localStorage.setItem("username", data.user.username);
+        if (data.user.role) localStorage.setItem("role", data.user.role);
 
         return true;
-
     } catch (error) {
         console.error("Session error:", error);
-
-        alert("Unable to connect to the backend. Please start the server.");
-
+        alert("Unable to connect to the backend. Please start the server and try again.");
         return false;
     }
 }
@@ -98,60 +87,24 @@ async function checkSettingsSession() {
 // =====================================
 
 function loadUserInformation() {
-
     let user = {};
 
     try {
-        user = JSON.parse(
-            localStorage.getItem("user") || "{}"
-        );
+        user = JSON.parse(localStorage.getItem("user") || "{}");
     } catch (error) {
         console.error("User information error:", error);
     }
 
-    const fullName =
-        user.fullName ||
-        user.full_name ||
-        "";
+    const name = user.full_name || user.fullName || user.username || "User";
+    const username = user.username || localStorage.getItem("username") || "";
+    const role = normalizeRole(user.role || localStorage.getItem("role"));
 
-    const username =
-        user.username ||
-        localStorage.getItem("username") ||
-        "";
-
-    const role =
-        user.role ||
-        localStorage.getItem("role") ||
-        "Not available";
-
-    if (getElement("fullName")) {
-        getElement("fullName").value = fullName;
-    }
-
-    if (getElement("username")) {
-        getElement("username").value = username;
-    }
-
-    if (getElement("role")) {
-        getElement("role").value = role;
-    }
-
-    if (getElement("profileName")) {
-        getElement("profileName").textContent =
-            fullName || username || "User";
-    }
-
-    if (getElement("profileRole")) {
-        getElement("profileRole").textContent =
-            String(role).toUpperCase();
-    }
-
-    if (getElement("avatar")) {
-        getElement("avatar").textContent =
-            (fullName || username || "U")
-                .charAt(0)
-                .toUpperCase();
-    }
+    $("fullName").value = user.full_name || user.fullName || "";
+    $("username").value = username;
+    $("role").value = role;
+    $("profileName").textContent = name;
+    $("profileRole").textContent = role.toUpperCase();
+    $("avatar").textContent = name.charAt(0).toUpperCase();
 }
 
 // =====================================
@@ -159,33 +112,13 @@ function loadUserInformation() {
 // =====================================
 
 function loadSettings() {
-
     const settings = getSettings();
 
-    if (getElement("dateFormat")) {
-        getElement("dateFormat").value =
-            settings.dateFormat || "DD/MM/YYYY";
-    }
-
-    if (getElement("stockView")) {
-        getElement("stockView").value =
-            settings.stockView || "all";
-    }
-
-    if (getElement("expiryAlert")) {
-        getElement("expiryAlert").checked =
-            settings.expiryAlert !== false;
-    }
-
-    if (getElement("temperatureAlert")) {
-        getElement("temperatureAlert").checked =
-            settings.temperatureAlert !== false;
-    }
-
-    if (getElement("priorityAlert")) {
-        getElement("priorityAlert").checked =
-            settings.priorityAlert !== false;
-    }
+    $("dateFormat").value = settings.dateFormat || "DD/MM/YYYY";
+    $("stockView").value = settings.stockView || "all";
+    $("expiryAlert").checked = settings.expiryAlert !== false;
+    $("temperatureAlert").checked = settings.temperatureAlert !== false;
+    $("priorityAlert").checked = settings.priorityAlert !== false;
 }
 
 // =====================================
@@ -193,21 +126,13 @@ function loadSettings() {
 // =====================================
 
 function savePreferences() {
-
     const settings = getSettings();
 
-    settings.dateFormat =
-        getElement("dateFormat")?.value || "DD/MM/YYYY";
-
-    settings.stockView =
-        getElement("stockView")?.value || "all";
+    settings.dateFormat = $("dateFormat").value;
+    settings.stockView = $("stockView").value;
 
     storeSettings(settings);
-
-    showMessage(
-        "preferenceMessage",
-        "Preferences saved successfully."
-    );
+    showMessage("preferenceMessage", "Preferences saved successfully.");
 }
 
 // =====================================
@@ -215,30 +140,16 @@ function savePreferences() {
 // =====================================
 
 function resetPreferences() {
-
-    if (!confirm("Reset application preferences to default?")) {
-        return;
-    }
+    if (!confirm("Reset application preferences to default?")) return;
 
     const settings = getSettings();
-
     settings.dateFormat = "DD/MM/YYYY";
     settings.stockView = "all";
 
     storeSettings(settings);
+    loadSettings();
 
-    if (getElement("dateFormat")) {
-        getElement("dateFormat").value = "DD/MM/YYYY";
-    }
-
-    if (getElement("stockView")) {
-        getElement("stockView").value = "all";
-    }
-
-    showMessage(
-        "preferenceMessage",
-        "Preferences reset successfully."
-    );
+    showMessage("preferenceMessage", "Preferences reset successfully.");
 }
 
 // =====================================
@@ -246,80 +157,107 @@ function resetPreferences() {
 // =====================================
 
 function saveNotifications() {
-
     const settings = getSettings();
 
-    settings.expiryAlert =
-        getElement("expiryAlert")?.checked ?? true;
-
-    settings.temperatureAlert =
-        getElement("temperatureAlert")?.checked ?? true;
-
-    settings.priorityAlert =
-        getElement("priorityAlert")?.checked ?? true;
+    settings.expiryAlert = $("expiryAlert").checked;
+    settings.temperatureAlert = $("temperatureAlert").checked;
+    settings.priorityAlert = $("priorityAlert").checked;
 
     storeSettings(settings);
-
-    showMessage(
-        "notificationMessage",
-        "Notification settings saved."
-    );
+    showMessage("notificationMessage", "Notification settings saved successfully.");
 }
 
 // =====================================
-// PASSWORD CHANGE
+// BACKEND SYSTEM SETTINGS (/api/settings)
 // =====================================
 
-async function requestPasswordChange() {
+async function loadSystemSettings() {
+    const expiryInput = $("expiryThreshold");
+    const criticalInput = $("criticalThreshold");
+    const tempInput = $("defaultTemperature");
+    const saveBtn = $("saveSystemSettingsButton");
 
-    const current =
-        getElement("currentPassword")?.value || "";
+    let user = {};
+    try {
+        user = JSON.parse(localStorage.getItem("user") || "{}");
+    } catch {
+        user = {};
+    }
 
-    const newPassword =
-        getElement("newPassword")?.value || "";
+    const isAdmin = String(user.role || "").trim().toUpperCase() === "ADMIN";
+    [expiryInput, criticalInput, tempInput].forEach(el => {
+        if (el) el.disabled = !isAdmin;
+    });
+    if (saveBtn) {
+        saveBtn.disabled = !isAdmin;
+        if (!isAdmin) saveBtn.title = "Administrator permission required.";
+    }
 
-    const confirmPassword =
-        getElement("confirmPassword")?.value || "";
+    try {
+        const response = await fetch(API + "/api/settings", {
+            credentials: "include",
+            headers: { "Accept": "application/json" }
+        });
 
-    if (!current || !newPassword || !confirmPassword) {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to load system settings.");
+        }
 
-        showMessage(
-            "passwordMessage",
-            "Please fill in all password fields.",
-            true
-        );
+        const s = data.settings || {};
+        if (expiryInput && s.expiryThreshold !== undefined) expiryInput.value = s.expiryThreshold;
+        if (criticalInput && s.criticalThreshold !== undefined) criticalInput.value = s.criticalThreshold;
+        if (tempInput && s.defaultTemperature !== undefined) tempInput.value = s.defaultTemperature;
+    } catch (error) {
+        console.warn("System settings load error:", error);
+        showMessage("systemSettingsMessage", error.message, true);
+    }
+}
 
+async function saveSystemSettings() {
+    const expiryVal = $("expiryThreshold")?.value.trim();
+    const criticalVal = $("criticalThreshold")?.value.trim();
+    const tempVal = $("defaultTemperature")?.value.trim();
+
+    const payload = {};
+    if (expiryVal !== "") payload.expiryThreshold = Number(expiryVal);
+    if (criticalVal !== "") payload.criticalThreshold = Number(criticalVal);
+    if (tempVal !== "") payload.defaultTemperature = Number(tempVal);
+
+    if (Object.keys(payload).length === 0) {
+        showMessage("systemSettingsMessage", "Enter at least one setting value.", true);
         return;
     }
 
-    if (newPassword.length < 8) {
-
-        showMessage(
-            "passwordMessage",
-            "Password must contain at least 8 characters.",
-            true
-        );
-
-        return;
+    const saveBtn = $("saveSystemSettingsButton");
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
     }
 
-    if (newPassword !== confirmPassword) {
+    try {
+        const response = await fetch(API + "/api/settings", {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
 
-        showMessage(
-            "passwordMessage",
-            "New passwords do not match.",
-            true
-        );
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status !== "success") {
+            throw new Error(data.message || "Unable to update system settings.");
+        }
 
-        return;
+        showMessage("systemSettingsMessage", data.message || "System settings updated successfully.");
+    } catch (error) {
+        console.error("Save system settings error:", error);
+        showMessage("systemSettingsMessage", error.message, true);
+    } finally {
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save System Settings";
+        }
     }
-
-    // No password-change endpoint has been confirmed.
-    showMessage(
-        "passwordMessage",
-        "Password change requires a backend API. No password was changed.",
-        true
-    );
 }
 
 // =====================================
@@ -327,7 +265,6 @@ async function requestPasswordChange() {
 // =====================================
 
 function exportData() {
-
     const keys = [
         "freshFirstProducts",
         "freshFirstCategories",
@@ -338,19 +275,21 @@ function exportData() {
         SETTINGS_KEY
     ];
 
-    const backup = {};
+    const backup = {
+        application: "Fresh First",
+        backupDate: new Date().toISOString(),
+        backupType: "Browser local storage backup",
+        data: {}
+    };
 
     keys.forEach(key => {
-
         const value = localStorage.getItem(key);
+        if (value === null) return;
 
-        if (value !== null) {
-
-            try {
-                backup[key] = JSON.parse(value);
-            } catch (error) {
-                backup[key] = value;
-            }
+        try {
+            backup.data[key] = JSON.parse(value);
+        } catch {
+            backup.data[key] = value;
         }
     });
 
@@ -364,17 +303,12 @@ function exportData() {
 
     link.href = url;
     link.download = "FreshFirst_Backup.json";
-
     document.body.appendChild(link);
     link.click();
     link.remove();
 
     URL.revokeObjectURL(url);
-
-    showMessage(
-        "dataMessage",
-        "Browser data backup downloaded."
-    );
+    showMessage("dataMessage", "Browser data backup downloaded successfully.");
 }
 
 // =====================================
@@ -382,41 +316,41 @@ function exportData() {
 // =====================================
 
 async function logout(event) {
-
-    if (event) {
-        event.preventDefault();
-    }
+    if (event) event.preventDefault();
 
     try {
-
         await fetch(API + "/api/logout", {
             method: "POST",
             credentials: "include"
         });
-
     } catch (error) {
-
         console.error("Logout error:", error);
     }
 
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
+    ["user", "freshFirstUser", "username", "role"].forEach(key => {
+        localStorage.removeItem(key);
+    });
 
     window.location.href = "login.html";
 }
 
 // =====================================
-// PAGE INITIALIZATION
+// BUTTON EVENTS
 // =====================================
 
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", async () => {
+    $("savePreferencesButton").addEventListener("click", savePreferences);
+    $("resetPreferencesButton").addEventListener("click", resetPreferences);
+    $("saveNotificationsButton").addEventListener("click", saveNotifications);
+    $("saveSystemSettingsButton")?.addEventListener("click", saveSystemSettings);
+    $("exportDataButton").addEventListener("click", exportData);
+
+    $("settingsLogout").addEventListener("click", logout);
 
     const loggedIn = await checkSettingsSession();
-
     if (!loggedIn) return;
 
     loadUserInformation();
     loadSettings();
-
+    await loadSystemSettings();
 });

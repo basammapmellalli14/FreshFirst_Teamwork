@@ -5,1005 +5,211 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fresh First - Reports</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #f5f7ff;
-    color: #1e293b;
-}
-
-/* SIDEBAR */
-.sidebar {
-    width: 250px;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: linear-gradient(180deg, #5427a8, #352071);
-    color: white;
-    padding: 25px 18px 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    z-index: 100;
-}
-
-.logo {
-    font-size: 21px;
-    font-weight: 800;
-    margin-bottom: 4px;
-    flex-shrink: 0;
-}
-
-.logo-subtitle {
-    font-size: 11px;
-    color: #ddd2f7;
-    margin-top: 4px;
-    margin-bottom: 35px;
-    flex-shrink: 0;
-}
-
-.sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,.3) transparent;
-}
-
-.nav-title {
-    font-size: 11px;
-    color: #ddd2f7;
-    margin: 15px 10px 5px;
-    letter-spacing: 1px;
-    font-weight: 700;
-}
-
-.sidebar-nav a,
-.sidebar-logout a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #eee8ff;
-    text-decoration: none;
-    padding: 13px 14px;
-    border-radius: 9px;
-    font-size: 14px;
-    font-weight: 400;
-    transition: .2s;
-}
-
-.sidebar-nav a span,
-.sidebar-logout a span {
-    font-size: 18px;
-    width: 20px;
-    min-width: 20px;
-    text-align: center;
-}
-
-.sidebar-nav a:hover,
-.sidebar-nav a.active,
-.sidebar-logout a:hover {
-    background: rgba(255,255,255,.2);
-    color: white;
-}
-
-/* LOGOUT */
-.sidebar-logout {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255,255,255,.2);
-    flex-shrink: 0;
-}
-
-.sidebar-logout a {
-    width: 100%;
-    text-align: left;
-}
-
-/* MAIN */
-.main {
-    margin-left: 250px;
-    width: calc(100% - 250px);
-    padding: 25px 30px;
-    min-height: 100vh;
-}
-
-/* HEADER */
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-}
-
-.eyebrow {
-    color: #8b80a8;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 0;
-}
-
-.header h1 {
-    font-size: 27px;
-    color: #25203b;
-    font-weight: 700;
-    margin-top: 6px;
-    margin-bottom: 0;
-}
-
-.subtitle {
-    color: #8990a3;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-/* PROFILE */
-.profile-container {
-    position: relative;
-    display: inline-block;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 8px 12px;
-    background: white;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    box-shadow: none;
-    cursor: pointer;
-    color: #30234c;
-    font-family: inherit;
-    text-align: left;
-    transition: .2s;
-}
-
-.profile:hover,
-.profile:focus {
-    background: #f8f5ff;
-    outline: 2px solid #c8b5ed;
-}
-
-.profile-avatar {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    border-radius: 50%;
-    background: #6d43c1;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.profile-details {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 4px;
-}
-
-.profile-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: #30234c;
-}
-
-.profile-role {
-    font-size: 11px;
-    color: #8990a3;
-    font-weight: 500;
-}
-
-.profile-arrow {
-    color: #76629c;
-    font-size: 12px;
-    margin-left: 4px;
-}
-
-.profile-menu {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 10px);
-    width: 230px;
-    padding: 10px;
-    background: white;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(35,25,70,.16);
-    overflow: hidden;
-    z-index: 1000;
-}
-
-.profile-menu.show {
-    display: block;
-}
-
-.profile-menu a {
-    display: block;
-    padding: 12px 10px;
-    color: #30234c;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    border-radius: 8px;
-}
-
-.profile-menu a:hover {
-    background: #f5f1fc;
-}
-
-/* SUMMARY CARDS */
-.cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-    margin: 0 0 25px;
-}
-
-.card {
-    background: white;
-    padding: 21px;
-    border-radius: 13px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.05);
-    border: 1px solid #edf0f7;
-}
-
-.card p {
-    font-size: 14px;
-    color: #77738c;
-    font-weight: 600;
-}
-
-.card h2 {
-    font-size: 29px;
-    margin-top: 10px;
-    color: #7045c2;
-    font-weight: 800;
-}
-
-/* PANELS */
-.panel {
-    background: white;
-    padding: 23px;
-    border-radius: 13px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.05);
-    margin-bottom: 23px;
-}
-
-.panel > h2 {
-    font-size: 22px;
-    margin-bottom: 20px;
-    color: #252044;
-    font-weight: 700;
-}
-
-/* CHART */
-.chart-area {
-    display: flex;
-    align-items: center;
-    gap: 35px;
-    flex-wrap: wrap;
-    padding: 10px 0;
-}
-
-.donut {
-    width: 175px;
-    height: 175px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    flex-shrink: 0;
-    background: conic-gradient(
-        #36ad75 0deg,
-        #e6aa35 0deg,
-        #df5555 0deg
-    );
-}
-
-.donut-inner {
-    width: 115px;
-    height: 115px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.donut-inner strong {
-    font-size: 25px;
-    color: #252044;
-}
-
-.donut-inner span {
-    font-size: 12px;
-    color: #81879a;
-}
-
-.legend {
-    display: grid;
-    gap: 14px;
-    font-size: 14px;
-    color: #51466e;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.green {
-    background: #36ad75;
-}
-
-.yellow {
-    background: #e6aa35;
-}
-
-.red {
-    background: #df5555;
-}
-
-/* TABLE */
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-th,
-td {
-    text-align: left;
-    padding: 14px 12px;
-    border-bottom: 1px solid #edf0f7;
-    font-size: 14px;
-}
-
-th {
-    color: #51466e;
-    background: #f7f4fc;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-tbody tr:hover {
-    background: #faf9fd;
-}
-
-/* STATUS */
-.status {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.safe {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.warning {
-    background: #fff1d6;
-    color: #a16207;
-}
-
-.unsafe {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-/* NOTE */
-.note {
-    background: #f5f1fc;
-    border-left: 4px solid #7045c2;
-    padding: 15px;
-    border-radius: 7px;
-    font-size: 14px;
-    line-height: 1.7;
-    color: #51466e;
-}
-
-/* EXPORT BUTTONS */
-.report-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-button {
-    border: none;
-    padding: 11px 17px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-    font-family: inherit;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.primary {
-    background: #7045c2;
-    color: white;
-}
-
-.primary:hover {
-    background: #5935a2;
-}
-
-.secondary {
-    background: #f1edfa;
-    color: #5935a2;
-}
-
-.secondary:hover {
-    background: #e7def7;
-}
-
-/* VERIFICATION AND ACTION CARDS */
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-}
-
-.summary-grid .card {
-    margin: 0;
-}
-
-/* RESPONSIVE */
-@media(max-width: 1100px) {
-    .cards,
-    .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* KEEP FULL SIDEBAR VISIBLE */
-@media(max-width: 800px) {
-    .sidebar {
-        width: 250px;
-        padding: 25px 18px 18px;
-    }
-
-    .logo {
-        font-size: 21px;
-        text-align: left;
-    }
-
-    .logo-subtitle,
-    .nav-title {
-        display: block;
-    }
-
-    .sidebar-nav a,
-    .sidebar-logout a {
-        font-size: 14px;
-        text-align: left;
-        padding: 13px 14px;
-    }
-
-    .main {
-        margin-left: 250px;
-        width: calc(100% - 250px);
-        padding: 20px;
-    }
-}
-
-@media(max-width: 550px) {
-    .main {
-        padding: 14px;
-    }
-
-    .header {
-        align-items: flex-start;
-    }
-
-    .header h1 {
-        font-size: 23px;
-    }
-
-    .profile {
-        min-width: 0;
-    }
-
-    .profile-details {
-        display: none;
-    }
-
-    .cards,
-    .summary-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .chart-area {
-        gap: 20px;
-    }
-
-    .donut {
-        width: 145px;
-        height: 145px;
-    }
-
-    .donut-inner {
-        width: 95px;
-        height: 95px;
-    }
-
-    .donut-inner strong {
-        font-size: 22px;
-    }
-}
-
-/* PRINT */
-@media print {
-    .sidebar,
-    .profile-container,
-    .report-actions {
-        display: none !important;
-    }
-
-    .main {
-        margin: 0;
-        width: 100%;
-        padding: 10px;
-    }
-
-    body {
-        background: white;
-    }
-
-    .panel,
-    .card {
-        box-shadow: none;
-        border: 1px solid #eee;
-        break-inside: avoid;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f7ff;color:#1e293b}
+.sidebar{width:250px;height:100vh;position:fixed;top:0;left:0;background:linear-gradient(180deg,#5427a8,#352071);color:white;padding:25px 18px 18px;display:flex;flex-direction:column;overflow:hidden;z-index:100}
+.logo{font-size:21px;font-weight:800;margin-bottom:4px}
+.logo-subtitle{font-size:11px;color:#ddd2f7;margin:4px 0 35px}
+.sidebar-nav{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto}
+.nav-title{font-size:11px;color:#ddd2f7;margin:15px 10px 5px;letter-spacing:1px;font-weight:700}
+.sidebar-nav a,.sidebar-logout a{display:flex;align-items:center;gap:12px;color:#eee8ff;text-decoration:none;padding:13px 14px;border-radius:9px;font-size:14px;transition:.2s}
+.sidebar-nav a span,.sidebar-logout a span{font-size:18px;width:20px;min-width:20px;text-align:center}
+.sidebar-nav a:hover,.sidebar-nav a.active,.sidebar-logout a:hover{background:rgba(255,255,255,.2);color:white}
+.sidebar-logout{margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,.2)}
+.main{margin-left:250px;width:calc(100% - 250px);padding:25px 30px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}
+.eyebrow{color:#8b80a8;font-size:11px;font-weight:700;letter-spacing:1px}
+.header h1{font-size:27px;color:#25203b;margin-top:6px}
+.subtitle{color:#8990a3;font-size:13px;margin-top:6px}
+.profile-container{position:relative}
+.profile{display:flex;align-items:center;gap:12px;padding:8px 12px;background:white;border:1px solid #eee8f7;border-radius:12px;cursor:pointer;color:#30234c;font-family:inherit;text-align:left}
+.profile:hover,.profile:focus{background:#f8f5ff;outline:2px solid #c8b5ed}
+.profile-avatar{width:43px;height:43px;min-width:43px;border-radius:50%;background:#6d43c1;color:white;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.profile-details{display:flex;flex-direction:column;flex:1;gap:4px}
+.profile-name{font-size:13px;font-weight:700;color:#30234c}
+.profile-role{font-size:11px;color:#8990a3}
+.profile-arrow{color:#76629c;font-size:12px}
+.profile-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:230px;padding:10px;background:white;border:1px solid #eee8f7;border-radius:12px;box-shadow:0 12px 30px rgba(35,25,70,.16);z-index:1000}
+.profile-menu.show{display:block}
+.profile-menu a{display:block;padding:12px 10px;color:#30234c;text-decoration:none;font-size:13px;border-radius:8px}
+.profile-menu a:hover{background:#f5f1fc}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:25px}
+.card{background:white;padding:21px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.05);border:1px solid #edf0f7}
+.card p{font-size:14px;color:#77738c;font-weight:600}
+.card h2{font-size:29px;margin-top:10px;color:#7045c2;font-weight:800}
+.panel{background:white;padding:23px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-bottom:23px}
+.panel>h2{font-size:22px;margin-bottom:20px;color:#252044}
+.chart-area{display:flex;align-items:center;gap:35px;flex-wrap:wrap;padding:10px 0}
+.donut{width:175px;height:175px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:conic-gradient(#36ad75 0deg,#e6aa35 0deg,#df5555 0deg)}
+.donut-inner{width:115px;height:115px;background:white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-inner strong{font-size:25px;color:#252044}
+.donut-inner span{font-size:12px;color:#81879a}
+.legend{display:grid;gap:14px;font-size:14px;color:#51466e}
+.legend-item{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.green{background:#36ad75}.yellow{background:#e6aa35}.red{background:#df5555}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf0f7;font-size:14px}
+th{color:#51466e;background:#f7f4fc;font-weight:700;white-space:nowrap}
+tbody tr:hover{background:#faf9fd}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.safe{background:#dcfce7;color:#15803d}
+.warning{background:#fff1d6;color:#a16207}
+.unsafe{background:#fee2e2;color:#b91c1c}
+.note{background:#f5f1fc;border-left:4px solid #7045c2;padding:15px;border-radius:7px;font-size:14px;line-height:1.7;color:#51466e}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:none;padding:11px 17px;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14px}
+.primary{background:#7045c2;color:white}
+.primary:hover{background:#5935a2}
+.secondary{background:#f1edfa;color:#5935a2}
+.secondary:hover{background:#e7def7}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+@media(max-width:1100px){.cards,.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sidebar{width:75px;padding:20px 10px}.logo,.logo-subtitle,.nav-title,.menu-text{display:none}.sidebar-nav a,.sidebar-logout a{justify-content:center;padding:13px 6px}.main{margin-left:75px;width:calc(100% - 75px);padding:20px}}
+@media(max-width:550px){.main{padding:14px}.header{align-items:flex-start}.header h1{font-size:23px}.profile-details{display:none}.cards,.summary-grid{grid-template-columns:1fr 1fr;gap:10px}.panel{padding:16px}.chart-area{gap:20px}.donut{width:145px;height:145px}.donut-inner{width:95px;height:95px}.donut-inner strong{font-size:22px}}
+@media print{.sidebar,.profile-container,.report-actions{display:none!important}.main{margin:0;width:100%;padding:10px}body{background:white}.panel,.card{box-shadow:none;border:1px solid #eee;break-inside:avoid}}
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar">
-
     <div class="logo">🥬 Fresh First</div>
     <div class="logo-subtitle">Perishable Stock System</div>
-
     <nav class="sidebar-nav">
-
         <div class="nav-title">MAIN MENU</div>
-
-        <a href="dashboard.html"><span>📊</span> Dashboard</a>
-        <a href="stock.html"><span>📦</span> Stock Management</a>
-        <a href="categories.html"><span>🏷️</span> Categories</a>
-        <a href="verification.html"><span>🔍</span> Verification</a>
-        <a href="priority.html"><span>⚠️</span> Priority</a>
-        <a href="actions.html"><span>✅</span> Actions</a>
-
+        <a href="dashboard.html" title="Dashboard"><span>📊</span> <span class="menu-text">Dashboard</span></a>
+        <a href="stock.html" title="Stock Management"><span>📦</span> <span class="menu-text">Stock Management</span></a>
+        <a href="categories.html" title="Categories"><span>🏷️</span> <span class="menu-text">Categories</span></a>
+        <a href="verification.html" title="Verification"><span>🔍</span> <span class="menu-text">Verification</span></a>
+        <a href="priority.html" title="Priority"><span>⚠️</span> <span class="menu-text">Priority</span></a>
+        <a href="actions.html" title="Actions"><span>✅</span> <span class="menu-text">Actions</span></a>
         <div class="nav-title">REPORTS</div>
-
-        <a href="reports.html" class="active"><span>📈</span> Reports</a>
-        <a href="history.html"><span>📋</span> History</a>
-
+        <a href="reports.html" class="active" title="Reports"><span>📈</span> <span class="menu-text">Reports</span></a>
+        <a href="history.html" title="History"><span>📋</span> <span class="menu-text">History</span></a>
         <div class="nav-title">ADMINISTRATION</div>
-
-        <a href="users.html"><span>👥</span> Users</a>
-        <a href="settings.html"><span>⚙️</span> Settings</a>
-
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
+        <a href="users.html" title="Users"><span>👥</span> <span class="menu-text">Users</span></a>
+        <a href="settings.html" title="Settings"><span>⚙️</span> <span class="menu-text">Settings</span></a>
     </nav>
-
     <div class="sidebar-logout">
-        <a href="#" onclick="logout(event)"><span>🚪</span> Logout</a>
+        <a href="#" id="logoutButton" title="Logout"><span>🚪</span> <span class="menu-text">Logout</span></a>
     </div>
-
 </aside>
 
-<!-- MAIN CONTENT -->
 <main class="main">
-
-    <!-- HEADER -->
     <div class="header">
-
         <div>
             <div class="eyebrow">PERISHABLE STOCK MANAGEMENT</div>
             <h1>Reports & Analytics</h1>
-            <p class="subtitle">
-                View stock status and verification summaries.
-            </p>
+            <p class="subtitle">View stock status and verification summaries.</p>
         </div>
-
-        <!-- PROFILE -->
         <div class="profile-container">
-
-            <div class="profile"
-                 id="profileTrigger"
-                 tabindex="0"
-                 role="button"
-                 aria-expanded="false">
-
+            <button class="profile" id="profileTrigger" type="button" aria-expanded="false">
                 <div class="profile-avatar" id="profileAvatar">P</div>
-
                 <div class="profile-details">
-                    <span class="profile-name" id="profileName">
-                        Project Administrator
-                    </span>
-
-                    <span class="profile-role" id="profileRole">
-                        ADMIN
-                    </span>
+                    <span class="profile-name" id="profileName">Project Administrator</span>
+                    <span class="profile-role" id="profileRole">ADMIN</span>
                 </div>
-
                 <span class="profile-arrow">▼</span>
-
-            </div>
-
+            </button>
             <div class="profile-menu" id="profileMenu">
                 <a href="settings.html">⚙️ Settings</a>
-                <a href="#" onclick="logout(event)">🚪 Logout</a>
+                <a href="#" id="profileLogoutButton">🚪 Logout</a>
             </div>
-
         </div>
-
     </div>
 
-    <!-- STOCK SUMMARY -->
     <section class="cards">
-
-        <div class="card">
-            <p>Total Products</p>
-            <h2 id="totalProducts">0</h2>
-        </div>
-
-        <div class="card">
-            <p>Total Quantity</p>
-            <h2 id="totalQuantity">0</h2>
-        </div>
-
-        <div class="card">
-            <p>Near Expiry</p>
-            <h2 id="nearExpiry">0</h2>
-        </div>
-
-        <div class="card">
-            <p>Expired Products</p>
-            <h2 id="expired">0</h2>
-        </div>
-
+        <div class="card"><p>Total Products</p><h2 id="totalProducts">0</h2></div>
+        <div class="card"><p>Total Quantity</p><h2 id="totalQuantity">0</h2></div>
+        <div class="card"><p>Near Expiry</p><h2 id="nearExpiry">0</h2></div>
+        <div class="card"><p>Expired Products</p><h2 id="expired">0</h2></div>
     </section>
 
-    <!-- STOCK HEALTH -->
     <section class="panel">
-
         <h2>Stock Health Overview</h2>
-
         <div class="chart-area">
-
             <div class="donut" id="donut">
-
-                <div class="donut-inner">
-                    <strong id="healthTotal">0</strong>
-                    <span>Products</span>
-                </div>
-
+                <div class="donut-inner"><strong id="healthTotal">0</strong><span>Products</span></div>
             </div>
-
             <div class="legend">
-
-                <div class="legend-item">
-                    <span class="dot green"></span>
-                    Safe: <strong id="safeCount">0</strong>
-                </div>
-
-                <div class="legend-item">
-                    <span class="dot yellow"></span>
-                    Warning: <strong id="warningCount">0</strong>
-                </div>
-
-                <div class="legend-item">
-                    <span class="dot red"></span>
-                    Unsafe: <strong id="unsafeCount">0</strong>
-                </div>
-
+                <div class="legend-item"><span class="dot green"></span>Safe: <strong id="safeCount">0</strong></div>
+                <div class="legend-item"><span class="dot yellow"></span>Warning: <strong id="warningCount">0</strong></div>
+                <div class="legend-item"><span class="dot red"></span>Unsafe: <strong id="unsafeCount">0</strong></div>
             </div>
-
         </div>
-
     </section>
 
-    <!-- PRODUCT STOCK REPORT -->
     <section class="panel">
-
         <h2>Product Stock Report</h2>
-
         <div class="table-wrap">
-
             <table>
-
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Category</th>
-                        <th>Quantity</th>
-                        <th>Expiry Date</th>
-                        <th>Storage Temp.</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody id="stockReport">
-                    <tr>
-                        <td colspan="6">Loading products...</td>
-                    </tr>
-                </tbody>
-
+                <thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Expiry Date</th><th>Storage Temp.</th><th>Status</th></tr></thead>
+                <tbody id="stockReport"><tr><td colspan="6">Loading products...</td></tr></tbody>
             </table>
-
         </div>
-
     </section>
 
-    <!-- VERIFICATION SUMMARY -->
     <section class="panel">
-
-        <h2>Verification Summary</h2>
-
-        <div class="summary-grid">
-
-            <div class="card">
-                <p>Total Verifications</p>
-                <h2 id="totalVerifications">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Safe Verifications</p>
-                <h2 id="safeVerifications">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Warnings</p>
-                <h2 id="warningVerifications">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Unsafe Verifications</p>
-                <h2 id="unsafeVerifications">0</h2>
-            </div>
-
+        <h2>Expiry Report</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Product</th><th>Category</th><th>Quantity</th><th>Expiry Date</th><th>Timeline</th><th>Status</th></tr></thead>
+                <tbody id="expiryReport"><tr><td colspan="6">Loading expiry report...</td></tr></tbody>
+            </table>
         </div>
-
     </section>
 
-    <!-- ACTION SUMMARY -->
     <section class="panel">
-
-        <h2>Action Summary</h2>
-
-        <div class="summary-grid">
-
-            <div class="card">
-                <p>Total Actions</p>
-                <h2 id="totalActions">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Pending</p>
-                <h2 id="pendingActions">0</h2>
-            </div>
-
-            <div class="card">
-                <p>In Progress</p>
-                <h2 id="progressActions">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Completed</p>
-                <h2 id="completedActions">0</h2>
-            </div>
-
+        <h2>Verification Report</h2>
+        <div class="summary-grid" style="margin-bottom:18px;">
+            <div class="card"><p>Total Verifications</p><h2 id="totalVerifications">0</h2></div>
+            <div class="card"><p>Safe Verifications</p><h2 id="safeVerifications">0</h2></div>
+            <div class="card"><p>Warnings</p><h2 id="warningVerifications">0</h2></div>
+            <div class="card"><p>Unsafe Verifications</p><h2 id="unsafeVerifications">0</h2></div>
         </div>
-
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Product</th><th>Actual Temp</th><th>Status</th><th>Remarks</th><th>Verified By</th><th>Verified At</th></tr></thead>
+                <tbody id="verificationReport"><tr><td colspan="6">Loading verification report...</td></tr></tbody>
+            </table>
+        </div>
     </section>
 
-    <!-- EXPORT REPORTS -->
     <section class="panel">
+        <h2>Action Report</h2>
+        <div class="summary-grid" style="margin-bottom:18px;">
+            <div class="card"><p>Total Actions</p><h2 id="totalActions">0</h2></div>
+            <div class="card"><p>Pending</p><h2 id="pendingActions">0</h2></div>
+            <div class="card"><p>In Progress</p><h2 id="progressActions">0</h2></div>
+            <div class="card"><p>Completed</p><h2 id="completedActions">0</h2></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Action ID</th><th>Product</th><th>Action Type</th><th>Priority</th><th>Assigned To</th><th>Status</th><th>Completed At</th></tr></thead>
+                <tbody id="actionReport"><tr><td colspan="7">Loading action report...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
 
+    <section class="panel">
         <h2>Export Reports</h2>
-
-        <p style="font-size:14px;color:#77738c;margin-bottom:17px">
-            Download your current product stock report as a CSV file.
-        </p>
-
+        <p style="font-size:14px;color:#77738c;margin-bottom:17px">Download your current product stock report as a CSV file.</p>
         <div class="report-actions">
-
-            <button class="primary" onclick="exportStock()">
-                📥 Download Stock Report
-            </button>
-
-            <button class="secondary" onclick="window.print()">
-                🖨️ Print Report
-            </button>
-
+            <button class="primary" id="exportButton" type="button">📥 Download Stock Report</button>
+            <button class="secondary" id="printButton" type="button">🖨️ Print Report</button>
         </div>
-
     </section>
 
-    <!-- REPORT INFORMATION -->
     <section class="panel">
-
         <h2>Report Information</h2>
-
-        <div class="note" id="reportInfo">
-            Reports are loaded from the FreshFirst backend.
-        </div>
-
+        <div class="note" id="reportInfo">Reports are loaded from the FreshFirst backend.</div>
     </section>
-
 </main>
 
-<!-- KEEP EXISTING REPORT JAVASCRIPT -->
 <script src="js/reports.js"></script>
-
-<script>
-
-/* LOAD PROFILE DETAILS */
-function loadProfile() {
-
-    try {
-
-        const user =
-            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
-            JSON.parse(localStorage.getItem("user") || "null");
-
-        const name = user
-            ? (user.full_name || user.name || user.username || "Project Administrator")
-            : "Project Administrator";
-
-        const role = user
-            ? (user.role || "ADMIN").toUpperCase()
-            : "ADMIN";
-
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileRole").textContent = role;
-
-        document.getElementById("profileAvatar").textContent =
-            name.trim().charAt(0).toUpperCase() || "P";
-
-    } catch (error) {
-
-        document.getElementById("profileName").textContent = "Project Administrator";
-        document.getElementById("profileRole").textContent = "ADMIN";
-        document.getElementById("profileAvatar").textContent = "P";
-
-    }
-}
-
-/* PROFILE DROPDOWN */
-function setupProfileMenu() {
-
-    const trigger = document.getElementById("profileTrigger");
-    const menu = document.getElementById("profileMenu");
-
-    if (!trigger || !menu) return;
-
-    function toggleMenu() {
-
-        menu.classList.toggle("show");
-
-        trigger.setAttribute(
-            "aria-expanded",
-            menu.classList.contains("show") ? "true" : "false"
-        );
-
-    }
-
-    trigger.addEventListener("click", toggleMenu);
-
-    trigger.addEventListener("keydown", function(event) {
-
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleMenu();
-        }
-
-    });
-
-    document.addEventListener("click", function(event) {
-
-        if (!trigger.contains(event.target) && !menu.contains(event.target)) {
-
-            menu.classList.remove("show");
-            trigger.setAttribute("aria-expanded", "false");
-
-        }
-
-    });
-}
-
-/* LOGOUT */
-async function logout(event) {
-
-    if (event) {
-        event.preventDefault();
-    }
-
-    if (!confirm("Are you sure you want to logout?")) {
-        return;
-    }
-
-    try {
-
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-
-    } catch (error) {
-
-        console.error("Logout request failed:", error);
-
-    }
-
-    localStorage.removeItem("freshFirstUser");
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-
-    window.location.href = "login.html";
-}
-
-/* INITIALIZE PROFILE */
-document.addEventListener("DOMContentLoaded", function() {
-
-    loadProfile();
-    setupProfileMenu();
-
-});
-
-</script>
-
 </body>
 </html>

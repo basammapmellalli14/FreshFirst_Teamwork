@@ -6,6 +6,7 @@ from db import get_db_connection
 from datetime import datetime, date
 import os
 import math
+from decimal import Decimal, InvalidOperation
 
 app = Flask(__name__)
 
@@ -97,6 +98,7 @@ def get_product_details(cursor, product_id=None):
             p.category_id,
             c.category_name,
             p.quantity,
+            p.unit_price,
             p.unit,
             p.purchase_date,
             p.expiry_date,
@@ -137,7 +139,8 @@ def prepare_product(product):
     for field in (
         "storage_temperature",
         "min_storage_temp",
-        "max_storage_temp"
+        "max_storage_temp",
+        "unit_price"
     ):
         if product.get(field) is not None:
             product[field] = float(product[field])
@@ -173,6 +176,7 @@ def parse_product_data(data):
     category_name = str(data.get("category", "")).strip()
 
     quantity_value = data.get("quantity")
+    unit_price_value = data.get("unitPrice", data.get("unit_price"))
     unit = str(data.get("unit", "kg")).strip() or "kg"
 
     purchase_date = data.get("purchaseDate") or None
@@ -239,10 +243,33 @@ def parse_product_data(data):
     else:
         temperature = None
 
+    # Unit price validation
+    if unit_price_value is not None and unit_price_value != "":
+        try:
+            unit_price = Decimal(str(unit_price_value).strip())
+
+            if (
+                not unit_price.is_finite()
+                or unit_price <= 0
+                or unit_price > Decimal("99999999.99")
+                or unit_price.as_tuple().exponent < -2
+            ):
+                raise ValueError
+
+            unit_price = unit_price.quantize(Decimal("0.01"))
+
+        except (InvalidOperation, ValueError, TypeError):
+            raise ValueError(
+                "Unit price must be greater than 0 and have up to 2 decimal places."
+            )
+    else:
+        unit_price = None
+
     return {
         "product_name": product_name,
         "category_name": category_name,
         "quantity": quantity,
+        "unit_price": unit_price,
         "unit": unit,
         "purchase_date": purchase_date,
         "expiry_date": expiry_date,
@@ -466,18 +493,20 @@ def add_product():
                 product_name,
                 category_id,
                 quantity,
+                unit_price,
                 unit,
                 purchase_date,
                 expiry_date,
                 storage_temperature,
                 created_by
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 product["product_name"],
                 category["category_id"],
                 product["quantity"],
+                product["unit_price"],
                 product["unit"],
                 product["purchase_date"],
                 product["expiry_date"],
@@ -498,7 +527,7 @@ def add_product():
 
     except Exception as error:
         connection.rollback()
-        print("Add Product Error:", error)
+        app.logger.exception("Add Product failed (database insert/commit).")
 
         return jsonify({
             "status": "error",

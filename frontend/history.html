@@ -5,1080 +5,158 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fresh First - History</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #f5f7ff;
-    color: #1e293b;
-}
-
-/* SIDEBAR */
-.sidebar {
-    width: 250px;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: linear-gradient(180deg, #5427a8, #352071);
-    color: white;
-    padding: 25px 18px 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    z-index: 100;
-}
-
-.logo {
-    font-size: 21px;
-    font-weight: 800;
-    margin-bottom: 4px;
-    flex-shrink: 0;
-}
-
-.logo-subtitle {
-    font-size: 11px;
-    color: #ddd2f7;
-    margin-top: 4px;
-    margin-bottom: 35px;
-    flex-shrink: 0;
-}
-
-.sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,.3) transparent;
-}
-
-.nav-title {
-    font-size: 11px;
-    color: #ddd2f7;
-    margin: 15px 10px 5px;
-    letter-spacing: 1px;
-    font-weight: 700;
-}
-
-.sidebar-nav a,
-.sidebar-logout a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #eee8ff;
-    text-decoration: none;
-    padding: 13px 14px;
-    border-radius: 9px;
-    font-size: 14px;
-    font-weight: 400;
-    transition: .2s;
-}
-
-.sidebar-nav a span,
-.sidebar-logout a span {
-    font-size: 18px;
-    width: 20px;
-    min-width: 20px;
-    text-align: center;
-}
-
-.sidebar-nav a:hover,
-.sidebar-nav a.active,
-.sidebar-logout a:hover {
-    background: rgba(255,255,255,.2);
-    color: white;
-}
-
-/* LOGOUT */
-.sidebar-logout {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255,255,255,.2);
-    flex-shrink: 0;
-}
-
-.sidebar-logout a {
-    width: 100%;
-    text-align: left;
-}
-
-/* MAIN */
-.main {
-    margin-left: 250px;
-    width: calc(100% - 250px);
-    padding: 25px 30px;
-    min-height: 100vh;
-}
-
-/* HEADER */
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-}
-
-.eyebrow {
-    color: #8b80a8;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-
-.header h1 {
-    font-size: 27px;
-    color: #25203b;
-    font-weight: 700;
-    margin-top: 6px;
-}
-
-.subtitle {
-    color: #8990a3;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-/* PROFILE */
-.profile-container {
-    position: relative;
-    display: inline-block;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 8px 12px;
-    background: white;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    box-shadow: none;
-    cursor: pointer;
-    color: #30234c;
-    font-family: inherit;
-    text-align: left;
-    transition: .2s;
-}
-
-.profile:hover,
-.profile:focus {
-    background: #f8f5ff;
-    outline: 2px solid #c8b5ed;
-}
-
-.profile-avatar {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    border-radius: 50%;
-    background: #6d43c1;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.profile-details {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 4px;
-}
-
-.profile-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: #30234c;
-}
-
-.profile-role {
-    font-size: 11px;
-    color: #8990a3;
-    font-weight: 500;
-}
-
-.profile-arrow {
-    color: #76629c;
-    font-size: 12px;
-    margin-left: 4px;
-}
-
-.profile-menu {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 10px);
-    width: 230px;
-    padding: 10px;
-    background: white;
-    border: 1px solid #eee8f7;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(35,25,70,.16);
-    overflow: hidden;
-    z-index: 1000;
-}
-
-.profile-menu.show {
-    display: block;
-}
-
-.profile-menu a {
-    display: block;
-    padding: 12px 10px;
-    color: #30234c;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    border-radius: 8px;
-}
-
-.profile-menu a:hover {
-    background: #f5f1fc;
-}
-
-/* SUMMARY CARDS */
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    padding: 21px;
-    border-radius: 13px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.05);
-    border: 1px solid #edf0f7;
-}
-
-.card p {
-    font-size: 14px;
-    color: #77738c;
-    font-weight: 600;
-}
-
-.card h2 {
-    font-size: 29px;
-    margin-top: 10px;
-    color: #7045c2;
-    font-weight: 800;
-}
-
-/* PANEL */
-.panel {
-    background: white;
-    padding: 23px;
-    border-radius: 13px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.05);
-    margin-bottom: 23px;
-}
-
-.panel > h2 {
-    font-size: 22px;
-    margin-bottom: 20px;
-    color: #252044;
-    font-weight: 700;
-}
-
-/* FILTERS */
-.filters {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-}
-
-.filters input,
-.filters select {
-    padding: 11px 12px;
-    border: 1px solid #ddd8e9;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 14px;
-    color: #1e293b;
-    background: white;
-    outline: none;
-}
-
-.filters input:focus,
-.filters select:focus {
-    border-color: #7045c2;
-    box-shadow: 0 0 0 3px rgba(112,69,194,.1);
-}
-
-.filters input[type="search"] {
-    min-width: 230px;
-}
-
-.filters input[type="date"] {
-    min-width: 155px;
-}
-
-/* TABLE */
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
-
-th,
-td {
-    text-align: left;
-    padding: 14px 12px;
-    border-bottom: 1px solid #edf0f7;
-    font-size: 14px;
-}
-
-th {
-    color: #51466e;
-    background: #f7f4fc;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-tbody tr:hover {
-    background: #faf9fd;
-}
-
-/* ACTIVITY TAGS */
-.tag {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
-.verification {
-    background: #eeeafd;
-    color: #594b9c;
-}
-
-.action {
-    background: #fff1d6;
-    color: #a16207;
-}
-
-.stock {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.empty {
-    text-align: center;
-    color: #858b99;
-    padding: 30px;
-}
-
-/* BUTTONS */
-button {
-    border: none;
-    padding: 11px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-    font-family: inherit;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.secondary {
-    background: #f1edfa;
-    color: #5935a2;
-}
-
-.secondary:hover {
-    background: #e7def7;
-}
-
-.danger {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.danger:hover {
-    background: #fecaca;
-}
-
-/* INFORMATION */
-.info-text {
-    font-size: 14px;
-    color: #77738c;
-    line-height: 1.8;
-}
-
-.info-note {
-    background: #f5f1fc;
-    border-left: 4px solid #7045c2;
-    padding: 15px;
-    border-radius: 7px;
-    margin-bottom: 18px;
-}
-
-/* RESPONSIVE */
-@media(max-width: 1000px) {
-    .cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* KEEP FULL SIDEBAR VISIBLE */
-@media(max-width: 800px) {
-    .sidebar {
-        width: 250px;
-        padding: 25px 18px 18px;
-    }
-
-    .logo {
-        font-size: 21px;
-        text-align: left;
-    }
-
-    .logo-subtitle,
-    .nav-title {
-        display: block;
-    }
-
-    .sidebar-nav a,
-    .sidebar-logout a {
-        font-size: 14px;
-        text-align: left;
-        padding: 13px 14px;
-    }
-
-    .main {
-        margin-left: 250px;
-        width: calc(100% - 250px);
-        padding: 20px;
-    }
-}
-
-@media(max-width: 550px) {
-    .main {
-        padding: 14px;
-    }
-
-    .header {
-        align-items: flex-start;
-    }
-
-    .header h1 {
-        font-size: 23px;
-    }
-
-    .profile {
-        min-width: 0;
-    }
-
-    .profile-details {
-        display: none;
-    }
-
-    .cards {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .filters {
-        flex-direction: column;
-    }
-
-    .filters input,
-    .filters select,
-    .filters button {
-        width: 100%;
-    }
-}
-
-/* PRINT */
-@media print {
-    .sidebar,
-    .profile-container,
-    .filters,
-    .history-actions {
-        display: none !important;
-    }
-
-    .main {
-        margin: 0;
-        width: 100%;
-        padding: 10px;
-    }
-
-    body {
-        background: white;
-    }
-
-    .panel,
-    .card {
-        box-shadow: none;
-        border: 1px solid #eee;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f7ff;color:#1e293b}
+.sidebar{width:250px;height:100vh;position:fixed;top:0;left:0;background:linear-gradient(180deg,#5427a8,#352071);color:white;padding:25px 18px 18px;display:flex;flex-direction:column;overflow:hidden;z-index:100}
+.logo{font-size:21px;font-weight:800;margin-bottom:4px}
+.logo-subtitle{font-size:11px;color:#ddd2f7;margin:4px 0 35px}
+.sidebar-nav{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto}
+.nav-title{font-size:11px;color:#ddd2f7;margin:15px 10px 5px;letter-spacing:1px;font-weight:700}
+.sidebar-nav a,.sidebar-logout a{display:flex;align-items:center;gap:12px;color:#eee8ff;text-decoration:none;padding:13px 14px;border-radius:9px;font-size:14px;transition:.2s}
+.sidebar-nav a span,.sidebar-logout a span{font-size:18px;width:20px;min-width:20px;text-align:center}
+.sidebar-nav a:hover,.sidebar-nav a.active,.sidebar-logout a:hover{background:rgba(255,255,255,.2);color:white}
+.sidebar-logout{margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,.2)}
+.main{margin-left:250px;width:calc(100% - 250px);padding:25px 30px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}
+.eyebrow{color:#8b80a8;font-size:11px;font-weight:700;letter-spacing:1px}
+.header h1{font-size:27px;color:#25203b;margin-top:6px}
+.subtitle{color:#8990a3;font-size:13px;margin-top:6px}
+.profile-container{position:relative}
+.profile{display:flex;align-items:center;gap:12px;padding:8px 12px;background:white;border:1px solid #eee8f7;border-radius:12px;cursor:pointer;color:#30234c;font-family:inherit;text-align:left}
+.profile:hover,.profile:focus{background:#f8f5ff;outline:2px solid #c8b5ed}
+.profile-avatar{width:43px;height:43px;min-width:43px;border-radius:50%;background:#6d43c1;color:white;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.profile-details{display:flex;flex-direction:column;flex:1;gap:4px}
+.profile-name{font-size:13px;font-weight:700;color:#30234c}
+.profile-role{font-size:11px;color:#8990a3}
+.profile-arrow{color:#76629c;font-size:12px}
+.profile-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:230px;padding:10px;background:white;border:1px solid #eee8f7;border-radius:12px;box-shadow:0 12px 30px rgba(35,25,70,.16);z-index:1000}
+.profile-menu.show{display:block}
+.profile-menu a{display:block;padding:12px 10px;color:#30234c;text-decoration:none;font-size:13px;border-radius:8px}
+.profile-menu a:hover{background:#f5f1fc}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
+.card{background:white;padding:21px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.05);border:1px solid #edf0f7}
+.card p{font-size:14px;color:#77738c;font-weight:600}
+.card h2{font-size:29px;margin-top:10px;color:#7045c2;font-weight:800}
+.panel{background:white;padding:23px;border-radius:13px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-bottom:23px}
+.panel>h2{font-size:22px;margin-bottom:20px;color:#252044}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filters input,.filters select{padding:11px 12px;border:1px solid #ddd8e9;border-radius:8px;font-family:inherit;font-size:14px;color:#1e293b;background:white;outline:none}
+.filters input:focus,.filters select:focus{border-color:#7045c2;box-shadow:0 0 0 3px rgba(112,69,194,.1)}
+.filters input[type="search"]{min-width:230px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf0f7;font-size:14px}
+th{color:#51466e;background:#f7f4fc;font-weight:700;white-space:nowrap}
+tbody tr:hover{background:#faf9fd}
+.tag{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:750;white-space:nowrap}
+.verification{background:#eeeafd;color:#594b9c}
+.action{background:#fff1d6;color:#a16207}
+.stock{background:#dcfce7;color:#15803d}
+.empty{text-align:center;color:#858b99;padding:30px}
+button{border:none;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14px}
+.secondary{background:#f1edfa;color:#5935a2}
+.secondary:hover{background:#e7def7}
+.danger{background:#fee2e2;color:#b91c1c}
+.danger:hover{background:#fecaca}
+.info-text{font-size:14px;color:#77738c;line-height:1.8}
+.info-note{background:#f5f1fc;border-left:4px solid #7045c2;padding:15px;border-radius:7px;margin-bottom:18px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sidebar{width:75px;padding:20px 10px}.logo,.logo-subtitle,.nav-title,.menu-text{display:none}.sidebar-nav a,.sidebar-logout a{justify-content:center;padding:13px 6px}.main{margin-left:75px;width:calc(100% - 75px);padding:20px}}
+@media(max-width:550px){.main{padding:14px}.header h1{font-size:23px}.profile-details{display:none}.cards{grid-template-columns:1fr}.panel{padding:16px}.filters{flex-direction:column}.filters input,.filters select,.filters button{width:100%}}
+@media print{.sidebar,.profile-container,.filters,.history-actions{display:none!important}.main{margin:0;width:100%;padding:10px}body{background:white}.panel,.card{box-shadow:none;border:1px solid #eee}}
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar">
-
     <div class="logo">🥬 Fresh First</div>
     <div class="logo-subtitle">Perishable Stock System</div>
-
     <nav class="sidebar-nav">
-
         <div class="nav-title">MAIN MENU</div>
-
-        <a href="dashboard.html"><span>📊</span> Dashboard</a>
-        <a href="stock.html"><span>📦</span> Stock Management</a>
-        <a href="categories.html"><span>🏷️</span> Categories</a>
-        <a href="verification.html"><span>🔍</span> Verification</a>
-        <a href="priority.html"><span>⚠️</span> Priority</a>
-        <a href="actions.html"><span>✅</span> Actions</a>
-
+        <a href="dashboard.html" title="Dashboard"><span>📊</span> <span class="menu-text">Dashboard</span></a>
+        <a href="stock.html" title="Stock Management"><span>📦</span> <span class="menu-text">Stock Management</span></a>
+        <a href="categories.html" title="Categories"><span>🏷️</span> <span class="menu-text">Categories</span></a>
+        <a href="verification.html" title="Verification"><span>🔍</span> <span class="menu-text">Verification</span></a>
+        <a href="priority.html" title="Priority"><span>⚠️</span> <span class="menu-text">Priority</span></a>
+        <a href="actions.html" title="Actions"><span>✅</span> <span class="menu-text">Actions</span></a>
         <div class="nav-title">REPORTS</div>
-
-        <a href="reports.html"><span>📈</span> Reports</a>
-        <a href="history.html" class="active"><span>📋</span> History</a>
-
+        <a href="reports.html" title="Reports"><span>📈</span> <span class="menu-text">Reports</span></a>
+        <a href="history.html" class="active" title="History"><span>📋</span> <span class="menu-text">History</span></a>
         <div class="nav-title">ADMINISTRATION</div>
-
-        <a href="users.html"><span>👥</span> Users</a>
-        <a href="settings.html"><span>⚙️</span> Settings</a>
-
+        <a href="customer-sales.html" title="Customer Sales">👥 <span class="menu-text">Customer Sales</span></a>
+        <a href="sales.html" title="Sales">🧾 <span class="menu-text">Sales</span></a>
+        <a href="users.html" title="Users"><span>👥</span> <span class="menu-text">Users</span></a>
+        <a href="settings.html" title="Settings"><span>⚙️</span> <span class="menu-text">Settings</span></a>
     </nav>
-
     <div class="sidebar-logout">
-        <a href="#" onclick="logout(event)"><span>🚪</span> Logout</a>
+        <a href="#" id="logoutButton" title="Logout"><span>🚪</span> <span class="menu-text">Logout</span></a>
     </div>
-
 </aside>
 
-<!-- MAIN CONTENT -->
 <main class="main">
-
-    <!-- HEADER -->
     <div class="header">
-
         <div>
             <div class="eyebrow">PERISHABLE STOCK MANAGEMENT</div>
             <h1>Activity History</h1>
-            <p class="subtitle">
-                View previous stock and verification activities.
-            </p>
+            <p class="subtitle">View previous stock and verification activities.</p>
         </div>
-
-        <!-- PROFILE -->
         <div class="profile-container">
-
-            <div class="profile"
-                 id="profileTrigger"
-                 tabindex="0"
-                 role="button"
-                 aria-expanded="false">
-
+            <button class="profile" id="profileTrigger" type="button" aria-expanded="false">
                 <div class="profile-avatar" id="profileAvatar">P</div>
-
                 <div class="profile-details">
-                    <span class="profile-name" id="profileName">
-                        Project Administrator
-                    </span>
-
-                    <span class="profile-role" id="profileRole">
-                        ADMIN
-                    </span>
+                    <span class="profile-name" id="profileName">Project Administrator</span>
+                    <span class="profile-role" id="profileRole">ADMIN</span>
                 </div>
-
                 <span class="profile-arrow">▼</span>
-
-            </div>
-
+            </button>
             <div class="profile-menu" id="profileMenu">
                 <a href="settings.html">⚙️ Settings</a>
-                <a href="#" onclick="logout(event)">🚪 Logout</a>
+                <a href="#" id="profileLogoutButton">🚪 Logout</a>
             </div>
-
         </div>
-
     </div>
 
-    <!-- SUMMARY CARDS -->
     <section class="cards">
-
-        <div class="card">
-            <p>Total Activities</p>
-            <h2 id="totalCount">0</h2>
-        </div>
-
-        <div class="card">
-            <p>Verifications</p>
-            <h2 id="verificationCount">0</h2>
-        </div>
-
-        <div class="card">
-            <p>Action Activities</p>
-            <h2 id="actionCount">0</h2>
-        </div>
-
+        <div class="card"><p>Total Activities</p><h2 id="totalCount">0</h2></div>
+        <div class="card"><p>Verifications</p><h2 id="verificationCount">0</h2></div>
+        <div class="card"><p>Action Activities</p><h2 id="actionCount">0</h2></div>
     </section>
 
-    <!-- ACTIVITY RECORDS -->
     <section class="panel">
-
         <h2>Activity Records</h2>
-
         <div class="filters">
-
-            <input
-                type="search"
-                id="searchInput"
-                placeholder="🔍 Search activity..."
-            >
-
+            <input type="search" id="searchInput" placeholder="🔍 Search activity...">
             <select id="typeFilter">
                 <option value="ALL">All Activities</option>
                 <option value="VERIFICATION">Verification</option>
                 <option value="ACTION">Action</option>
                 <option value="STOCK">Stock</option>
             </select>
-
             <input type="date" id="dateFilter">
-
-            <button class="secondary" onclick="clearFilters()">
-                Clear Filters
-            </button>
-
+            <button class="secondary" id="clearFiltersButton" type="button">Clear Filters</button>
         </div>
-
         <div class="table-wrap">
-
             <table>
-
-                <thead>
-                    <tr>
-                        <th>Date & Time</th>
-                        <th>Activity Type</th>
-                        <th>Product</th>
-                        <th>Details</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody id="historyTable"></tbody>
-
+                <thead><tr><th>Date & Time</th><th>Activity Type</th><th>User</th><th>Product</th><th>Details</th><th>Activity</th></tr></thead>
+                <tbody id="historyTable"><tr><td colspan="6" class="empty">Loading history...</td></tr></tbody>
             </table>
-
         </div>
-
     </section>
 
-    <!-- HISTORY INFORMATION -->
     <section class="panel">
-
         <h2>History Information</h2>
-
         <div class="info-note">
-
-            <p class="info-text">
-                This page displays verification records and action records
-                saved through the Fresh First frontend. Records are collected
-                from browser storage and are not connected to the MySQL
-                history table.
+            <p class="info-text" id="historyInfo">
+                History records are retrieved from the Fresh First backend audit log and are protected against deletion.
             </p>
-
         </div>
-
         <div class="history-actions">
-            <button class="danger" onclick="clearHistory()">
-                🗑️ Clear Displayed History
-            </button>
+            <button class="secondary" id="refreshButton" type="button">↻ Refresh History</button>
         </div>
-
     </section>
-
 </main>
 
-<script>
-
-/* STORAGE KEYS */
-const VERIFICATION_KEY = "freshFirstVerifications";
-const ACTION_KEY = "freshFirstActions";
-const HISTORY_KEY = "freshFirstHistory";
-
-/* READ BROWSER STORAGE */
-function readData(key) {
-
-    try {
-
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-
-        return Array.isArray(data) ? data : [];
-
-    } catch(error) {
-
-        return [];
-
-    }
-}
-
-/* ESCAPE HTML */
-function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-
-}
-
-/* LOAD PROFILE */
-function loadProfile() {
-
-    try {
-
-        const user =
-            JSON.parse(localStorage.getItem("freshFirstUser") || "null") ||
-            JSON.parse(localStorage.getItem("user") || "null");
-
-        const name = user
-            ? (user.full_name || user.name || user.username || "Project Administrator")
-            : "Project Administrator";
-
-        const role = user
-            ? (user.role || "ADMIN").toUpperCase()
-            : "ADMIN";
-
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileRole").textContent = role;
-
-        document.getElementById("profileAvatar").textContent =
-            name.trim().charAt(0).toUpperCase() || "P";
-
-    } catch(error) {
-
-        document.getElementById("profileName").textContent = "Project Administrator";
-        document.getElementById("profileRole").textContent = "ADMIN";
-        document.getElementById("profileAvatar").textContent = "P";
-
-    }
-}
-
-/* PROFILE DROPDOWN */
-function setupProfileMenu() {
-
-    const trigger = document.getElementById("profileTrigger");
-    const menu = document.getElementById("profileMenu");
-
-    if (!trigger || !menu) return;
-
-    function toggleMenu() {
-
-        menu.classList.toggle("show");
-
-        trigger.setAttribute(
-            "aria-expanded",
-            menu.classList.contains("show") ? "true" : "false"
-        );
-
-    }
-
-    trigger.addEventListener("click", toggleMenu);
-
-    trigger.addEventListener("keydown", function(event) {
-
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggleMenu();
-        }
-
-    });
-
-    document.addEventListener("click", function(event) {
-
-        if (!trigger.contains(event.target) && !menu.contains(event.target)) {
-
-            menu.classList.remove("show");
-            trigger.setAttribute("aria-expanded", "false");
-
-        }
-
-    });
-
-}
-
-/* COLLECT HISTORY */
-function getHistory() {
-
-    const verifications = readData(VERIFICATION_KEY).map(v => ({
-
-        type: "VERIFICATION",
-        product: v.productName || v.product || "Product",
-        details: v.remarks || v.reason || "Product verification completed",
-        status: v.status || "RECORDED",
-        date: v.verifiedAt || ""
-
-    }));
-
-    const actions = readData(ACTION_KEY).map(a => ({
-
-        type: "ACTION",
-        product: a.product || a.productName || "Product",
-        details: (a.type || a.actionType || "Action") +
-            " - " + (a.description || ""),
-        status: a.status || "PENDING",
-        date: a.createdAt || ""
-
-    }));
-
-    const stockHistory = readData(HISTORY_KEY).map(h => ({
-
-        type: "STOCK",
-        product: h.productName || h.product || "Product",
-        details: h.details || h.action || "Stock activity",
-        status: h.status || "RECORDED",
-        date: h.date || h.createdAt || ""
-
-    }));
-
-    return [...verifications, ...actions, ...stockHistory].sort((a, b) => {
-
-        const da = new Date(a.date).getTime() || 0;
-        const db = new Date(b.date).getTime() || 0;
-
-        return db - da;
-
-    });
-
-}
-
-/* FORMAT DATE */
-function formatDate(value) {
-
-    if (!value) return "Date unavailable";
-
-    const parsed = new Date(value);
-
-    if (isNaN(parsed.getTime())) {
-        return value;
-    }
-
-    return parsed.toLocaleString();
-
-}
-
-/* DISPLAY HISTORY */
-function renderHistory() {
-
-    const history = getHistory();
-
-    const search = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
-    const type = document.getElementById("typeFilter").value;
-    const date = document.getElementById("dateFilter").value;
-
-    const filtered = history.filter(item => {
-
-        const text = (
-            item.product + " " +
-            item.details + " " +
-            item.status
-        ).toLowerCase();
-
-        const matchesSearch = text.includes(search);
-
-        const matchesType =
-            type === "ALL" || item.type === type;
-
-        let matchesDate = true;
-
-        if (date) {
-
-            const parsed = new Date(item.date);
-
-            if (!isNaN(parsed.getTime())) {
-
-                const yyyy = parsed.getFullYear();
-                const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-                const dd = String(parsed.getDate()).padStart(2, "0");
-
-                matchesDate = `${yyyy}-${mm}-${dd}` === date;
-
-            } else {
-
-                matchesDate = false;
-
-            }
-
-        }
-
-        return matchesSearch && matchesType && matchesDate;
-
-    });
-
-    const historyTable = document.getElementById("historyTable");
-
-    if (filtered.length) {
-
-        historyTable.innerHTML = filtered.map(item => {
-
-            const tagClass = item.type.toLowerCase();
-
-            return `
-                <tr>
-                    <td>${escapeHTML(formatDate(item.date))}</td>
-
-                    <td>
-                        <span class="tag ${tagClass}">
-                            ${escapeHTML(item.type)}
-                        </span>
-                    </td>
-
-                    <td>
-                        <strong>${escapeHTML(item.product)}</strong>
-                    </td>
-
-                    <td>${escapeHTML(item.details)}</td>
-
-                    <td>${escapeHTML(String(item.status).replaceAll("_", " "))}</td>
-                </tr>
-            `;
-
-        }).join("");
-
-    } else {
-
-        historyTable.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty">
-                    No activity records found.
-                </td>
-            </tr>
-        `;
-
-    }
-
-    /* SUMMARY COUNTS */
-    document.getElementById("totalCount").textContent = history.length;
-
-    document.getElementById("verificationCount").textContent =
-        history.filter(h => h.type === "VERIFICATION").length;
-
-    document.getElementById("actionCount").textContent =
-        history.filter(h => h.type === "ACTION").length;
-
-}
-
-/* CLEAR FILTERS */
-function clearFilters() {
-
-    document.getElementById("searchInput").value = "";
-    document.getElementById("typeFilter").value = "ALL";
-    document.getElementById("dateFilter").value = "";
-
-    renderHistory();
-
-}
-
-/* CLEAR HISTORY */
-function clearHistory() {
-
-    if (!confirm("Clear all verification and action history records?")) {
-        return;
-    }
-
-    localStorage.removeItem(VERIFICATION_KEY);
-    localStorage.removeItem(ACTION_KEY);
-    localStorage.removeItem(HISTORY_KEY);
-
-    renderHistory();
-
-    alert("History records cleared from browser storage.");
-
-}
-
-/* LOGOUT */
-async function logout(event) {
-
-    if (event) {
-        event.preventDefault();
-    }
-
-    if (!confirm("Are you sure you want to logout?")) {
-        return;
-    }
-
-    try {
-
-        await fetch("/api/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-
-    } catch(error) {
-
-        console.error("Logout request failed:", error);
-
-    }
-
-    localStorage.removeItem("freshFirstUser");
-    localStorage.removeItem("user");
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-
-    window.location.href = "login.html";
-
-}
-
-/* FILTER EVENTS */
-document.getElementById("searchInput")
-    .addEventListener("input", renderHistory);
-
-document.getElementById("typeFilter")
-    .addEventListener("change", renderHistory);
-
-document.getElementById("dateFilter")
-    .addEventListener("change", renderHistory);
-
-/* START PAGE */
-document.addEventListener("DOMContentLoaded", function() {
-
-    loadProfile();
-    setupProfileMenu();
-    renderHistory();
-
-});
-
-</script>
-
+<script src="js/history.js"></script>
 </body>
 </html>
