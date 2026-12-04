@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fresh First - Customer Sales</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f5f7ff;
+    color: #1e293b;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #5427a8, #352071);
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    font-size: 35px;
+}
+
+.logo h2 {
+    font-size: 21px;
+}
+
+.logo p {
+    font-size: 11px;
+    margin-top: 4px;
+    opacity: .8;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-menu a {
+    text-decoration: none;
+    color: #eee8ff;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background: #ffffff30;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.sidebar-bottom a {
+    display: block;
+    color: #ffe7e7;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+}
+
+.sidebar-bottom a:hover {
+    background: #ffffff20;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 28px;
+    max-width: 1600px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header small {
+    font-size: 11px;
+    color: #8b80a8;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.header h1 {
+    font-size: 27px;
+    margin: 6px 0;
+}
+
+.header p {
+    color: #8990a3;
+    font-size: 13px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px #30234c0b;
+    border: 1px solid #eeeaf5;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: #30234c;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #eeeaf5;
+    box-shadow: 0 4px 18px #30234c0b;
+}
+
+.stat-card p {
+    color: #858093;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 25px;
+    color: #5427a8;
+    margin: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #51466a;
+}
+
+.field input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ddd6eb;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.field input:focus {
+    outline: 2px solid #c8b5ed;
+    border-color: #8c6bd0;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #5427a8;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #432087;
+}
+
+.btn-light {
+    background: #f1edfa;
+    color: #5427a8;
+}
+
+.btn-light:hover {
+    background: #e6def5;
+}
+
+.btn-danger {
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.search-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 11px 13px;
+    border: 1px solid #ddd6eb;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 17px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid #eeeaf5;
+    font-size: 13px;
+}
+
+th {
+    background: #faf9fd;
+    color: #6b5b86;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    color: #8b8498;
+    padding: 25px;
+}
+
+.message {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.error {
+    background: #fff0f0;
+    color: #b91c1c;
+}
+
+.message.success {
+    background: #effaf2;
+    color: #166534;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.history-header h2 {
+    margin: 0;
+}
+
+@media(max-width: 950px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+        padding: 20px;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar-menu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sidebar-bottom {
+        margin-top: 8px;
+    }
+
+    .main {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🥬</div>
+        <div>
+            <h2>Fresh First</h2>
+            <p>Perishable Stock Management</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="stock.html">📦 Stock Management</a>
+        <a href="categories.html">🏷️ Categories</a>
+        <a href="verification.html">🔍 Verification</a>
+        <a href="priority.html">⚠️ Priority</a>
+        <a href="actions.html">✅ Actions</a>
+        <a href="sales.html">🧾 Sales</a>
+        <a href="customer-sales.html" class="active">👥 Customer Sales</a>
+        <a href="reports.html">📈 Reports</a>
+        <a href="history.html">📋 History</a>
+        <a href="users.html">👤 Users</a>
+        <a href="settings.html">⚙️ Settings</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" id="logoutButton">↪ Logout</a>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="header">
+        <div>
+            <small>FRESH FIRST / CUSTOMERS</small>
+            <h1>Customer Sales</h1>
+            <p>Manage customers and track their purchase history.</p>
+        </div>
+
+        <button type="button" class="btn btn-light" id="refreshCustomers">
+            ↻ Refresh
+        </button>
+    </header>
+
+    <div id="customerMessage" class="message"
+         role="status" aria-live="polite"></div>
+
+    <!-- CUSTOMER STATISTICS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Customers</p>
+            <h2 id="totalCustomers">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Customer Sales</p>
+            <h2 id="totalCustomerSales">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Customer Spending</p>
+            <h2 id="totalCustomerSpending">₹0.00</h2>
+        </div>
+
+    </section>
+
+    <!-- ADD CUSTOMER -->
+    <section class="card">
+
+        <h2>Add New Customer</h2>
+
+        <form id="customerForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="customerName">Customer Name</label>
+                    <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Enter customer name"
+                        maxlength="100"
+                        autocomplete="name"
+                        required>
+                </div>
+
+                <div class="field">
+                    <label for="customerPhone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="customerPhone"
+                        placeholder="Enter phone number"
+                        maxlength="20"
+                        autocomplete="tel"
+                        required>
+                </div>
+
+            </div>
+
+            <button
+                class="btn btn-primary"
+                id="saveCustomerButton"
+                type="submit"
+                style="margin-top:18px">
+                + Add Customer
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- CUSTOMER LIST -->
+    <section class="card">
+
+        <div class="history-header">
+            <h2>Customer List</h2>
+        </div>
+
+        <input
+            type="search"
+            id="customerSearch"
+            class="search-box"
+            placeholder="Search by customer name or phone..."
+            aria-label="Search customers">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Customer Name</th>
+                        <th>Phone Number</th>
+                        <th>Purchases</th>
+                        <th>Total Spending</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customersTableBody">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading customers...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- CUSTOMER PURCHASE HISTORY -->
+    <section class="card">
+
+        <div class="history-header">
+            <h2>Customer Purchase History</h2>
+
+            <button
+                type="button"
+                class="btn btn-light"
+                id="clearHistoryButton">
+                Clear Selection
+            </button>
+        </div>
+
+        <p
+            id="selectedCustomerName"
+            style="color:#5427a8;font-size:14px;margin-bottom:15px">
+            Select a customer to view purchase history.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Sale Date</th>
+                        <th>Products</th>
+                        <th>Quantity</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customerHistoryBody">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No customer selected.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="js/customer-sales.js"></script>
+
+</body>
+</html>

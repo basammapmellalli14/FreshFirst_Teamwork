@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fresh First - Sales Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f5f7ff;
+    color: #1e293b;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    inset: 0 auto 0 0;
+    background: linear-gradient(180deg, #5427a8, #352071);
+    color: #fff;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.logo {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    font-size: 35px;
+}
+
+.logo h2 {
+    font-size: 21px;
+}
+
+.logo p {
+    font-size: 11px;
+    opacity: .8;
+    margin-top: 4px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-menu a {
+    color: #eee8ff;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background: #ffffff30;
+    color: #fff;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.sidebar-bottom a {
+    display: block;
+    color: #ffe7e7;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.sidebar-bottom a:hover {
+    background: #ffffff20;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 28px;
+    max-width: 1600px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.header small {
+    font-size: 11px;
+    color: #8b80a8;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.header h1 {
+    font-size: 27px;
+    margin: 6px 0;
+}
+
+.header p {
+    color: #8990a3;
+    font-size: 13px;
+}
+
+.card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px #30234c0b;
+    border: 1px solid #eeeaf5;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 17px;
+    color: #30234c;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #51466a;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #ddd6eb;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: #1e293b;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: 2px solid #c8b5ed;
+    border-color: #8c6bd0;
+}
+
+.radio-row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin: 5px 0 16px;
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+.radio-row label {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    cursor: pointer;
+}
+
+.radio-row input {
+    accent-color: #5427a8;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: #5427a8;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #432087;
+}
+
+.btn-light {
+    background: #f1edfa;
+    color: #5427a8;
+}
+
+.btn-light:hover {
+    background: #e6def5;
+}
+
+.btn-danger {
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.btn-danger:hover {
+    background: #ffdddd;
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.add-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #eeeaf5;
+    font-size: 13px;
+}
+
+th {
+    background: #faf9fd;
+    color: #6b5b86;
+    font-size: 12px;
+}
+
+td.num,
+th.num {
+    text-align: right;
+}
+
+.empty {
+    text-align: center;
+    color: #8b8498;
+    padding: 25px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 25px;
+    padding: 18px 4px 4px;
+}
+
+.total-row strong {
+    font-size: 14px;
+    color: #6b5b86;
+}
+
+.total-row span {
+    font-size: 25px;
+    font-weight: 700;
+    color: #5427a8;
+}
+
+.message {
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    display: none;
+    font-size: 13px;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.error {
+    background: #fff0f0;
+    color: #b91c1c;
+}
+
+.message.success {
+    background: #effaf2;
+    color: #166534;
+}
+
+.history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.history-head h2 {
+    margin: 0;
+}
+
+.muted {
+    color: #8b8498;
+    font-size: 12px;
+}
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .add-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar-menu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sidebar-bottom {
+        margin-top: 8px;
+    }
+
+    .main {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-grid,
+    .add-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .total-row {
+        justify-content: space-between;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🥬</div>
+        <div>
+            <h2>Fresh First</h2>
+            <p>Perishable Stock Management</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="stock.html">📦 Stock Management</a>
+        <a href="categories.html">🏷️ Categories</a>
+        <a href="verification.html">🔍 Verification</a>
+        <a href="priority.html">⚠️ Priority</a>
+        <a href="actions.html">✅ Actions</a>
+        <a href="sales.html" class="active">🧾 Sales</a>
+        <a href="customer-sales.html">👥 Customer Sales</a>
+        <a href="reports.html">📈 Reports</a>
+        <a href="history.html">📋 History</a>
+        <a href="users.html">👤 Users</a>
+        <a href="settings.html">⚙️ Settings</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="login.html" id="logoutButton">↪ Logout</a>
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+    <header class="header">
+        <div>
+            <small>FRESH FIRST / SALES</small>
+            <h1>Sales Management</h1>
+            <p>Create bills, record sales and view previous transactions.</p>
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-light"
+            id="refreshSales">
+            ↻ Refresh
+        </button>
+    </header>
+
+    <div
+        id="saleMessage"
+        class="message"
+        role="status"
+        aria-live="polite">
+    </div>
+
+    <!-- SALE INFORMATION -->
+    <section class="card">
+
+        <h2>Sale Information</h2>
+
+        <div class="radio-row">
+
+            <label>
+                <input
+                    type="radio"
+                    name="customerType"
+                    value="walkin"
+                    checked>
+                Walk-in customer
+            </label>
+
+            <label>
+                <input
+                    type="radio"
+                    name="customerType"
+                    value="registered">
+                Registered customer
+            </label>
+
+        </div>
+
+        <div class="form-grid">
+
+            <div class="field" id="customerField" hidden>
+
+                <label for="customerSelect">
+                    Select Customer
+                </label>
+
+                <select id="customerSelect">
+                    <option value="">Loading customers...</option>
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="saleDate">Sale Date</label>
+
+                <input
+                    id="saleDate"
+                    type="text"
+                    readonly>
+
+            </div>
+
+            <div class="field">
+
+                <label for="saleTypeDisplay">Sale Type</label>
+
+                <input
+                    id="saleTypeDisplay"
+                    value="Walk-in Sale"
+                    readonly>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SALES ITEMS -->
+    <section class="card">
+
+        <h2>Sales Items</h2>
+
+        <div class="add-grid">
+
+            <div class="field">
+
+                <label for="productSelect">
+                    Select Product
+                </label>
+
+                <select id="productSelect">
+                    <option value="">Loading stock products...</option>
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="itemQuantity">
+                    Quantity
+                </label>
+
+                <input
+                    id="itemQuantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="1">
+
+            </div>
+
+            <div class="field">
+
+                <label for="itemPrice">
+                    Unit Price (₹)
+                </label>
+
+                <input
+                    id="itemPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter price">
+
+            </div>
+
+            <button
+                class="btn btn-primary"
+                id="addItemButton"
+                type="button">
+                + Add Item
+            </button>
+
+        </div>
+
+        <div class="table-wrap" style="margin-top:20px">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th class="num">Available</th>
+                        <th class="num">Quantity</th>
+                        <th class="num">Unit Price</th>
+                        <th class="num">Line Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="saleItemsBody">
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No products added to this bill.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="total-row">
+
+            <strong>GRAND TOTAL</strong>
+
+            <span id="grandTotal">₹0.00</span>
+
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;flex-wrap:wrap">
+
+            <button
+                class="btn btn-light"
+                id="clearSaleButton"
+                type="button">
+                Clear Bill
+            </button>
+
+            <button
+                class="btn btn-primary"
+                id="completeSaleButton"
+                type="button"
+                disabled>
+                Complete Sale
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT SALES -->
+    <section class="card">
+
+        <div class="history-head">
+
+            <h2>Recent Sales</h2>
+
+            <span class="muted">
+                Latest completed transactions
+            </span>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th class="num">Items</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+
+                <tbody id="salesHistoryBody">
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading sales...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="js/sales.js"></script>
+
+</body>
+</html>
