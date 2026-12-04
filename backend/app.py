@@ -3,7 +3,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from functools import wraps
 from db import get_db_connection
 from datetime import datetime, date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import os
 import math
 
@@ -36,6 +36,7 @@ PRIORITY_ORDER = {
 
 ALLOWED_ACTION_STATUSES = ("PENDING", "IN_PROGRESS", "DONE")
 ALLOWED_PRIORITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INSPECTION")
+
 DEFAULT_SETTINGS = {
     "expiryThreshold": "3",
     "criticalThreshold": "0",
@@ -101,9 +102,34 @@ def parse_date(value, field_name):
         raise ValueError(f"Enter a valid {field_name} (YYYY-MM-DD).")
 
 
+def parse_money(value, field_name="Price", allow_blank=True):
+    if value in (None, ""):
+        if allow_blank:
+            return Decimal("0.00")
+        raise ValueError(f"{field_name} is required.")
+
+    if isinstance(value, bool):
+        raise ValueError(f"Enter a valid {field_name.lower()}.")
+
+    try:
+        amount = Decimal(str(value).strip())
+        if not amount.is_finite() or amount < 0:
+            raise ValueError
+        if amount > Decimal("99999999.99"):
+            raise ValueError
+        if amount != amount.quantize(Decimal("0.01")):
+            raise ValueError
+        return amount.quantize(Decimal("0.01"))
+    except (InvalidOperation, ValueError, TypeError):
+        raise ValueError(
+            f"{field_name} must be a valid non-negative amount with up to 2 decimal places."
+        )
+
+
 def get_priority(product):
     today = date.today()
     expiry = product.get("expiry_date")
+
     if isinstance(expiry, str):
         expiry = date.fromisoformat(expiry[:10])
 
@@ -115,6 +141,7 @@ def get_priority(product):
 
     minimum = product.get("min_storage_temp")
     maximum = product.get("max_storage_temp")
+
     if minimum is None or maximum is None:
         return "INSPECTION"
 
@@ -130,6 +157,7 @@ def get_priority(product):
 
     if days_left <= near_days:
         return "MEDIUM"
+
     return "LOW"
 
 
@@ -145,9 +173,29 @@ def prepare_product(product):
         if product.get(field) is not None:
             product[field] = float(product[field])
 
+    price = product.get("unit_price")
+    product["unit_price"] = float(price) if price is not None else 0.0
+    product["unitPrice"] = product["unit_price"]
+
+    product["imagePath"] = product.get("image_path")
+    product["image_path"] = product.get("image_path")
+
+    product["is_active"] = bool(product.get("is_active", 1))
+
+    try:
+        product["stock_value"] = round(
+            float(product.get("quantity") or 0) * product["unit_price"], 2
+        )
+    except (ValueError, TypeError):
+        product["stock_value"] = 0.0
+
     expiry = product.get("expiry_date")
     if expiry:
-        expiry_date = date.fromisoformat(expiry[:10]) if isinstance(expiry, str) else expiry
+        expiry_date = (
+            date.fromisoformat(expiry[:10])
+            if isinstance(expiry, str)
+            else expiry
+        )
         product["daysLeft"] = (expiry_date - date.today()).days
     else:
         product["daysLeft"] = None
@@ -165,6 +213,8 @@ def get_product_details(cursor, product_id=None):
             c.category_name,
             p.quantity,
             p.unit,
+            p.unit_price,
+            p.image_path,
             p.purchase_date,
             p.expiry_date,
             p.storage_temperature,
@@ -178,9 +228,11 @@ def get_product_details(cursor, product_id=None):
         JOIN categories c ON c.category_id = p.category_id
         WHERE p.is_active = 1
     """
+
     if product_id is not None:
         cursor.execute(sql + " AND p.product_id = %s", (product_id,))
         return cursor.fetchone()
+
     cursor.execute(sql + " ORDER BY p.product_id DESC")
     return cursor.fetchall()
 
@@ -196,23 +248,47 @@ def add_history(cursor, product_id, activity, details=""):
 
 
 def parse_product_data(data):
-    product_name = str(data.get("productName", data.get("product_name", ""))).strip()
-    category_name = str(data.get("category", data.get("category_name", ""))).strip()
+    product_name = str(
+        data.get("productName", data.get("product_name", ""))
+    ).strip()
+
+    category_name = str(
+        data.get("category", data.get("category_name", ""))
+    ).strip()
+
     quantity_value = data.get("quantity")
     unit = str(data.get("unit", "kg")).strip() or "kg"
-    purchase_date = data.get("purchaseDate", data.get("purchase_date"))
-    expiry_date = data.get("expiryDate", data.get("expiry_date"))
+
+    purchase_date = data.get(
+        "purchaseDate", data.get("purchase_date")
+    )
+
+    expiry_date = data.get(
+        "expiryDate", data.get("expiry_date")
+    )
+
     temperature = data.get(
         "storageTemperature",
         data.get("storage_temperature", data.get("temperature"))
     )
 
+    unit_price = data.get(
+        "unitPrice", data.get("unit_price", data.get("price"))
+    )
+
+    image_path = data.get(
+        "imagePath", data.get("image_path")
+    )
+
     if not product_name or not category_name:
         raise ValueError("Product name and category are required.")
+
     if len(product_name) > 120 or len(unit) > 20:
         raise ValueError("Product name or unit is too long.")
+
     if isinstance(quantity_value, bool):
         raise ValueError("Quantity must be a positive whole number.")
+
     try:
         quantity_text = str(quantity_value).strip()
         if not quantity_text.isdigit() or int(quantity_text) <= 0:
@@ -223,8 +299,10 @@ def parse_product_data(data):
 
     purchase_object = parse_date(purchase_date, "purchase date")
     expiry_object = parse_date(expiry_date, "expiry date")
+
     if expiry_object is None:
         raise ValueError("Expiry date is required.")
+
     if purchase_object and purchase_object > expiry_object:
         raise ValueError("Purchase date cannot be after expiry date.")
 
@@ -238,7 +316,16 @@ def parse_product_data(data):
             if not math.isfinite(temperature) or not -50 <= temperature <= 100:
                 raise ValueError
         except (ValueError, TypeError):
-            raise ValueError("Enter a valid storage temperature between -50 and 100.")
+            raise ValueError(
+                "Enter a valid storage temperature between -50 and 100."
+            )
+
+    price = parse_money(unit_price, "Unit price")
+
+    image_path = str(image_path).strip() if image_path is not None else None
+
+    if image_path and len(image_path) > 255:
+        raise ValueError("Image path must not exceed 255 characters.")
 
     return {
         "product_name": product_name,
@@ -247,28 +334,35 @@ def parse_product_data(data):
         "unit": unit,
         "purchase_date": purchase_object,
         "expiry_date": expiry_object,
-        "temperature": temperature
+        "temperature": temperature,
+        "unit_price": price,
+        "image_path": image_path or None
     }
 
 
 def parse_category_data(data, existing=None):
     existing = existing or {}
+
     name = str(data.get(
         "category_name",
         data.get("categoryName", existing.get("category_name", ""))
     )).strip()
+
     minimum = data.get(
         "min_storage_temp",
         data.get("minStorageTemp", existing.get("min_storage_temp"))
     )
+
     maximum = data.get(
         "max_storage_temp",
         data.get("maxStorageTemp", existing.get("max_storage_temp"))
     )
+
     near_days = data.get(
         "near_expiry_days",
         data.get("nearExpiryDays", existing.get("near_expiry_days", 3))
     )
+
     image_path = data.get(
         "image_path",
         data.get("imagePath", existing.get("image_path"))
@@ -276,13 +370,17 @@ def parse_category_data(data, existing=None):
 
     if not name or len(name) > 60:
         raise ValueError("Enter a valid category name.")
+
     try:
         minimum = float(minimum)
         maximum = float(maximum)
+
         if not math.isfinite(minimum) or not math.isfinite(maximum):
             raise ValueError
+
         if minimum < -50 or maximum > 100 or minimum > maximum:
             raise ValueError
+
     except (ValueError, TypeError):
         raise ValueError("Enter valid minimum and maximum temperatures.")
 
@@ -296,6 +394,10 @@ def parse_category_data(data, existing=None):
         raise ValueError("Near-expiry days must be a non-negative whole number.")
 
     image_path = str(image_path).strip() if image_path is not None else None
+
+    if image_path and len(image_path) > 255:
+        raise ValueError("Category image path must not exceed 255 characters.")
+
     return {
         "category_name": name,
         "min_storage_temp": minimum,
@@ -355,9 +457,11 @@ def login():
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT user_id, full_name, username, password_hash, role
@@ -366,6 +470,7 @@ def login():
             """,
             (username,)
         )
+
         user = cursor.fetchone()
 
         if not user or not check_password_hash(user["password_hash"], password):
@@ -387,9 +492,11 @@ def login():
                 "role": user["role"]
             }
         })
+
     except Exception as error:
         print("Login Error:", error)
         return api_error("An error occurred during login.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -414,7 +521,10 @@ def current_user():
 @app.route("/api/logout", methods=["POST"])
 def logout():
     session.clear()
-    return jsonify({"status": "success", "message": "Logged out successfully."})
+    return jsonify({
+        "status": "success",
+        "message": "Logged out successfully."
+    })
 
 
 # ------------------------------------------------------------
@@ -426,16 +536,25 @@ def logout():
 def get_products():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         products = get_product_details(cursor)
+
         for product in products:
             prepare_product(product)
-        return jsonify({"status": "success", "products": products})
+
+        return jsonify({
+            "status": "success",
+            "products": products
+        })
+
     except Exception as error:
         print("Get Products Error:", error)
         return api_error("Unable to retrieve products.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -447,6 +566,7 @@ def get_products():
 @login_required
 def add_product():
     data = request.get_json(silent=True) or {}
+
     try:
         product = parse_product_data(data)
     except ValueError as error:
@@ -454,14 +574,18 @@ def add_product():
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             "SELECT category_id FROM categories WHERE category_name = %s",
             (product["category_name"],)
         )
+
         category = cursor.fetchone()
+
         if not category:
             return api_error("Selected category does not exist.", 400)
 
@@ -469,29 +593,48 @@ def add_product():
             """
             INSERT INTO products
                 (product_name, category_id, quantity, unit,
-                 purchase_date, expiry_date, storage_temperature, created_by)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                 purchase_date, expiry_date, storage_temperature,
+                 unit_price, image_path, created_by)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
-                product["product_name"], category["category_id"],
-                product["quantity"], product["unit"],
-                product["purchase_date"], product["expiry_date"],
-                product["temperature"], session["user_id"]
+                product["product_name"],
+                category["category_id"],
+                product["quantity"],
+                product["unit"],
+                product["purchase_date"],
+                product["expiry_date"],
+                product["temperature"],
+                product["unit_price"],
+                product["image_path"],
+                session["user_id"]
             )
         )
+
         product_id = cursor.lastrowid
-        add_history(cursor, product_id, "PRODUCT ADDED", "Product added to stock.")
+
+        add_history(
+            cursor,
+            product_id,
+            "PRODUCT ADDED",
+            "Product added to stock."
+        )
+
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Product added successfully!",
             "product_id": product_id
         }), 201
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Add Product Error:", error)
         return api_error("Unable to add product.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -503,11 +646,14 @@ def add_product():
 @login_required
 def update_product(product_id):
     data = request.get_json(silent=True) or {}
+
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT p.*, c.category_name
@@ -517,13 +663,21 @@ def update_product(product_id):
             """,
             (product_id,)
         )
+
         old = cursor.fetchone()
+
         if not old:
             return api_error("Active product not found.", 404)
 
         merged = {
-            "productName": data.get("productName", data.get("product_name", old["product_name"])),
-            "category": data.get("category", data.get("category_name", old["category_name"])),
+            "productName": data.get(
+                "productName",
+                data.get("product_name", old["product_name"])
+            ),
+            "category": data.get(
+                "category",
+                data.get("category_name", old["category_name"])
+            ),
             "quantity": data.get("quantity", old["quantity"]),
             "unit": data.get("unit", old["unit"]),
             "purchaseDate": data.get(
@@ -536,16 +690,30 @@ def update_product(product_id):
             ),
             "storageTemperature": data.get(
                 "storageTemperature",
-                data.get("storage_temperature", data.get("temperature", old["storage_temperature"]))
+                data.get(
+                    "storage_temperature",
+                    data.get("temperature", old["storage_temperature"])
+                )
+            ),
+            "unitPrice": data.get(
+                "unitPrice",
+                data.get("unit_price", old.get("unit_price"))
+            ),
+            "imagePath": data.get(
+                "imagePath",
+                data.get("image_path", old.get("image_path"))
             )
         }
+
         product = parse_product_data(merged)
 
         cursor.execute(
             "SELECT category_id FROM categories WHERE category_name = %s",
             (product["category_name"],)
         )
+
         category = cursor.fetchone()
+
         if not category:
             return api_error("Selected category does not exist.", 400)
 
@@ -558,30 +726,50 @@ def update_product(product_id):
                 unit = %s,
                 purchase_date = %s,
                 expiry_date = %s,
-                storage_temperature = %s
+                storage_temperature = %s,
+                unit_price = %s,
+                image_path = %s
             WHERE product_id = %s AND is_active = 1
             """,
             (
-                product["product_name"], category["category_id"],
-                product["quantity"], product["unit"],
-                product["purchase_date"], product["expiry_date"],
-                product["temperature"], product_id
+                product["product_name"],
+                category["category_id"],
+                product["quantity"],
+                product["unit"],
+                product["purchase_date"],
+                product["expiry_date"],
+                product["temperature"],
+                product["unit_price"],
+                product["image_path"],
+                product_id
             )
         )
-        add_history(cursor, product_id, "PRODUCT UPDATED", "Product details updated.")
+
+        add_history(
+            cursor,
+            product_id,
+            "PRODUCT UPDATED",
+            "Product details updated."
+        )
+
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Product updated successfully!",
             "product_id": product_id
         })
+
     except ValueError as error:
         return api_error(error, 400)
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Update Product Error:", error)
         return api_error("Unable to update product.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -594,28 +782,46 @@ def update_product(product_id):
 def archive_product(product_id):
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor()
+
         cursor.execute(
-            "UPDATE products SET is_active = 0 WHERE product_id = %s AND is_active = 1",
+            """
+            UPDATE products
+            SET is_active = 0
+            WHERE product_id = %s AND is_active = 1
+            """,
             (product_id,)
         )
+
         if cursor.rowcount == 0:
             connection.rollback()
             return api_error("Active product not found.", 404)
-        add_history(cursor, product_id, "PRODUCT ARCHIVED", "Product removed from active stock.")
+
+        add_history(
+            cursor,
+            product_id,
+            "PRODUCT ARCHIVED",
+            "Product removed from active stock."
+        )
+
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Product archived successfully.",
             "product_id": product_id
         })
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Archive Product Error:", error)
         return api_error("Unable to archive product.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -632,9 +838,11 @@ def archive_product(product_id):
 def get_categories():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT category_id, category_name, image_path,
@@ -643,16 +851,24 @@ def get_categories():
             ORDER BY category_name
             """
         )
+
         categories = cursor.fetchall()
         serialize_rows(categories)
+
         for item in categories:
             for field in ("min_storage_temp", "max_storage_temp"):
                 if item[field] is not None:
                     item[field] = float(item[field])
-        return jsonify({"status": "success", "categories": categories})
+
+        return jsonify({
+            "status": "success",
+            "categories": categories
+        })
+
     except Exception as error:
         print("Get Categories Error:", error)
         return api_error("Unable to retrieve categories.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -664,6 +880,7 @@ def get_categories():
 @admin_required
 def add_category():
     data = request.get_json(silent=True) or {}
+
     try:
         category = parse_category_data(data)
     except ValueError as error:
@@ -671,9 +888,11 @@ def add_category():
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor()
+
         cursor.execute(
             """
             INSERT INTO categories
@@ -682,23 +901,33 @@ def add_category():
             VALUES (%s, %s, %s, %s, %s)
             """,
             (
-                category["category_name"], category["min_storage_temp"],
-                category["max_storage_temp"], category["near_expiry_days"],
+                category["category_name"],
+                category["min_storage_temp"],
+                category["max_storage_temp"],
+                category["near_expiry_days"],
                 category["image_path"]
             )
         )
+
         category_id = cursor.lastrowid
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Category added successfully!",
             "category_id": category_id
         }), 201
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Add Category Error:", error)
-        return api_error("Unable to add category. Check whether the name already exists.", 400)
+        return api_error(
+            "Unable to add category. Check whether the name already exists.",
+            400
+        )
+
     finally:
         if cursor:
             cursor.close()
@@ -710,50 +939,69 @@ def add_category():
 @admin_required
 def update_category(category_id):
     data = request.get_json(silent=True) or {}
+
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT category_id, category_name, min_storage_temp,
                    max_storage_temp, near_expiry_days, image_path
-            FROM categories WHERE category_id = %s
+            FROM categories
+            WHERE category_id = %s
             """,
             (category_id,)
         )
+
         existing = cursor.fetchone()
+
         if not existing:
             return api_error("Category not found.", 404)
+
         category = parse_category_data(data, existing)
 
         cursor.execute(
             """
             UPDATE categories
-            SET category_name = %s, min_storage_temp = %s,
-                max_storage_temp = %s, near_expiry_days = %s, image_path = %s
+            SET category_name = %s,
+                min_storage_temp = %s,
+                max_storage_temp = %s,
+                near_expiry_days = %s,
+                image_path = %s
             WHERE category_id = %s
             """,
             (
-                category["category_name"], category["min_storage_temp"],
-                category["max_storage_temp"], category["near_expiry_days"],
-                category["image_path"], category_id
+                category["category_name"],
+                category["min_storage_temp"],
+                category["max_storage_temp"],
+                category["near_expiry_days"],
+                category["image_path"],
+                category_id
             )
         )
+
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Category updated successfully!",
             "category_id": category_id
         })
+
     except ValueError as error:
         return api_error(error, 400)
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Update Category Error:", error)
         return api_error("Unable to update category.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -770,9 +1018,11 @@ def update_category(category_id):
 def dashboard():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         products = get_product_details(cursor)
 
         totals = {
@@ -782,24 +1032,33 @@ def dashboard():
             "expiredProducts": 0,
             "warningProducts": 0
         }
+
         for product in products:
             priority = get_priority(product)
+
             if priority == "CRITICAL":
                 totals["criticalProducts"] += 1
+
             if priority == "HIGH":
                 totals["highProducts"] += 1
+
             expiry = product["expiry_date"]
+
             if isinstance(expiry, str):
                 expiry = date.fromisoformat(expiry[:10])
+
             if expiry and expiry < date.today():
                 totals["expiredProducts"] += 1
+
             if priority in ("CRITICAL", "HIGH", "MEDIUM", "INSPECTION"):
                 totals["warningProducts"] += 1
 
         return jsonify({"status": "success", **totals})
+
     except Exception as error:
         print("Dashboard Error:", error)
         return api_error("Unable to load dashboard.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -809,9 +1068,6 @@ def dashboard():
 
 # ------------------------------------------------------------
 # VERIFICATIONS
-# Uses the confirmed verifications table columns directly.
-# The database has verify_product and verify_product_temperature
-# procedures, but their parameter signatures were not provided.
 # ------------------------------------------------------------
 
 @app.route("/api/verifications", methods=["GET", "POST"])
@@ -824,6 +1080,7 @@ def manage_verifications():
         try:
             connection = db_connection()
             cursor = connection.cursor(dictionary=True)
+
             cursor.execute(
                 """
                 SELECT v.verification_id, v.product_id,
@@ -836,12 +1093,19 @@ def manage_verifications():
                 ORDER BY v.verified_at DESC
                 """
             )
+
             records = cursor.fetchall()
             serialize_rows(records)
-            return jsonify({"status": "success", "verifications": records})
+
+            return jsonify({
+                "status": "success",
+                "verifications": records
+            })
+
         except Exception as error:
             print("Get Verifications Error:", error)
             return api_error("Unable to retrieve verification records.", 500)
+
         finally:
             if cursor:
                 cursor.close()
@@ -849,22 +1113,31 @@ def manage_verifications():
                 connection.close()
 
     data = request.get_json(silent=True) or {}
+
     product_id = data.get("product_id", data.get("productId"))
     product_name = data.get("product_name", data.get("productName"))
+
     temperature = data.get(
         "actualTemperature",
         data.get("actual_temperature", data.get("temperature"))
     )
+
     remarks = str(data.get("remarks", "")).strip()[:255]
 
     try:
         if isinstance(temperature, bool):
             raise ValueError
+
         temperature = float(temperature)
+
         if not math.isfinite(temperature) or not -50 <= temperature <= 100:
             raise ValueError
+
     except (ValueError, TypeError):
-        return api_error("Enter a valid actual temperature between -50 and 100.", 400)
+        return api_error(
+            "Enter a valid actual temperature between -50 and 100.",
+            400
+        )
 
     if not product_id and not product_name:
         return api_error("Select a product to verify.", 400)
@@ -876,8 +1149,8 @@ def manage_verifications():
         if product_id:
             cursor.execute(
                 """
-                SELECT p.product_id, p.product_name, c.min_storage_temp,
-                       c.max_storage_temp
+                SELECT p.product_id, p.product_name,
+                       c.min_storage_temp, c.max_storage_temp
                 FROM products p
                 JOIN categories c ON c.category_id = p.category_id
                 WHERE p.product_id = %s AND p.is_active = 1
@@ -887,21 +1160,25 @@ def manage_verifications():
         else:
             cursor.execute(
                 """
-                SELECT p.product_id, p.product_name, c.min_storage_temp,
-                       c.max_storage_temp
+                SELECT p.product_id, p.product_name,
+                       c.min_storage_temp, c.max_storage_temp
                 FROM products p
                 JOIN categories c ON c.category_id = p.category_id
                 WHERE p.product_name = %s AND p.is_active = 1
-                ORDER BY p.product_id DESC LIMIT 1
+                ORDER BY p.product_id DESC
+                LIMIT 1
                 """,
                 (str(product_name).strip(),)
             )
+
         product = cursor.fetchone()
+
         if not product:
             return api_error("Active product not found.", 404)
 
         minimum = product["min_storage_temp"]
         maximum = product["max_storage_temp"]
+
         if minimum is None or maximum is None:
             verification_status = "WARNING"
         elif temperature < float(minimum) or temperature > float(maximum):
@@ -917,17 +1194,23 @@ def manage_verifications():
             VALUES (%s, %s, %s, %s, %s)
             """,
             (
-                product["product_id"], session["user_id"],
-                temperature, verification_status, remarks or None
+                product["product_id"],
+                session["user_id"],
+                temperature,
+                verification_status,
+                remarks or None
             )
         )
+
         verification_id = cursor.lastrowid
+
         add_history(
             cursor,
             product["product_id"],
             "PRODUCT VERIFIED",
             "Verification result: " + verification_status
         )
+
         connection.commit()
 
         return jsonify({
@@ -936,11 +1219,14 @@ def manage_verifications():
             "verification_id": verification_id,
             "verificationStatus": verification_status
         }), 201
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Product Verification Error:", error)
         return api_error("Unable to save product verification.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -957,34 +1243,46 @@ def manage_verifications():
 def get_priority_products():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         products = get_product_details(cursor)
+
         for product in products:
             prepare_product(product)
 
         products.sort(
             key=lambda item: (
                 PRIORITY_ORDER.get(item.get("priority"), 5),
-                item.get("daysLeft") if item.get("daysLeft") is not None else 999999
+                item.get("daysLeft")
+                if item.get("daysLeft") is not None
+                else 999999
             )
         )
 
         selected = request.args.get("priority", "").strip().upper()
+
         if selected == "INSPECTION NEEDED":
             selected = "INSPECTION"
+
         if selected:
-            products = [p for p in products if p.get("priority") == selected]
+            products = [
+                product for product in products
+                if product.get("priority") == selected
+            ]
 
         return jsonify({
             "status": "success",
             "count": len(products),
             "products": products
         })
+
     except Exception as error:
         print("Priority Error:", error)
         return api_error("Unable to load priority products.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1001,9 +1299,11 @@ def get_priority_products():
 def get_actions():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT a.action_id, a.product_id, p.product_name,
@@ -1017,12 +1317,19 @@ def get_actions():
             ORDER BY a.created_at DESC
             """
         )
+
         actions = cursor.fetchall()
         serialize_rows(actions)
-        return jsonify({"status": "success", "actions": actions})
+
+        return jsonify({
+            "status": "success",
+            "actions": actions
+        })
+
     except Exception as error:
         print("Get Actions Error:", error)
         return api_error("Unable to retrieve actions.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1034,20 +1341,30 @@ def get_actions():
 @login_required
 def add_action():
     data = request.get_json(silent=True) or {}
+
     product_id = data.get("productId", data.get("product_id"))
     product_name = data.get("productName", data.get("product_name"))
+
     action_type = (
-        data.get("actionType") or data.get("action_type")
-        or data.get("suggested_action") or data.get("suggestedAction")
+        data.get("actionType")
+        or data.get("action_type")
+        or data.get("suggested_action")
+        or data.get("suggestedAction")
     )
-    description = str(data.get("description", data.get("remarks", ""))).strip()
+
+    description = str(
+        data.get("description", data.get("remarks", ""))
+    ).strip()
+
     priority = str(data.get("priority", "MEDIUM")).upper()
     assigned_to = data.get("assignedTo", data.get("assigned_to"))
 
     if (not product_id and not product_name) or not action_type:
         return api_error("Product and action type are required.", 400)
+
     if priority not in ALLOWED_PRIORITIES:
         return api_error("Invalid priority.", 400)
+
     if len(str(action_type).strip()) > 80:
         return api_error("Action type must not exceed 80 characters.", 400)
 
@@ -1059,31 +1376,42 @@ def add_action():
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
 
         if product_id is not None:
             cursor.execute(
-                "SELECT product_id FROM products WHERE product_id=%s AND is_active=1",
+                """
+                SELECT product_id FROM products
+                WHERE product_id = %s AND is_active = 1
+                """,
                 (product_id,)
             )
         else:
             cursor.execute(
                 """
                 SELECT product_id FROM products
-                WHERE product_name=%s AND is_active=1
+                WHERE product_name = %s AND is_active = 1
                 ORDER BY product_id DESC LIMIT 1
                 """,
                 (str(product_name).strip(),)
             )
+
         product = cursor.fetchone()
+
         if not product:
             return api_error("Active product not found.", 404)
+
         product_id = product["product_id"]
 
         if assigned_to is not None:
-            cursor.execute("SELECT user_id FROM users WHERE user_id=%s", (assigned_to,))
+            cursor.execute(
+                "SELECT user_id FROM users WHERE user_id = %s",
+                (assigned_to,)
+            )
+
             if not cursor.fetchone():
                 return api_error("Assigned user not found.", 404)
 
@@ -1091,6 +1419,7 @@ def add_action():
             "SET @freshfirst_actor_user_id = %s",
             (session["user_id"],)
         )
+
         cursor.execute(
             """
             INSERT INTO actions
@@ -1099,22 +1428,30 @@ def add_action():
             VALUES (%s, %s, %s, %s, 'PENDING', %s)
             """,
             (
-                product_id, assigned_to, str(action_type).strip(),
-                priority, description or None
+                product_id,
+                assigned_to,
+                str(action_type).strip(),
+                priority,
+                description or None
             )
         )
+
         action_id = cursor.lastrowid
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "Action created successfully.",
             "action_id": action_id
         }), 201
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Add Action Error:", error)
         return api_error("Unable to create action.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1126,16 +1463,26 @@ def add_action():
 @login_required
 def update_action(action_id):
     data = request.get_json(silent=True) or {}
-    new_status = str(data.get("status", data.get("action_status", ""))).upper()
+
+    new_status = str(
+        data.get("status", data.get("action_status", ""))
+    ).upper()
+
     if new_status not in ALLOWED_ACTION_STATUSES:
         return api_error("Choose PENDING, IN_PROGRESS or DONE.", 400)
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
-        cursor.execute("SELECT action_id FROM actions WHERE action_id=%s", (action_id,))
+
+        cursor.execute(
+            "SELECT action_id FROM actions WHERE action_id = %s",
+            (action_id,)
+        )
+
         if not cursor.fetchone():
             return api_error("Action not found.", 404)
 
@@ -1143,23 +1490,34 @@ def update_action(action_id):
             "SET @freshfirst_actor_user_id = %s",
             (session["user_id"],)
         )
+
         cursor.execute(
             """
             UPDATE actions
             SET action_status = %s,
-                completed_at = CASE WHEN %s = 'DONE'
-                                    THEN CURRENT_TIMESTAMP ELSE NULL END
+                completed_at = CASE
+                    WHEN %s = 'DONE' THEN CURRENT_TIMESTAMP
+                    ELSE NULL
+                END
             WHERE action_id = %s
             """,
             (new_status, new_status, action_id)
         )
+
         connection.commit()
-        return jsonify({"status": "success", "message": "Action updated successfully."})
+
+        return jsonify({
+            "status": "success",
+            "message": "Action updated successfully."
+        })
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Update Action Error:", error)
         return api_error("Unable to update action.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1176,9 +1534,11 @@ def update_action(action_id):
 def get_history():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
             """
             SELECT h.history_id, h.product_id, p.product_name,
@@ -1190,12 +1550,19 @@ def get_history():
             ORDER BY h.activity_time DESC
             """
         )
+
         records = cursor.fetchall()
         serialize_rows(records)
-        return jsonify({"status": "success", "history": records})
+
+        return jsonify({
+            "status": "success",
+            "history": records
+        })
+
     except Exception as error:
         print("History Error:", error)
         return api_error("Unable to retrieve history.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1212,16 +1579,28 @@ def get_history():
 def get_users():
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
+
         cursor.execute(
-            "SELECT user_id, full_name, username, role FROM users ORDER BY user_id DESC"
+            """
+            SELECT user_id, full_name, username, role
+            FROM users
+            ORDER BY user_id DESC
+            """
         )
-        return jsonify({"status": "success", "users": cursor.fetchall()})
+
+        return jsonify({
+            "status": "success",
+            "users": cursor.fetchall()
+        })
+
     except Exception as error:
         print("Users Error:", error)
         return api_error("Unable to retrieve users.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1233,47 +1612,71 @@ def get_users():
 @admin_required
 def add_user():
     data = request.get_json(silent=True) or {}
-    full_name = str(data.get("fullName", data.get("full_name", ""))).strip()
+
+    full_name = str(
+        data.get("fullName", data.get("full_name", ""))
+    ).strip()
+
     username = str(data.get("username", "")).strip()
     password = data.get("password", "")
     role = str(data.get("role", "STAFF")).upper()
 
     if not full_name or not username or not isinstance(password, str) or not password:
         return api_error("Full name, username and password are required.", 400)
+
     if len(username) > 50:
         return api_error("Username must not exceed 50 characters.", 400)
+
     if role not in ("ADMIN", "MANAGER", "STAFF"):
         return api_error("Invalid user role.", 400)
+
     if len(password) < 6:
         return api_error("Password must contain at least 6 characters.", 400)
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
-        cursor.execute("SELECT user_id FROM users WHERE username=%s", (username,))
+
+        cursor.execute(
+            "SELECT user_id FROM users WHERE username = %s",
+            (username,)
+        )
+
         if cursor.fetchone():
             return api_error("Username already exists.", 409)
+
         cursor.execute(
             """
             INSERT INTO users (full_name, username, password_hash, role)
             VALUES (%s, %s, %s, %s)
             """,
-            (full_name, username, generate_password_hash(password), role)
+            (
+                full_name,
+                username,
+                generate_password_hash(password),
+                role
+            )
         )
+
         user_id = cursor.lastrowid
         connection.commit()
+
         return jsonify({
             "status": "success",
             "message": "User created successfully.",
             "user_id": user_id
         }), 201
+
     except Exception as error:
         if connection:
             connection.rollback()
+
         print("Add User Error:", error)
         return api_error("Unable to create user.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1289,15 +1692,17 @@ def add_user():
 @login_required
 def manage_reports():
     report_type = request.args.get("type", "stock").strip().lower()
+
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
         report_type = str(data.get("type", "stock")).strip().lower()
 
-    if report_type not in ("stock", "verification", "actions"):
+    if report_type not in ("stock", "verification", "actions", "sales"):
         return api_error("Invalid report type.", 400)
 
     connection = None
     cursor = None
+
     try:
         connection = db_connection()
         cursor = connection.cursor(dictionary=True)
@@ -1306,7 +1711,9 @@ def manage_reports():
             cursor.execute(
                 """
                 SELECT p.product_id, p.product_name, c.category_name,
-                       p.quantity, p.unit, p.purchase_date, p.expiry_date,
+                       p.quantity, p.unit, p.unit_price, p.image_path,
+                       (p.quantity * p.unit_price) AS stock_value,
+                       p.purchase_date, p.expiry_date,
                        p.storage_temperature, p.created_at
                 FROM products p
                 JOIN categories c ON c.category_id = p.category_id
@@ -1314,25 +1721,30 @@ def manage_reports():
                 ORDER BY p.expiry_date ASC
                 """
             )
+
         elif report_type == "verification":
             cursor.execute(
                 """
                 SELECT v.verification_id, v.product_id, p.product_name,
-                       v.actual_temperature, v.verification_status AS status,
-                       v.remarks, v.verified_at, u.full_name AS verified_by
+                       v.actual_temperature,
+                       v.verification_status AS status,
+                       v.remarks, v.verified_at,
+                       u.full_name AS verified_by
                 FROM verifications v
                 LEFT JOIN products p ON p.product_id = v.product_id
                 LEFT JOIN users u ON u.user_id = v.verified_by
                 ORDER BY v.verified_at DESC
                 """
             )
-        else:
+
+        elif report_type == "actions":
             cursor.execute(
                 """
                 SELECT a.action_id, a.product_id, p.product_name,
                        a.assigned_to, u.full_name AS assigned_name,
                        a.action_type, a.priority, a.description,
-                       a.action_status AS status, a.created_at, a.completed_at
+                       a.action_status AS status,
+                       a.created_at, a.completed_at
                 FROM actions a
                 LEFT JOIN products p ON p.product_id = a.product_id
                 LEFT JOIN users u ON u.user_id = a.assigned_to
@@ -1340,8 +1752,26 @@ def manage_reports():
                 """
             )
 
+        else:
+            cursor.execute(
+                """
+                SELECT s.sale_id, s.customer_id,
+                       COALESCE(c.customer_name, 'Walk-in Customer') AS customer_name,
+                       s.sale_date, s.sale_status,
+                       COUNT(si.sale_item_id) AS total_items,
+                       s.total_amount
+                FROM sales s
+                LEFT JOIN customers c ON c.customer_id = s.customer_id
+                LEFT JOIN sale_items si ON si.sale_id = s.sale_id
+                GROUP BY s.sale_id, s.customer_id, c.customer_name,
+                         s.sale_date, s.sale_status, s.total_amount
+                ORDER BY s.sale_date DESC, s.sale_id DESC
+                """
+            )
+
         records = cursor.fetchall()
         serialize_rows(records)
+
         return jsonify({
             "status": "success",
             "reportType": report_type,
@@ -1349,9 +1779,11 @@ def manage_reports():
             "records": records,
             "message": "Report data retrieved successfully."
         })
+
     except Exception as error:
         print("Reports Error:", error)
         return api_error("Unable to load report data.", 500)
+
     finally:
         if cursor:
             cursor.close()
@@ -1361,9 +1793,6 @@ def manage_reports():
 
 # ------------------------------------------------------------
 # SETTINGS
-# No app_settings table exists in the confirmed database.
-# GET returns safe defaults; PUT explains that persistence is
-# unavailable rather than querying a table that does not exist.
 # ------------------------------------------------------------
 
 @app.route("/api/settings", methods=["GET", "PUT"])
@@ -1386,44 +1815,463 @@ def manage_settings():
 
 
 # ------------------------------------------------------------
-# CUSTOMER AND SALES ENDPOINTS
-# The confirmed database does not contain customers, sales or
-# sale_items tables. Return a clear response instead of causing
-# SQL errors or pretending that sales were saved.
+# CUSTOMERS
 # ------------------------------------------------------------
 
-def sales_feature_unavailable():
-    return jsonify({
-        "status": "error",
-        "message": (
-            "Customer and sales features are not available in the current "
-            "database. The customers, sales and sale_items tables do not exist. "
-            "No database changes were made."
-        )
-    }), 501
-
-
-@app.route("/api/customers", methods=["GET", "POST"])
+@app.route("/api/customers", methods=["GET"])
 @login_required
-def customers_unavailable():
-    return sales_feature_unavailable()
+def get_customers():
+    connection = None
+    cursor = None
 
+    try:
+        connection = db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT customer_id, customer_name, phone, created_at
+            FROM customers
+            ORDER BY customer_name
+            """
+        )
+
+        customers = cursor.fetchall()
+        serialize_rows(customers)
+
+        return jsonify({
+            "status": "success",
+            "customers": customers
+        })
+
+    except Exception as error:
+        print("Get Customers Error:", error)
+        return api_error("Unable to retrieve customers.", 500)
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+
+@app.route("/api/customers", methods=["POST"])
+@login_required
+def add_customer():
+    data = request.get_json(silent=True) or {}
+
+    customer_name = str(
+        data.get("customer_name", data.get("customerName", ""))
+    ).strip()
+
+    phone = str(data.get("phone", "")).strip()
+
+    if not customer_name:
+        return api_error("Customer name is required.", 400)
+
+    if len(customer_name) > 100:
+        return api_error("Customer name is too long.", 400)
+
+    if phone and len(phone) > 20:
+        return api_error("Phone number is too long.", 400)
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO customers (customer_name, phone)
+            VALUES (%s, %s)
+            """,
+            (customer_name, phone or None)
+        )
+
+        customer_id = cursor.lastrowid
+        connection.commit()
+
+        return jsonify({
+            "status": "success",
+            "message": "Customer added successfully.",
+            "customer_id": customer_id
+        }), 201
+
+    except Exception as error:
+        if connection:
+            connection.rollback()
+
+        print("Add Customer Error:", error)
+        return api_error("Unable to add customer.", 500)
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+
+# ------------------------------------------------------------
+# CUSTOMER SALES
+# ------------------------------------------------------------
 
 @app.route("/api/customers/<int:customer_id>/sales", methods=["GET"])
 @login_required
-def customer_sales_unavailable(customer_id):
-    return sales_feature_unavailable()
+def customer_sales(customer_id):
+    connection = None
+    cursor = None
 
+    try:
+        connection = db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT customer_id, customer_name
+            FROM customers
+            WHERE customer_id = %s
+            """,
+            (customer_id,)
+        )
+
+        customer = cursor.fetchone()
+
+        if not customer:
+            return api_error("Customer not found.", 404)
+
+        cursor.execute(
+            """
+            SELECT s.sale_id, s.customer_id, c.customer_name,
+                   s.sale_date, s.sale_status, s.total_amount,
+                   COUNT(si.sale_item_id) AS total_items
+            FROM sales s
+            LEFT JOIN customers c ON c.customer_id = s.customer_id
+            LEFT JOIN sale_items si ON si.sale_id = s.sale_id
+            WHERE s.customer_id = %s
+            GROUP BY s.sale_id, s.customer_id, c.customer_name,
+                     s.sale_date, s.sale_status, s.total_amount
+            ORDER BY s.sale_date DESC, s.sale_id DESC
+            """,
+            (customer_id,)
+        )
+
+        records = cursor.fetchall()
+        serialize_rows(records)
+
+        return jsonify({
+            "status": "success",
+            "customer": customer,
+            "sales": records
+        })
+
+    except Exception as error:
+        print("Customer Sales Error:", error)
+        return api_error("Unable to retrieve customer sales.", 500)
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+
+# ------------------------------------------------------------
+# SALES
+# ------------------------------------------------------------
 
 @app.route("/api/sales", methods=["GET", "POST"])
 @login_required
-def sales_unavailable():
-    return sales_feature_unavailable()
+def manage_sales():
+
+    # ---------------- GET SALES ----------------
+
+    if request.method == "GET":
+        connection = None
+        cursor = None
+
+        try:
+            connection = db_connection()
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                """
+                SELECT s.sale_id, s.customer_id,
+                       COALESCE(c.customer_name, 'Walk-in Customer') AS customer_name,
+                       s.sale_date, s.sale_status,
+                       COUNT(si.sale_item_id) AS total_items,
+                       s.total_amount
+                FROM sales s
+                LEFT JOIN customers c ON c.customer_id = s.customer_id
+                LEFT JOIN sale_items si ON si.sale_id = s.sale_id
+                GROUP BY s.sale_id, s.customer_id, c.customer_name,
+                         s.sale_date, s.sale_status, s.total_amount
+                ORDER BY s.sale_date DESC, s.sale_id DESC
+                """
+            )
+
+            sales = cursor.fetchall()
+            serialize_rows(sales)
+
+            return jsonify({
+                "status": "success",
+                "sales": sales
+            })
+
+        except Exception as error:
+            print("Get Sales Error:", error)
+            return api_error("Unable to retrieve sales.", 500)
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection:
+                connection.close()
+
+    # ---------------- CREATE SALE ----------------
+
+    data = request.get_json(silent=True) or {}
+
+    customer_type = str(
+        data.get("customer_type", data.get("customerType", "walkin"))
+    ).strip().lower()
+
+    customer_id = data.get("customer_id", data.get("customerId"))
+    items = data.get("items", [])
+
+    if customer_type not in ("registered", "walkin", "walk-in"):
+        return api_error("Invalid customer type.", 400)
+
+    if not isinstance(items, list) or not items:
+        return api_error("Add at least one product to the sale.", 400)
+
+    if customer_type == "registered":
+        try:
+            customer_id = int(customer_id)
+            if customer_id <= 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            return api_error("Select a registered customer.", 400)
+    else:
+        customer_id = None
+
+    # Validate and combine duplicate product lines.
+    combined_items = {}
+
+    try:
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid sale item.")
+
+            product_id = int(item.get("product_id", item.get("productId")))
+            quantity = int(item.get("quantity"))
+
+            if product_id <= 0 or quantity <= 0:
+                raise ValueError("Product and quantity must be positive.")
+
+            # The sale price is taken from the submitted sale item.
+            # The database price is used if the frontend does not send one.
+            supplied_price = item.get("unit_price", item.get("unitPrice"))
+
+            if supplied_price not in (None, ""):
+                unit_price = parse_money(supplied_price, "Sale price", False)
+            else:
+                unit_price = None
+
+            if product_id not in combined_items:
+                combined_items[product_id] = {
+                    "quantity": 0,
+                    "unit_price": unit_price
+                }
+
+            combined_items[product_id]["quantity"] += quantity
+
+            if unit_price is not None:
+                combined_items[product_id]["unit_price"] = unit_price
+
+    except (ValueError, TypeError) as error:
+        return api_error(error, 400)
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        # Check registered customer.
+        if customer_id is not None:
+            cursor.execute(
+                """
+                SELECT customer_id
+                FROM customers
+                WHERE customer_id = %s
+                """,
+                (customer_id,)
+            )
+
+            if not cursor.fetchone():
+                return api_error("Selected customer does not exist.", 404)
+
+        # Lock products while checking stock.
+        sale_lines = []
+        calculated_total = Decimal("0.00")
+
+        for product_id, item in combined_items.items():
+
+            cursor.execute(
+                """
+                SELECT product_id, product_name, quantity,
+                       unit_price, is_active
+                FROM products
+                WHERE product_id = %s
+                FOR UPDATE
+                """,
+                (product_id,)
+            )
+
+            product = cursor.fetchone()
+
+            if not product or not product["is_active"]:
+                raise ValueError(
+                    f"Product ID {product_id} is not available."
+                )
+
+            if int(product["quantity"]) < item["quantity"]:
+                raise ValueError(
+                    f"Not enough stock for {product['product_name']}. "
+                    f"Available: {product['quantity']}."
+                )
+
+            if item["unit_price"] is None:
+                unit_price = parse_money(
+                    product["unit_price"],
+                    "Product price",
+                    False
+                )
+            else:
+                unit_price = item["unit_price"]
+
+            line_total = (
+                unit_price * Decimal(item["quantity"])
+            ).quantize(Decimal("0.01"))
+
+            calculated_total += line_total
+
+            sale_lines.append({
+                "product_id": product_id,
+                "product_name": product["product_name"],
+                "quantity": item["quantity"],
+                "unit_price": unit_price,
+                "line_total": line_total
+            })
+
+        calculated_total = calculated_total.quantize(Decimal("0.01"))
+
+        # Save sale header.
+        cursor.execute(
+            """
+            INSERT INTO sales
+                (customer_id, sale_date, sale_status,
+                 total_amount, created_by)
+            VALUES (%s, CURRENT_TIMESTAMP, 'COMPLETED', %s, %s)
+            """,
+            (
+                customer_id,
+                calculated_total,
+                session["user_id"]
+            )
+        )
+
+        sale_id = cursor.lastrowid
+
+        # Save sale items and reduce product stock.
+        for line in sale_lines:
+
+            cursor.execute(
+                """
+                INSERT INTO sale_items
+                    (sale_id, product_id, quantity, unit_price)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (
+                    sale_id,
+                    line["product_id"],
+                    line["quantity"],
+                    line["unit_price"]
+                )
+            )
+
+            cursor.execute(
+                """
+                UPDATE products
+                SET quantity = quantity - %s
+                WHERE product_id = %s
+                  AND is_active = 1
+                  AND quantity >= %s
+                """,
+                (
+                    line["quantity"],
+                    line["product_id"],
+                    line["quantity"]
+                )
+            )
+
+            if cursor.rowcount != 1:
+                raise ValueError(
+                    f"Stock update failed for {line['product_name']}."
+                )
+
+            add_history(
+                cursor,
+                line["product_id"],
+                "PRODUCT SOLD",
+                (
+                    f"Sale ID: {sale_id}; "
+                    f"Quantity sold: {line['quantity']}"
+                )
+            )
+
+        connection.commit()
+
+        return jsonify({
+            "status": "success",
+            "message": "Sale completed successfully!",
+            "sale_id": sale_id,
+            "total_amount": float(calculated_total),
+            "total_items": sum(
+                line["quantity"] for line in sale_lines
+            )
+        }), 201
+
+    except ValueError as error:
+        if connection:
+            connection.rollback()
+
+        return api_error(error, 400)
+
+    except Exception as error:
+        if connection:
+            connection.rollback()
+
+        print("Create Sale Error:", error)
+        return api_error("Unable to complete sale.", 500)
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 
 # ------------------------------------------------------------
-# START FLASK (MUST BE AT THE VERY BOTTOM)
+# START FLASK
 # ------------------------------------------------------------
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
